@@ -205,7 +205,7 @@ select pg_temp.eq('beside what each selector recommended',
    from jsonb_array_elements(public.auditor_round_proposals(pg_temp.round()) -> 0 -> 'athletes') a, jsonb_array_elements(a -> 'signed') s where a ->> 'name' = 'Kai Senior'),
   'Alex Admin: Final team, Casey Coach: Final team, Morgan Coach-Parent: Not selected this time');
 select pg_temp.eq('one athlete''s places', public.auditor_athlete_places(pg_temp.round(), pg_temp.id('31'))::text,
-  '[{"kind": "team", "place": null, "status": "confirmed", "team_name": "Sample Team", "places_kept": true, "confirmed_place": "training_partner"}]');
+  '[{"kind": "team", "place": null, "status": "confirmed", "differs": true, "team_name": "Sample Team", "places_kept": true, "confirmed_place": "training_partner", "difference_reason": null}]');
 select pg_temp.fails('never their own child''s', $q$select public.auditor_athlete_places(pg_temp.round(), pg_temp.id('63'))$q$);
 
 select pg_temp.fails('something that didn''t fit isn''t No concerns', $q$select public.sign_off_selection_round(pg_temp.round(), 'no_concerns', null, true, false)$q$);

@@ -3394,8 +3394,9 @@ team sends an admin the places they propose:
    it's a cut; tap it again to take it off. What each selector recommended shows beside the athletes you've signed for.
 3. Tap **Send to an admin**, then **Send now**.
 
-An admin sees the names and places only, never what a selector recommended or why. The round's other
-selectors are asked whether they agree, and you see each answer by name, with the reason from anyone who
+An admin sees the names and places only, never what a selector recommended or why. If no other selector recommended what
+you decided for someone, placed or left out, you say why before you can send it. Only the round's auditors
+read your reason. The round's other selectors are asked whether they agree, and you see each answer by name, with the reason from anyone who
 doesn't. The round's auditor is asked to check it too. Nothing changes, and no athlete or parent is told,
 until an admin confirms the team. The page says whether it's waiting, confirmed or sent back. **Take back to change** works until an admin answers, and one sent
 back puts **What you proposed came back** on your to-do list. If you're the parent or guardian of an
@@ -4851,7 +4852,10 @@ you have one job: check it and sign it off.
    athlete** (the head coach's words, which parts of their summary went with them, when it was first
    read, and every sharing and taking back). A draft only shows that one exists.
 3. **Squad and teams** shows what the head coach proposed: which selectors agree, with the reason from anyone
-   who doesn't, then each athlete's place beside what every selector recommended. If an admin changed a place
+   who doesn't, then each athlete's place beside what every selector recommended. Anyone where no other selector agrees
+   with the head coach is listed first, under **Head coach's view differs from the other selectors**, with
+   the head coach's reason. That can be a fair difference of opinion, so check the reason against what was
+   signed. Several from one head coach, or one with a family, school or club connection, is worth raising. If an admin changed a place
    when they confirmed it, both show. Anything proposed before is kept under **Proposed before**.
 4. **Report** builds the round's Selection audit report. Its first part, **Things to check**, counts
    what isn't as it should be: athletes with nothing written about them, observations written late
@@ -7449,8 +7453,9 @@ tablet it opens in full, ready to put on a TV or share in an online meeting. It 
 - **How each round was run**: its dates and where it stands, how many selectors and how many of them
   independent, and how many athletes were seen, had summaries signed and were told how they went.
 - **What the auditors found**: each sign-off, its note, and how it was followed up.
-- **Squads and teams put forward**: each squad or team a head coach sent, when, and which admin
-  confirmed it.
+- **Squads and teams put forward**: each squad or team a head coach sent, when, how many selectors
+  agree, how many athletes no other selector agreed with the head coach about, which admin confirmed it,
+  and whether that was before an auditor signed off.
 
 It names no athlete and holds nothing a selector wrote.
 
@@ -9150,7 +9155,9 @@ to-do list, only on the other admins'.
 - **A team can be shown to be a shared view.** Every selector on the round is asked whether they agree with
   the squad or team proposed, after signing their own view of every athlete, and a disagreement is kept even
   if that selector is later taken off. An independent auditor compares it, and what athletes were told, with
-  what every selector signed. The report for the committee gives how many agreed, what the auditor said, and
+  what every selector signed. Where no other selector agrees
+  with the head coach about an athlete, placed or left out, the head coach has to say why and the auditor
+  checks it. The report for the committee gives how many agreed, how many times that happened, what the auditor said, and
   whether an admin confirmed it before the auditor signed off, naming no athlete. A selector
   sees what the others recommended only for athletes they've already signed for, and looking at an under
   18 there is kept in the child's record views.

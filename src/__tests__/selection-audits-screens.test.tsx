@@ -344,8 +344,10 @@ describe('a round, for its auditor', () => {
         answer('Casey Coach', { proposed: true, agrees: true }), answer('Ola Selector', { agrees: false, reason: 'Two were close' }),
         answer('Kit Selector', { agrees: false, reason_hidden: true }), answer('Sam Selector', {}),
       ],
-      places_kept: true,
+      places_kept: true, left_out_later: true,
       athletes: [
+        { id: 'a3', name: 'Remy Rookie', place: 'touring', confirmed_place: 'touring', differs: true, difference_reason: null, signed: [] },
+        { id: 'a4', name: 'Sasha Starter', place: 'touring', confirmed_place: 'touring', differs: true, difference_reason: 'We need a defender', signed: [] },
         { id: 'a1', name: 'Jordan Junior', place: 'touring', confirmed_place: null, signed: [{ name: 'Ola Selector', recommendation: 'Training partner' }] },
         { id: 'a2', name: 'Kai Senior', place: null, confirmed_place: null, signed: [] },
       ],
@@ -358,7 +360,13 @@ describe('a round, for its auditor', () => {
     expect(screen.getByText(/^Kit Selector doesn’t agree\. Their reason names your child/)).toBeTruthy();
     expect(screen.getByText('Proposed: Final team. Confirmed: Not in the team')).toBeTruthy();
     expect(screen.getByText('Ola Selector: Training partner')).toBeTruthy();
-    expect(screen.getByText('No selector has signed a summary')).toBeTruthy();
+    expect(screen.getAllByText('No selector has signed a summary')).toHaveLength(3);
+    // Those no other selector agreed about come first, with the head coach's reason (SEL-36).
+    expect(screen.getByText('Head coach’s view differs from the other selectors (2)')).toBeTruthy();
+    expect(screen.getByText('The head coach’s reason: We need a defender')).toBeTruthy();
+    expect(screen.getByText('The head coach gave no reason')).toBeTruthy();
+    expect(screen.getByText('Everyone else (2)')).toBeTruthy();
+    expect(screen.getByText('Athletes in no team are compared once every team of the squad has been proposed.')).toBeTruthy();
     expect(screen.getByText('Proposed before (1)')).toBeTruthy();
     await press('Jordan Junior');
     expect(screen.getByText('screen:audits/athlete')).toBeTruthy();
@@ -416,7 +424,7 @@ describe('an athlete’s assessment, for the round’s auditor', () => {
         feedback: { went_well: 'Quick feet', work_on: 'Timing', author_name: 'Casey Coach', shared_at: '2026-10-17T03:00:00Z', seen_at: null },
       }),
       auditor_athlete_places: [
-        { team_name: '17 & Under Blue', kind: 'team', status: 'confirmed', place: 'touring', confirmed_place: 'training_partner', places_kept: true },
+        { team_name: '17 & Under Blue', kind: 'team', status: 'confirmed', place: 'touring', confirmed_place: 'training_partner', places_kept: true, differs: true, difference_reason: 'We need a defender' },
       ],
     };
     await openAthlete(null, { rpcs });
@@ -424,6 +432,8 @@ describe('an athlete’s assessment, for the round’s auditor', () => {
     expect(screen.getByText('Quick feet')).toBeTruthy();
     expect(screen.getByText('Timing')).toBeTruthy();
     expect(screen.getByText('Proposed: Final team. Confirmed: Training partner')).toBeTruthy();
+    expect(screen.getByText('Head coach’s view differs from the other selectors')).toBeTruthy();
+    expect(screen.getByText('The head coach’s reason: We need a defender')).toBeTruthy();
   });
 
   it('never says no team was proposed when the places couldn’t be read', async () => {

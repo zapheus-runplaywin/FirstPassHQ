@@ -13,7 +13,7 @@ import {
   type SelectionRegister,
 } from './assessments';
 import type { Report, ReportSection } from './pdf';
-import { agreementLine, allAgree, type Agreement } from './proposed-teams';
+import { agreementLine, allAgree, differencesLine, type Agreement } from './proposed-teams';
 
 /**
  * An auditor's sign-off of a selection round (SEL-31), and the season's report
@@ -95,6 +95,8 @@ export type RoundOutcome = {
     agreement?: Agreement | null;
     /** Whether an auditor signed off before it was confirmed (SEL-35). Null when it isn't confirmed or is from before that was kept. */
     audited_first?: boolean | null;
+    /** Athletes no other selector agreed with the head coach about (SEL-36). Null when it was sent before that was compared. */
+    differences?: number | null;
   }[];
 };
 
@@ -321,7 +323,7 @@ export function committeeReport(register: SelectionRegister, seasonName: string,
               roundRecordTitle(r),
               String(p.places),
               `${p.sent_by_name ?? ''}, ${day(p.sent_at)}`,
-              p.agreement ? agreementLine(p.agreement) : 'Not asked',
+              p.agreement ? [agreementLine(p.agreement), p.differences == null ? null : differencesLine(p.differences)].filter(Boolean).join('. ') : 'Not asked',
               p.status === 'confirmed' && p.answered_at
                 ? `${p.answered_by_name ?? ''}, ${day(p.answered_at)}${p.changed ? ', with changes' : ''}${
                     p.audited_first === false ? ', before an auditor signed off' : ''
@@ -330,7 +332,7 @@ export function committeeReport(register: SelectionRegister, seasonName: string,
             ],
           })),
         ),
-        note: 'A squad or team only changes when an admin confirms it. The head coach counts as agreeing, because they proposed it. The auditor checks each place against what every selector signed.',
+        note: 'A squad or team only changes when an admin confirms it. The head coach counts as agreeing, because they proposed it. The auditor checks each place against what every selector signed, and reads the head coach’s reason wherever no other selector agreed. That can be a fair difference of opinion.',
         empty: 'No squad or team has been put forward from a round this season.',
       },
     ],

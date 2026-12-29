@@ -5,9 +5,13 @@ import {
   auditedStatusLine,
   beforeConfirming,
   cutWarning,
+  decisionFor,
+  differencesLine,
+  noOtherAgrees,
   placesLine,
   placesOf,
   proposalStatusLine,
+  recommendedPlace,
   signedLine,
   stayingLine,
   stayingUnder,
@@ -151,5 +155,50 @@ describe('a place, as an auditor compares it (SEL-34)', () => {
     expect(auditedStatusLine({ ...p, status: 'taken_back' })).toMatch(/Taken back/);
     expect(auditedStatusLine({ ...p, status: 'replaced' })).toMatch(/Replaced by a newer one/);
     expect(auditedStatusLine({ ...p, status: 'sent' })).toMatch(/Waiting for an admin$/);
+  });
+});
+
+describe('where no other selector agrees with the head coach (SEL-36)', () => {
+  const signed = (mine: string | null, ...others: (string | null)[]) => [
+    { name: 'Casey', mine: true, recommendation: mine },
+    ...others.map((recommendation) => ({ name: 'Ola', mine: false, recommendation })),
+  ];
+  // The same cases as supabase/tests/selection-differences.sql.
+  it('knows the place a starting recommendation means, and no club’s own words', () => {
+    const all = [' Final Team', 'Training partner', 'Not selected this time', 'More evidence needed', null];
+    expect(all.map((r) => recommendedPlace(r, 'squad'))).toEqual(['touring', 'touring', 'out', null, null]);
+    expect(all.map((r) => recommendedPlace(r, 'team'))).toEqual(['touring', 'training_partner', 'out', null, null]);
+  });
+  it('finds it in either direction, and not once one agrees', () => {
+    expect(noOtherAgrees('team', 'touring', signed('Final team', 'Training partner', 'Not selected this time'))).toBe(true);
+    expect(noOtherAgrees('team', 'touring', signed('Final team', 'Final team', 'Not selected this time'))).toBe(false);
+    expect(noOtherAgrees('team', 'out', signed('Not selected this time', 'Final team'))).toBe(true);
+    // What is decided counts, not what the head coach signed.
+    expect(noOtherAgrees('team', 'touring', signed('Not selected this time', 'Not selected this time'))).toBe(true);
+    expect(noOtherAgrees('squad', 'touring', signed('Final team', 'Training partner'))).toBe(false);
+  });
+  it('compares a club’s own words with what the head coach signed, and claims nothing when it can’t', () => {
+    expect(noOtherAgrees('team', 'touring', signed('Ready now', 'Ready next year'))).toBe(true);
+    expect(noOtherAgrees('team', 'touring', signed('Ready now', ' ready NOW'))).toBe(false);
+    expect(noOtherAgrees('team', 'touring', signed(null, 'Ready next year'))).toBe(false);
+    expect(noOtherAgrees('team', 'touring', signed('Final team'))).toBe(false);
+    expect(noOtherAgrees('team', null, signed('Final team', 'Training partner'))).toBe(false);
+  });
+  it('counts someone as left out only when no team of the round has them or is still to come', () => {
+    const blue = { team_id: 'b', team_name: 'Blue', kind: 'team' as const, proposal: null };
+    const gold = { ...blue, team_id: 'g', team_name: 'Gold' };
+    const squad = { ...blue, team_id: 's', kind: 'squad' as const };
+    const sentGold = { ...gold, proposal: proposal() };
+    expect(decisionFor('a', 'touring', blue, [blue])).toBe('touring');
+    expect(decisionFor('a', undefined, squad, [squad, blue, gold])).toBe('out');
+    expect(decisionFor('a', undefined, blue, [squad, blue])).toBe('out');
+    expect(decisionFor('a', undefined, blue, [blue, gold])).toBeNull();
+    expect(decisionFor('a', undefined, blue, [blue, sentGold])).toBeNull();
+    expect(decisionFor('b', undefined, blue, [blue, sentGold])).toBe('out');
+    expect(decisionFor('b', undefined, blue, [blue, { ...gold, proposal: proposal({ status: 'sent_back' }) }])).toBeNull();
+  });
+  it('gives the committee a count', () => {
+    expect(differencesLine(0)).toBe('Another selector agreed with the head coach on every athlete compared');
+    expect(differencesLine(1)).toBe('No other selector agreed with the head coach on 1 athlete');
   });
 });

@@ -14,7 +14,7 @@ import RoundScreen from '@/app/assessments/round';
 import SignedScreen from '@/app/assessments/signed';
 import { makeCriteria } from '@/lib/assessments';
 
-import { clearCalls, rpcCalls } from './helpers/calls';
+import { clearCalls, onlyRpcCall, rpcCalls } from './helpers/calls';
 import { openScreen, resetClub, setClubFeatures, settle, type BackendOptions } from './helpers/harness';
 
 jest.mock('@/lib/club', () => jest.requireActual('./helpers/harness').clubModuleMock());
@@ -77,7 +77,7 @@ const SHEET = {
 const SIGNED = [
   { athlete_id: 'ava', name: 'Ava', signed: [
     { name: 'Casey Coach', mine: true, recommendation: 'Final team' },
-    { name: 'Ola Selector', mine: false, recommendation: 'Training partner' },
+    { name: 'Ola Selector', mine: false, recommendation: 'Final team' },
   ] },
   { athlete_id: 'mia', name: 'Mia', signed: [{ name: 'Casey Coach', mine: true, recommendation: null }] },
 ];
@@ -148,7 +148,7 @@ describe('what everyone signed', () => {
   it('names each selector and what they recommended, and opens the summaries', async () => {
     await open('/assessments/signed?round=r1');
     expect(screen.getByText('Casey Coach (you): Final team')).toBeTruthy();
-    expect(screen.getByText('Ola Selector: Training partner')).toBeTruthy();
+    expect(screen.getByText('Ola Selector: Final team')).toBeTruthy();
     expect(screen.getByText('Casey Coach (you): no recommendation')).toBeTruthy();
     expect(screen.getByText('No other selector has signed yet')).toBeTruthy();
     // An athlete the selector hasn't signed for isn't in the list at all.
@@ -168,7 +168,7 @@ describe('what everyone signed', () => {
 describe('proposing a team', () => {
   it('sends names and places after asking once, with nothing sent before', async () => {
     await open('/assessments/propose?round=r1');
-    expect(screen.getByText('Casey Coach (you): Final team\nOla Selector: Training partner')).toBeTruthy();
+    expect(screen.getByText('Casey Coach (you): Final team\nOla Selector: Final team')).toBeTruthy();
     expect(screen.getByText('You haven’t signed a summary yet')).toBeTruthy();
     expect(screen.getByText('Pick at least one athlete to send.')).toBeTruthy();
     await place('Final team', 0);
@@ -184,6 +184,7 @@ describe('proposing a team', () => {
     expect(calls('propose_team')).toEqual([{
       p_round_id: 'r1', p_team_id: 't1',
       p_places: [{ athlete_id: 'ava', selection: 'touring' }, { athlete_id: 'ella', selection: 'training_partner' }],
+      p_reasons: [],
     }]);
   });
 
@@ -240,12 +241,47 @@ describe('proposing a team', () => {
     await press('17 & Under squad');
     expect(screen.queryByText('Mia')).toBeNull();
     expect(screen.queryByText('Training partner')).toBeNull();
-    await press('Stays in the squad', 1);
+    await press('Stays in the squad', 0);
     expect(screen.getByText('1 staying · 1 not staying')).toBeTruthy();
     await press('Send to an admin');
     expect(screen.getByText(/those who aren’t staying leave the squad at once\.$/)).toBeTruthy();
     await press('Send now');
-    expect(calls('propose_team')).toEqual([{ p_round_id: 'r1', p_team_id: 's1', p_places: [{ athlete_id: 'ella', selection: 'touring' }] }]);
+    expect(calls('propose_team')).toEqual([{ p_round_id: 'r1', p_team_id: 's1', p_places: [{ athlete_id: 'ava', selection: 'touring' }], p_reasons: [] }]);
+  });
+
+  describe('where no other selector agrees (SEL-36)', () => {
+    const view = (id: string, mine: string, ...others: string[]) => ({
+      athlete_id: id, name: id, signed: [{ name: 'Casey Coach', mine: true, recommendation: mine }, ...others.map((recommendation, i) => ({ name: `Selector ${i}`, mine: false, recommendation }))],
+    });
+    const signed = [view('ava', 'Final team', 'Training partner', 'Not selected this time'), view('ella', 'Not selected this time', 'Final team')];
+
+    it('asks why before it can be sent, for someone placed and someone left out', async () => {
+      await open('/assessments/propose?round=r1', { selection_round_signed: signed });
+      await place('Final team', 0);
+      expect(screen.getByText('No other selector recommended this')).toBeTruthy();
+      expect(screen.getByText('No other selector recommended leaving them out')).toBeTruthy();
+      expect(screen.getByText(/^Say why for 2 athletes before you send: .* The round’s auditors read your reasons\. Admins, the other selectors, athletes and parents don’t\.$/)).toBeTruthy();
+      expect(screen.queryByText('Send to an admin')).toBeNull();
+      await fireEvent.changeText(screen.getByLabelText('Why, for Ava'), ' We need a defender ');
+      expect(screen.getByText(/^Say why for one athlete before you send/)).toBeTruthy();
+      await fireEvent.changeText(screen.getByLabelText('Why, for Ella'), 'Injured');
+      await press('Send to an admin');
+      await press('Send now');
+      expect(onlyRpcCall('propose_team')).toEqual({
+        p_round_id: 'r1', p_team_id: 't1', p_places: [{ athlete_id: 'ava', selection: 'touring' }],
+        p_reasons: [{ athlete_id: 'ava', reason: 'We need a defender' }, { athlete_id: 'ella', reason: 'Injured' }],
+      });
+    });
+
+    it('shows the head coach the reasons they sent, for someone left out too', async () => {
+      await open('/assessments/propose?round=r1', {
+        selection_round_signed: signed,
+        selection_round_proposals: [team('t1', '17 & Under Blue', sent('sent', { reasons: [{ athlete_id: 'ella', reason: 'Injured' }] }))],
+      });
+      expect(screen.getByText('Left out')).toBeTruthy();
+      expect(screen.getByText('Your reason, for the auditor: Injured')).toBeTruthy();
+      expect(screen.queryByLabelText('Why, for Ella')).toBeNull();
+    });
   });
 
   it('says when the squad has no teams, and shows why it can’t load', async () => {
@@ -284,7 +320,7 @@ describe('a selector saying whether they agree (SEL-33)', () => {
   it('shows each place beside what was signed, who an admin decides, and that their own child is left out', async () => {
     await openAgree([proposal()], { hidden: 1 });
     expect(screen.getByText('Final team')).toBeTruthy();
-    expect(screen.getByText('Casey Coach (you): Final team\nOla Selector: Training partner')).toBeTruthy();
+    expect(screen.getByText('Casey Coach (you): Final team\nOla Selector: Final team')).toBeTruthy();
     expect(screen.getByText('Not in this team (1)')).toBeTruthy();
     expect(screen.getByText(/^An admin decides Remy,/)).toBeTruthy();
     expect(screen.getByText(/^1 athlete isn’t shown because you are their parent or/)).toBeTruthy();

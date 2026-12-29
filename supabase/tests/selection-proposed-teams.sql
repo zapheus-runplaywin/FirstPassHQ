@@ -57,7 +57,7 @@ select pg_temp.works('an admin opens a round', $q$select public.admin_open_selec
 -- ---------------------------------------------------------------------------
 select pg_temp.ok('members can call ' || f, has_function_privilege('authenticated', 'public.' || f, 'execute'), true)
   || E'\n' || pg_temp.ok('signed-out visitors can''t call ' || f, has_function_privilege('anon', 'public.' || f, 'execute'), false)
-from unnest(array['selection_round_signed(uuid)', 'selection_round_proposals(uuid)', 'propose_team(uuid, uuid, jsonb)',
+from unnest(array['selection_round_signed(uuid)', 'selection_round_proposals(uuid)', 'propose_team(uuid, uuid, jsonb, jsonb)',
   'take_back_team_proposal(uuid)', 'admin_team_proposal(uuid)', 'admin_confirm_team_proposal(uuid, jsonb)',
   'admin_send_back_team_proposal(uuid)', 'my_selection_todos()']) f;
 select pg_temp.ok('members can''t call member_todos_before_team_proposals',

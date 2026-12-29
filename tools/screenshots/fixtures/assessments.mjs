@@ -35,11 +35,13 @@ const base = {
 const people = {
   coach: { ...base, id: uuid(11), email: 'sam@example.com', full_name: 'Sam Rivera', role: 'coach' },
   admin: { ...base, id: uuid(1), email: 'dana@example.com', full_name: 'Dana', role: 'admin' },
+  // MODE=selector: another selector, asked whether they agree (SEL-33).
+  selector: { ...base, id: uuid(12), email: 'jess@example.com', full_name: 'Jess Okafor', role: 'coach' },
   athlete: { ...base, id: uuid(201), email: 'mia@example.com', full_name: 'Mia Chen', role: 'athlete', date_of_birth: '2010-03-04', wwcc_number: null, wwcc_expires_on: null },
   auditor: { ...base, id: uuid(71), email: 'ari@example.com', full_name: 'Ari Kim', role: 'committee' },
   guardian: { ...base, id: uuid(301), email: 'lin@example.com', full_name: 'Lin Chen', role: 'guardian', wwcc_number: null, wwcc_expires_on: null },
 };
-const who = ['coach', 'athlete', 'guardian', 'auditor'].includes(mode) ? mode : 'admin';
+const who = ['coach', 'selector', 'athlete', 'guardian', 'auditor'].includes(mode) ? mode : 'admin';
 const me = people[who];
 export const user = { id: me.id, email: me.email };
 
@@ -48,6 +50,7 @@ const open = { id: uuid(102), name: 'Open Squad', sort_order: 1, kind: 'squad', 
 // Criteria sets (2026-11-27): a team inside the 17 & Under Squad, for the Who it's for checklist.
 const blue = { id: uuid(103), name: '17 & Under Blue', sort_order: 5, kind: 'team', season: 2027, squad_id: squad.id, selections_completed_at: null };
 const memberships = who === 'coach' ? [{ team_role: 'coach', coach_title: 'head_coach', selection: null, team: squad }]
+  : who === 'selector' ? [{ team_role: 'coach', coach_title: 'assistant_coach', selection: null, team: squad }]
   : who === 'athlete' ? [{ team_role: 'athlete', coach_title: null, selection: null, team: squad }] : [];
 
 const day = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
@@ -376,7 +379,7 @@ const register = {
 // FINDING=1 MODE=admin gets `admin-assessments-follow-up`; COMMITTEE=1 MODE=admin gets `admin-assessments-committee`.
 const finding = (extra = {}) => ({
   id: uuid(960), auditor_name: 'Ari Kim', mine: false, finding: 'follow_up', note: 'Two athletes had only one selector write about them.',
-  signed_at: at(-2), replaced_at: null, followed_up_at: null, followed_up_by_name: null, follow_up_note: null, ...extra,
+  signed_at: at(-2), feedback_fits: true, team_fits: true, replaced_at: null, followed_up_at: null, followed_up_by_name: null, follow_up_note: null, ...extra,
 });
 const followedUp = { followed_up_at: at(-1), followed_up_by_name: 'Dana', follow_up_note: 'A second selector watched both at training before the squad was named.' };
 const seasonRounds = process.env.COMMITTEE === '1' ? [
@@ -387,11 +390,40 @@ const seasonRounds = process.env.COMMITTEE === '1' ? [
 const outcomes = seasonRounds ? [
   { round_id: seasonRounds[0].id, told: 24, findings: [finding({ finding: 'no_concerns', note: null, signed_at: at(-20) })], proposals: [] },
   { round_id: seasonRounds[1].id, told: 24, findings: [finding(followedUp)], proposals: [
-    { team_name: squad.name, kind: 'squad', status: 'confirmed', places: 15, sent_by_name: 'Sam Rivera', sent_at: at(-2), answered_by_name: 'Dana', answered_at: at(-1), changed: false },
-    { team_name: blue.name, kind: 'team', status: 'sent', places: 12, sent_by_name: 'Sam Rivera', sent_at: at(0), answered_by_name: null, answered_at: null, changed: null },
+    { team_name: squad.name, kind: 'squad', status: 'confirmed', places: 15, sent_by_name: 'Sam Rivera', sent_at: at(-2), answered_by_name: 'Dana', answered_at: at(-1), changed: false, agreement: { agreed: 3, disagreed: 0, waiting: 0 }, audited_first: true, differences: 0 },
+    { team_name: blue.name, kind: 'team', status: 'sent', places: 12, sent_by_name: 'Sam Rivera', sent_at: at(0), answered_by_name: null, answered_at: null, changed: null, agreement: { agreed: 2, disagreed: 1, waiting: 0 }, audited_first: null, differences: 1 },
   ] },
   { round_id: seasonRounds[2].id, told: 0, findings: [], proposals: [] },
 ] : [];
+
+// Selectors agree, and the auditor compares (28 December 2026, SEL-33 and SEL-34).
+const signers = ['Sam Rivera', 'Jess Okafor', 'Lee Park'];
+const signedBy = (recommendations) => recommendations.map((recommendation, i) => ({ name: signers[i], recommendation }));
+const placed = [
+  [202, 'Ava Thompson', 'touring', ['Final team', 'Final team', 'Final team']],
+  [205, 'Ella Nguyen', 'touring', ['Final team', 'Training partner', 'Final team']],
+  [201, 'Mia Chen', 'touring', ['Final team', 'Final team', 'Final team']],
+  [206, 'Isla Brown', 'training_partner', ['Training partner', 'Training partner', 'Training partner']],
+  [203, 'Zoe Williams', 'training_partner', ['Training partner', 'Final team', 'Final team']],
+  [204, 'Ruby Patel', null, ['Not selected this time', 'Training partner', 'Not selected this time']],
+];
+const PROPOSAL = uuid(970);
+const toAnswer = {
+  id: PROPOSAL, team_id: uuid(501), team_name: '17 & Under Blue', kind: 'team', status: 'sent', sent_by_name: 'Sam Rivera', sent_by_me: false,
+  sent_at: at(-1), answered_at: null, changed: false, my_answer: null,
+  athletes: placed.map(([id, name, place]) => ({ id: uuid(id), name, place, left_to_admin: false })),
+};
+const agreement = { agreed: 2, disagreed: 1, waiting: 0 };
+const selectorAnswers = [
+  { name: 'Sam Rivera', proposed: true, agrees: true, reason: null, reason_hidden: false, answered_at: at(-1) },
+  { name: 'Jess Okafor', proposed: false, agrees: false, reason: 'I had Zoe in the final team ahead of Ella after both trial games.', reason_hidden: false, answered_at: at(-1) },
+  { name: 'Lee Park', proposed: false, agrees: true, reason: null, reason_hidden: false, answered_at: at(0) },
+];
+const auditedProposal = {
+  id: PROPOSAL, team_name: '17 & Under Blue', kind: 'team', status: 'sent', latest: true, sent_by_name: 'Sam Rivera', sent_at: at(-1),
+  answered_by_name: null, answered_at: null, changed: false, agreement, selectors: selectorAnswers, places_kept: false, left_out_later: true,
+  athletes: placed.filter(([, name]) => name !== 'Ruby Patel').map(([id, name, place, recs]) => ({ id: uuid(id), name, place, differs: name === 'Zoe Williams', difference_reason: name === 'Zoe Williams' ? 'Zoe joined late and needs more time with our defence before a full season.' : null, confirmed_place: null, signed: signedBy(recs) })),
+};
 
 export function handle({ path, params, single, body }) {
   const table = path.replace('/rest/v1/', '');
@@ -470,16 +502,23 @@ export function handle({ path, params, single, body }) {
   // Part 5: releases. RELEASE=1 gives the athlete and parent Mia's released assessment.
   if (table === 'rpc/i_lead_selection_round') return who === 'coach';
   // SEL-26 and SEL-27: what everyone signed, and proposing a team.
+  if (table === 'rpc/selector_round_proposals') return { left_to_sign: 0, hidden: 0, proposals: [toAnswer] };
+  if (table === 'rpc/team_proposal_answers_for') return { agreement, selectors: selectorAnswers, audit: null };
+  if (table === 'rpc/auditor_round_proposals') return [auditedProposal];
+  if (table === 'rpc/auditor_athlete_places') {
+    return [{ team_name: '17 & Under Blue', kind: 'team', status: 'sent', place: 'touring', confirmed_place: null, places_kept: false }];
+  }
+  if (table === 'rpc/selection_round_ready_to_sign') return true;
   if (table === 'rpc/selection_round_signed') {
-    const by = (recommendations) => [['Sam Rivera', true], ['Jess Okafor', false], ['Lee Park', false]]
+    const by = (recommendations) => [['Sam Rivera', who === 'coach'], ['Jess Okafor', who === 'selector'], ['Lee Park', false]]
       .slice(0, recommendations.length).map(([name, mine], i) => ({ name, mine, recommendation: recommendations[i] }));
     return [
       { athlete_id: uuid(202), name: 'Ava Thompson', signed: by(['Final team', 'Final team', 'Final team']) },
       { athlete_id: uuid(205), name: 'Ella Nguyen', signed: by(['Final team', 'Training partner', 'Final team']) },
-      { athlete_id: uuid(206), name: 'Isla Brown', signed: by(['Training partner', 'Training partner']) },
+      { athlete_id: uuid(206), name: 'Isla Brown', signed: by(['Training partner', 'Training partner', 'Training partner']) },
       { athlete_id: uuid(201), name: 'Mia Chen', signed: by(['Final team', 'Final team', 'Final team']) },
       { athlete_id: uuid(204), name: 'Ruby Patel', signed: by(['Not selected this time', 'Training partner', 'Not selected this time']) },
-      { athlete_id: uuid(203), name: 'Zoe Williams', signed: by(['Training partner', 'Final team', 'Training partner']) },
+      { athlete_id: uuid(203), name: 'Zoe Williams', signed: by(['Training partner', 'Final team', 'Final team']) },
     ];
   }
   if (table === 'rpc/athlete_round_tests') {
@@ -590,6 +629,8 @@ export const shots = {
     { name: 'assessments-signed', path: `/assessments/signed?round=${ROUND}`, height: 700, cachedClub: true },
     { name: 'assessments-signed-tablet', path: `/assessments/signed?round=${ROUND}`, width: 1180, height: 700, cachedClub: true },
     { name: 'assessments-propose', path: `/assessments/propose?round=${ROUND}&team=${uuid(501)}`, height: 1000, cachedClub: true, click: ['Final team'] },
+    // The third athlete, Zoe, is one no other selector agrees about (SEL-36).
+    { name: 'assessments-propose-why', path: `/assessments/propose?round=${ROUND}&team=${uuid(501)}`, height: 2600, cachedClub: true, then: { press: [['Training partner', 2]] }, last: { fill: { 'For example, we need another defender': 'Zoe joined late and needs more time with our defence before a full season.' } } },
     { name: 'assessments-propose-tablet', path: `/assessments/propose?round=${ROUND}&team=${uuid(501)}`, width: 1180, height: 820, cachedClub: true, click: ['Final team'] },
     { name: 'assessments-athlete', path: `/assessments/athlete?${q}`, height: 3600, cachedClub: true },
     {
@@ -718,10 +759,18 @@ export const shots = {
     { name: 'selection-guardian-home-full', path: '/', height: 2600, cachedClub: true, fullPage: true },
     { name: 'selection-guardian', path: '/selection', height: 3000, cachedClub: true },
   ],
+  // MODE=selector (28 December 2026): saying whether they agree with a proposed team.
+  selector: [
+    { name: 'assessments-agree', path: `/assessments/agree?round=${ROUND}`, height: 1600, cachedClub: true, click: ['Don’t agree'], then: { fill: [['For example, the trial and the round before showed different things', 'I had Zoe in the final team ahead of Ella after both trial games.']] } },
+    { name: 'assessments-agree-tablet', path: `/assessments/agree?round=${ROUND}`, width: 1180, height: 820, cachedClub: true },
+  ],
   auditor: [
+    { name: 'audits-compare', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, height: 1800, cachedClub: true },
+    { name: 'audits-compare-tablet', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, width: 1180, height: 820, cachedClub: true },
+    { name: 'audits-teams', path: `/audits/round?id=${ROUND}`, height: 1800, cachedClub: true, click: ['Squad and teams'] },
     { name: 'audits-round', path: `/audits/round?id=${ROUND}`, height: 1600, cachedClub: true },
     { name: 'audits-summaries', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, height: 2200, cachedClub: true, click: ['Summaries (2)'] },
-    { name: 'audits-sign-off', path: `/audits/round?id=${ROUND}&tab=sign`, height: 1600, cachedClub: true, click: ['Something to follow up'], then: { fill: { 'For example, two athletes had nothing written about them': 'Two athletes had only one selector write about them.' } } },
+    { name: 'audits-sign-off', path: `/audits/round?id=${ROUND}&tab=sign`, height: 1600, cachedClub: true, then: { press: [['No', 0], ['Yes', 1]] }, last: { fill: { 'For example, two athletes had nothing written about them': 'One athlete was told to keep doing what they are doing, but every selector signed that they need to work on their passing.' } } },
     { name: 'audits-signed', path: `/audits/round?id=${ROUND}&tab=sign`, height: 1600, cachedClub: true },
     { name: 'audits-report', path: `/audits/round?id=${ROUND}`, height: 1800, cachedClub: true, click: ['Report', 'Things to check'] },
     { name: 'audits-summaries-tablet', path: `/audits/athlete?round=${ROUND}&athlete=${uuid(202)}`, width: 1180, height: 820, cachedClub: true, click: ['Summaries (2)'] },

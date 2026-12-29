@@ -96,7 +96,7 @@ export function RoundSignOff({ round }: { round: AuditRound }) {
       ) : (
         <>
           <ThemedText type="small">
-            Read the report’s Things to check, the proposed squad or team, and as many athletes as you need to. Then say what you found.
+            Read the report’s Things to check, the proposed squad or team, each place where the head coach’s view differs from the other selectors, and as many athletes as you need to. Then say what you found.
           </ThemedText>
           {FIT_QUESTIONS.map((q) => (
             <ChipGroup

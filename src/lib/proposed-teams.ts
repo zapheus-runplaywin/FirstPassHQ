@@ -28,6 +28,8 @@ export type TeamProposal = {
   answered_by_name: string | null;
   answered_at: string | null;
   places: ProposedPlace[];
+  /** Why, where no other selector agreed (SEL-36). Missing from an older database. */
+  reasons?: { athlete_id: string; reason: string }[];
 };
 
 /** A team of the round's squad, or the round's own team, with the last thing its head coach sent. */
@@ -206,11 +208,16 @@ export type AuditedProposal = {
   agreement: Agreement | null;
   selectors: SelectorAnswer[];
   places_kept: boolean;
+  /** Other teams of the round aren't proposed yet, so someone in none of them isn't compared yet. */
+  left_out_later: boolean;
   athletes: {
     id: string;
     name: string | null;
     place: TeamSelection | null;
     confirmed_place: TeamSelection | null;
+    /** No other selector agrees with the head coach about them (SEL-36). */
+    differs: boolean;
+    difference_reason: string | null;
     signed: { name: string | null; recommendation: string | null }[];
   }[];
 };
@@ -224,6 +231,9 @@ export type AuditedPlace = {
   confirmed_place: TeamSelection | null;
   /** False for one confirmed before the places were kept. */
   places_kept: boolean;
+  /** No other selector agrees with the head coach about them (SEL-36). */
+  differs?: boolean;
+  difference_reason?: string | null;
 };
 
 /** The longest a selector's reason can be. */
@@ -281,7 +291,7 @@ export function placeLabel(kind: 'squad' | 'team', place: TeamSelection | null) 
 }
 
 /** "Proposed: Final team. Confirmed: Training partner", and whether the two differ. */
-export function auditedPlaceLine(p: Omit<AuditedPlace, 'team_name'>) {
+export function auditedPlaceLine(p: Pick<AuditedPlace, 'kind' | 'status' | 'place' | 'confirmed_place' | 'places_kept'>) {
   const proposed = placeLabel(p.kind, p.place);
   if (p.status !== 'confirmed') return { text: `Proposed: ${proposed}. Not confirmed yet`, differs: false };
   if (!p.places_kept) return { text: `Proposed: ${proposed}`, differs: false };
@@ -306,4 +316,63 @@ export function auditedStatusLine(p: Pick<AuditedProposal, 'status' | 'sent_by_n
     default:
       return `${sentLine}. Waiting for an admin`;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Where no other selector agrees with the head coach (SEL-36)
+// ---------------------------------------------------------------------------
+
+/** Never called bias: it is a decision to look at again. */
+export const VIEW_DIFFERS = 'Head coach’s view differs from the other selectors';
+
+type Decision = TeamSelection | 'out';
+
+/** The place a recommendation means, or null for a club's own words. The database has the same rule (`recommended_place`). */
+export function recommendedPlace(recommendation: string | null, kind: 'squad' | 'team'): Decision | null {
+  const words = recommendation?.trim().toLowerCase() ?? '';
+  if (words === 'final team') return 'touring';
+  if (words === 'training partner') return kind === 'squad' ? 'touring' : 'training_partner';
+  return words.startsWith('not selected') ? 'out' : null;
+}
+
+/** Whether at least one other selector has signed for an athlete and none agrees with the head coach's decision. */
+export function noOtherAgrees(kind: 'squad' | 'team', decision: Decision | null, signed: SignedAthlete['signed']) {
+  if (!decision) return false;
+  const own = signed.find((s) => s.mine)?.recommendation?.trim().toLowerCase();
+  const views = signed
+    .filter((s) => !s.mine)
+    .map((s) => {
+      const place = recommendedPlace(s.recommendation, kind);
+      if (place) return place === decision;
+      // A club's own words: compared with what the head coach signed.
+      return s.recommendation && own ? s.recommendation.trim().toLowerCase() === own : null;
+    })
+    .filter((agrees) => agrees !== null);
+  return views.length > 0 && !views.includes(true);
+}
+
+/**
+ * What the head coach has decided about an athlete by sending this team: their
+ * place, or that they are left out. Null while they are in another team, or a
+ * team of the round isn't proposed yet, because they may be meant for that one.
+ */
+export function decisionFor(
+  athlete: string,
+  place: TeamSelection | undefined,
+  team: Pick<ProposableTeam, 'team_id' | 'kind'>,
+  teams: ProposableTeam[],
+): Decision | null {
+  if (place) return place;
+  if (team.kind === 'squad') return 'out';
+  const others = teams.filter((t) => t.kind !== 'squad' && t.team_id !== team.team_id);
+  const live = others.filter((t) => t.proposal?.status === 'sent' || t.proposal?.status === 'confirmed');
+  if (live.length < others.length) return null;
+  return live.some((t) => t.proposal?.places.some((p) => p.athlete_id === athlete)) ? null : 'out';
+}
+
+/** For the committee, in a count: "Head coach differed from the others on 2 athletes". */
+export function differencesLine(count: number) {
+  return count === 0
+    ? 'Another selector agreed with the head coach on every athlete compared'
+    : `No other selector agreed with the head coach on ${plural(count, 'athlete', 'athletes')}`;
 }

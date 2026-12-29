@@ -4,7 +4,7 @@
 
 A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history.
 
-22 tables. The rules for this area are in [selections.md](../../specs/selections.md). [All areas](README.md).
+25 tables. The rules for this area are in [selections.md](../../specs/selections.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -120,7 +120,20 @@ erDiagram
     uuid created_by FK
     uuid criteria_set_id FK
   }
+  team_proposal_answers {
+    uuid id PK
+    uuid proposal_id FK
+    uuid selector_id FK
+  }
+  team_proposal_confirmed_places {
+    uuid proposal_id PK, FK
+    uuid athlete_id PK, FK
+  }
   team_proposal_places {
+    uuid proposal_id PK, FK
+    uuid athlete_id PK, FK
+  }
+  team_proposal_reasons {
     uuid proposal_id PK, FK
     uuid athlete_id PK, FK
   }
@@ -153,7 +166,10 @@ erDiagram
   selection_rounds ||--o{ selection_round_milestones : "round_id"
   selection_rounds ||--o{ selection_round_panel : "round_id"
   selection_rounds ||--o{ team_proposals : "round_id"
+  team_proposals ||--o{ team_proposal_answers : "proposal_id"
+  team_proposals ||--o{ team_proposal_confirmed_places : "proposal_id"
   team_proposals ||--o{ team_proposal_places : "proposal_id"
+  team_proposals ||--o{ team_proposal_reasons : "proposal_id"
   teams |o--o{ assessment_criteria_set_groups : "team_id"
   teams |o--o{ selection_round_deletions : "team_id"
   teams |o--o{ selection_rounds : "team_id"
@@ -186,7 +202,10 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `selection_round_milestones` | A round's dated steps. | Functions only |
 | `selection_round_panel` | Who is, or was, on a round's panel. | Functions only |
 | `selection_rounds` | A selection round, with its own copy of the criteria it started with. | Functions only |
+| `team_proposal_answers` | Whether each selector agrees with a proposed team, and why not. Every answer is kept. | Functions only |
+| `team_proposal_confirmed_places` | The places in a proposed team as an admin confirmed them. | Functions only |
 | `team_proposal_places` | The athletes in a proposed team, final team or training partner. | Functions only |
+| `team_proposal_reasons` | Why the head coach decided something no other selector recommended, for the auditor. | Functions only |
 | `team_proposals` | Teams a head coach proposed from a round, who sent and answered each, and when. | Functions only |
 
 "Read rule" means a member's app can read rows straight from the table, limited by the table's row-level security rule, while every change goes through a database function. "Read and write rules" means the app may also change rows straight in the table, limited the same way. "Functions only" means nothing reads or writes it except database functions, which carry the access rules.
@@ -215,7 +234,10 @@ Each column here points at a person. When that person's account is deleted, the 
 | `selection_round_milestones` |  | `created_by`, `done_by`, `removed_by` |  |
 | `selection_round_panel` |  | `added_by`, `profile_id`, `removed_by` |  |
 | `selection_rounds` |  | `closed_by`, `created_by` |  |
+| `team_proposal_answers` |  | `selector_id` |  |
+| `team_proposal_confirmed_places` | `athlete_id` |  |  |
 | `team_proposal_places` | `athlete_id` |  |  |
+| `team_proposal_reasons` | `athlete_id` |  |  |
 | `team_proposals` |  | `answered_by`, `sent_by` |  |
 
 ## Columns
@@ -464,7 +486,7 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>selection_round_findings</code>: 12 columns</summary>
+<details><summary><code>selection_round_findings</code>: 14 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -480,6 +502,8 @@ Each column here points at a person. When that person's account is deleted, the 
 | `followed_up_by_name` | text |  |  |
 | `followed_up_at` | timestamptz |  |  |
 | `follow_up_note` | text |  |  |
+| `feedback_fits` | bool |  |  |
+| `team_fits` | bool |  |  |
 
 </details>
 
@@ -557,6 +581,31 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
+<details><summary><code>team_proposal_answers</code>: 8 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `proposal_id` | uuid | yes | `team_proposals` |
+| `selector_id` | uuid |  | `profiles` |
+| `selector_name` | text | yes |  |
+| `agrees` | bool | yes |  |
+| `reason` | text |  |  |
+| `answered_at` | timestamptz | yes |  |
+| `replaced_at` | timestamptz |  |  |
+
+</details>
+
+<details><summary><code>team_proposal_confirmed_places</code>: 3 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `proposal_id` (key) | uuid | yes | `team_proposals` |
+| `athlete_id` (key) | uuid | yes | `profiles` |
+| `selection` | team_selection | yes |  |
+
+</details>
+
 <details><summary><code>team_proposal_places</code>: 3 columns</summary>
 
 | Column | Type | Must be filled | Points at |
@@ -567,7 +616,17 @@ Each column here points at a person. When that person's account is deleted, the 
 
 </details>
 
-<details><summary><code>team_proposals</code>: 12 columns</summary>
+<details><summary><code>team_proposal_reasons</code>: 3 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `proposal_id` (key) | uuid | yes | `team_proposals` |
+| `athlete_id` (key) | uuid | yes | `profiles` |
+| `reason` | text | yes |  |
+
+</details>
+
+<details><summary><code>team_proposals</code>: 13 columns</summary>
 
 | Column | Type | Must be filled | Points at |
 | --- | --- | --- | --- |
@@ -583,5 +642,6 @@ Each column here points at a person. When that person's account is deleted, the 
 | `answered_by_name` | text |  |  |
 | `answered_at` | timestamptz |  |  |
 | `changed` | bool | yes |  |
+| `asks_selectors` | bool | yes |  |
 
 </details>

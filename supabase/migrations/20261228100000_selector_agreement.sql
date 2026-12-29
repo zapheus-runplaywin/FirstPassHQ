@@ -15,10 +15,16 @@
 --    off since it was proposed, and can still confirm it. The committee's
 --    report says so (SEL-35). An auditor can sign once something is proposed,
 --    before the round's last day too.
+-- 4. Where no other selector agrees with the head coach about an athlete, in
+--    either direction, the head coach says why when they propose the squad or
+--    team, and the auditor is shown each one. It is never called bias and
+--    never stops anything; the committee gets how many (Matt, 29 December
+--    2026, SEL-36).
 --
--- Additive: two new tables, three new columns and new functions. No row is
+-- Additive: three new tables, three new columns and new functions. No row is
 -- changed or removed. sign_off_selection_round is made again with two more
--- optional answers, so an app already out still signs off.
+-- optional answers, and propose_team with the reasons, so an app already out
+-- still does both.
 
 begin;
 
@@ -55,11 +61,22 @@ create table if not exists public.team_proposal_confirmed_places (
 );
 create index if not exists team_proposal_confirmed_places_athlete on public.team_proposal_confirmed_places (athlete_id);
 
+-- Why the head coach decided something no other selector recommended. Kept
+-- apart from the places, because someone left out has none.
+create table if not exists public.team_proposal_reasons (
+  proposal_id uuid not null references public.team_proposals (id) on delete cascade,
+  athlete_id uuid not null references public.profiles (id) on delete cascade,
+  reason text not null check (length(reason) between 1 and 500),
+  primary key (proposal_id, athlete_id)
+);
+create index if not exists team_proposal_reasons_athlete on public.team_proposal_reasons (athlete_id);
+
 alter table public.selection_round_findings add column if not exists feedback_fits boolean;
 alter table public.selection_round_findings add column if not exists team_fits boolean;
 
 alter table public.team_proposal_answers enable row level security;
 alter table public.team_proposal_confirmed_places enable row level security;
+alter table public.team_proposal_reasons enable row level security;
 -- Shut to AI assistants, like every table (AI-1).
 drop policy if exists "no AI assistant sign-ins" on public.team_proposal_answers;
 create policy "no AI assistant sign-ins" on public.team_proposal_answers
@@ -69,7 +86,13 @@ drop policy if exists "no AI assistant sign-ins" on public.team_proposal_confirm
 create policy "no AI assistant sign-ins" on public.team_proposal_confirmed_places
   as restrictive for all to authenticated
   using (not public.is_agent_session()) with check (not public.is_agent_session());
+drop policy if exists "no AI assistant sign-ins" on public.team_proposal_reasons;
+create policy "no AI assistant sign-ins" on public.team_proposal_reasons
+  as restrictive for all to authenticated
+  using (not public.is_agent_session()) with check (not public.is_agent_session());
 -- Reached only through the functions below.
+revoke all on table public.team_proposal_reasons from public, anon, authenticated;
+grant all on table public.team_proposal_reasons to service_role;
 revoke all on table public.team_proposal_answers from public, anon, authenticated;
 revoke all on table public.team_proposal_confirmed_places from public, anon, authenticated;
 grant all on table public.team_proposal_answers to service_role;
@@ -401,6 +424,247 @@ revoke execute on function public.answer_team_proposal(uuid, boolean, text) from
 grant execute on function public.answer_team_proposal(uuid, boolean, text) to authenticated;
 
 -- ---------------------------------------------------------------------------
+-- 3a. Where no other selector agrees with the head coach (SEL-36)
+-- ---------------------------------------------------------------------------
+
+-- The place a recommendation means, for the recommendations every club starts
+-- with. A club's own words mean no place HQ can know: null, and they are
+-- compared with what the head coach signed instead.
+create or replace function public.recommended_place(p_recommendation text, p_kind text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when lower(btrim(p_recommendation)) = 'final team' then 'touring'
+    when lower(btrim(p_recommendation)) = 'training partner' then case p_kind when 'squad' then 'touring' else 'training_partner' end
+    when lower(btrim(p_recommendation)) like 'not selected%' then 'out'
+  end;
+$$;
+revoke execute on function public.recommended_place(text, text) from public, anon, authenticated;
+
+-- Whether every team of the round has been proposed: until then, someone in
+-- none of them may be meant for the next one.
+create or replace function public.round_teams_all_proposed(p_round_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select not exists (
+    select 1 from public.selection_rounds r
+    join public.teams t on not t.archived and t.kind::text = 'team' and (t.id = r.team_id or t.squad_id = r.team_id)
+    where r.id = p_round_id and not exists (
+      select 1 from public.team_proposals p
+      where p.round_id = r.id and p.team_id = t.id and p.status in ('sent', 'confirmed')
+    )
+  );
+$$;
+revoke execute on function public.round_teams_all_proposed(uuid) from public, anon, authenticated;
+
+-- Each athlete the head coach placed, or left out, where at least one other
+-- selector has signed and none of them agrees. Someone left out of a team is
+-- counted once, on the last team sent, when no team of the round has them.
+-- The head coach's own children and the head coach are the admin's to decide.
+create or replace function public.team_proposal_differences(p_proposal_id uuid)
+returns table (athlete_id uuid, reason text, coach_signed boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with p as (
+    select tp.id, tp.round_id, tp.sent_by, tp.sent_at, t.kind::text as kind
+    from public.team_proposals tp join public.teams t on t.id = tp.team_id
+    where tp.id = p_proposal_id and tp.asks_selectors and tp.status in ('sent', 'confirmed') and tp.sent_by is not null
+  ), live as (
+    select distinct on (q.team_id) q.id, q.sent_at
+    from p join public.team_proposals q on q.round_id = p.round_id and q.status in ('sent', 'confirmed')
+    join public.teams t on t.id = q.team_id and t.kind::text = 'team'
+    order by q.team_id, q.sent_at desc
+  ), people as (
+    select p.id, p.round_id, p.sent_by, p.kind, m.profile_id, case
+      when x.selection is not null then x.selection::text
+      when p.kind = 'squad' then 'out'
+      when public.round_teams_all_proposed(p.round_id)
+        and p.id = (select l.id from live l order by l.sent_at desc, l.id limit 1)
+        and not exists (
+          select 1 from public.team_proposal_places o join live l on l.id = o.proposal_id where o.athlete_id = m.profile_id
+        ) then 'out'
+    end as place
+    from p
+    cross join lateral public.selection_round_people(p.round_id) m
+    left join public.team_proposal_places x on x.proposal_id = p.id and x.athlete_id = m.profile_id
+    where (m.left_on is null or m.left_on >= public.club_day(p.sent_at))
+      and m.profile_id <> p.sent_by
+      and not exists (
+        select 1 from public.guardianships g where g.guardian_id = p.sent_by and g.athlete_id = m.profile_id
+      )
+  )
+  select a.profile_id, y.reason, h.signed_at is not null
+  from people a
+  left join public.assessment_summaries h
+    on h.round_id = a.round_id and h.athlete_id = a.profile_id and h.author_id = a.sent_by and h.signed_at is not null
+  left join public.team_proposal_reasons y on y.proposal_id = a.id and y.athlete_id = a.profile_id
+  cross join lateral (
+    -- Null for a selector whose view can't be compared.
+    select bool_or(case
+      when public.recommended_place(s.recommendation, a.kind) is not null
+        then public.recommended_place(s.recommendation, a.kind) = a.place
+      else lower(btrim(s.recommendation)) = lower(btrim(h.recommendation))
+    end) as any_agrees
+    from public.assessment_summaries s
+    where s.round_id = a.round_id and s.athlete_id = a.profile_id and s.signed_at is not null
+      and s.author_id is distinct from a.sent_by
+  ) o
+  where a.place is not null and not o.any_agrees;
+$$;
+revoke execute on function public.team_proposal_differences(uuid) from public, anon, authenticated;
+
+-- As before, with the reasons the head coach gave.
+create or replace function public.selection_round_proposals(p_round_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.leads_selection_round(p_round_id) then
+    raise exception 'Only the head coach can propose a team';
+  end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'team_id', t.id,
+      'team_name', t.name,
+      'kind', t.kind,
+      'proposal', (
+        select jsonb_build_object(
+          'id', p.id,
+          'status', p.status,
+          'sent_by_name', coalesce(public.member_display_name(p.sent_by), p.sent_by_name),
+          'sent_at', p.sent_at,
+          'answered_by_name', coalesce(public.member_display_name(p.answered_by), p.answered_by_name),
+          'answered_at', p.answered_at,
+          -- An athlete the member can't assess (their own child) is left out.
+          'places', coalesce((
+            select jsonb_agg(jsonb_build_object('athlete_id', x.athlete_id, 'selection', x.selection))
+            from public.team_proposal_places x
+            where x.proposal_id = p.id and public.can_assess_athlete(p_round_id, x.athlete_id)
+          ), '[]'::jsonb),
+          'reasons', coalesce((
+            select jsonb_agg(jsonb_build_object('athlete_id', y.athlete_id, 'reason', y.reason))
+            from public.team_proposal_reasons y
+            where y.proposal_id = p.id and public.can_assess_athlete(p_round_id, y.athlete_id)
+          ), '[]'::jsonb)
+        )
+        from public.team_proposals p
+        where p.team_id = t.id and p.round_id = p_round_id
+        order by p.sent_at desc limit 1
+      )
+    ) order by t.kind = 'team', lower(t.name))
+    from public.selection_rounds r
+    join public.teams t on not t.archived and (t.id = r.team_id or t.squad_id = r.team_id)
+    where r.id = p_round_id
+  ), '[]'::jsonb);
+end;
+$$;
+revoke execute on function public.selection_round_proposals(uuid) from public, anon;
+grant execute on function public.selection_round_proposals(uuid) to authenticated;
+
+-- As before, with a reason for each athlete where no other selector agrees.
+drop function if exists public.propose_team(uuid, uuid, jsonb);
+create or replace function public.propose_team(p_round_id uuid, p_team_id uuid, p_places jsonb, p_reasons jsonb default null)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_round public.selection_rounds;
+  v_team public.teams;
+  v_id uuid;
+begin
+  if not public.leads_selection_round(p_round_id) then
+    raise exception 'Only the head coach can propose a team';
+  end if;
+  select * into v_round from public.selection_rounds r where r.id = p_round_id;
+  if v_round.closed_at is not null then
+    raise exception 'This round is closed. An admin can open it again.';
+  end if;
+  -- Locked, so two sent at once leave one waiting.
+  select * into v_team from public.teams t where t.id = p_team_id for update;
+  if v_team.id is null or v_team.archived
+     or not (v_team.id = v_round.team_id or v_team.squad_id is not distinct from v_round.team_id) then
+    raise exception 'This team is not part of the round’s squad';
+  end if;
+  if p_places is null or jsonb_typeof(p_places) <> 'array' or jsonb_array_length(p_places) = 0 then
+    raise exception 'Choose at least one athlete';
+  end if;
+  if exists (
+    select 1 from jsonb_array_elements(p_places) x
+    where coalesce(x ->> 'selection', '') not in ('touring', 'training_partner')
+  ) then
+    raise exception 'Choose Final team or Training partner for each athlete';
+  end if;
+  if (select count(*) <> count(distinct x ->> 'athlete_id') from jsonb_array_elements(p_places) x) then
+    raise exception 'An athlete can have one place in a team';
+  end if;
+  -- A squad after its cut is who stays, with no training partners.
+  if v_team.kind = 'squad' and exists (
+    select 1 from jsonb_array_elements(p_places) x where x ->> 'selection' <> 'touring'
+  ) then
+    raise exception 'A squad has no training partners';
+  end if;
+  -- Someone already cut can still be assessed in this round, but not picked.
+  if exists (
+    select 1 from jsonb_array_elements(p_places) x
+    where not public.can_assess_athlete(p_round_id, (x ->> 'athlete_id')::uuid)
+      or not exists (
+        select 1 from public.team_members m
+        where m.team_id = v_round.team_id and m.team_role = 'athlete' and m.profile_id::text = x ->> 'athlete_id'
+      )
+  ) then
+    raise exception 'You can only propose athletes you can assess in this round';
+  end if;
+
+  update public.team_proposals p set status = 'replaced', answered_at = now()
+  where p.team_id = p_team_id and p.status = 'sent';
+  insert into public.team_proposals (round_id, team_id, team_name, sent_by, sent_by_name)
+  values (p_round_id, p_team_id, v_team.name, auth.uid(), coalesce(public.member_display_name(auth.uid()), 'Head coach'))
+  returning id into v_id;
+  insert into public.team_proposal_places (proposal_id, athlete_id, selection)
+  select v_id, (x ->> 'athlete_id')::uuid, (x ->> 'selection')::public.team_selection
+  from jsonb_array_elements(p_places) x;
+  if p_reasons is not null then
+    if jsonb_typeof(p_reasons) <> 'array' then
+      raise exception 'Those reasons can’t be read';
+    end if;
+    if exists (select 1 from jsonb_array_elements(p_reasons) x where length(btrim(coalesce(x ->> 'reason', ''))) > 500) then
+      raise exception 'Keep each reason to 500 characters';
+    end if;
+    -- Only where it is asked for: a reason for anyone else is dropped.
+    insert into public.team_proposal_reasons (proposal_id, athlete_id, reason)
+    select distinct on (d.athlete_id) v_id, d.athlete_id, btrim(x ->> 'reason')
+    from public.team_proposal_differences(v_id) d
+    join jsonb_array_elements(p_reasons) x on x ->> 'athlete_id' = d.athlete_id::text
+    where d.coach_signed and btrim(coalesce(x ->> 'reason', '')) <> '';
+    -- Someone the head coach hasn't signed for isn't mentioned: what the other
+    -- selectors signed about them stays theirs until then (SEL-6). An app from
+    -- before the reasons sends none and isn't stopped.
+    if exists (select 1 from public.team_proposal_differences(v_id) d where d.coach_signed and d.reason is null) then
+      raise exception 'Say why for each athlete where no other selector agrees with you. Open this again to see who.';
+    end if;
+  end if;
+  return v_id;
+end;
+$$;
+revoke execute on function public.propose_team(uuid, uuid, jsonb, jsonb) from public, anon;
+grant execute on function public.propose_team(uuid, uuid, jsonb, jsonb) to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- 4. The auditor's side
 -- ---------------------------------------------------------------------------
 
@@ -438,12 +702,16 @@ begin
       'selectors', public.team_proposal_named_answers(p.id),
       -- Confirmed before the places were kept: only whether they changed is known.
       'places_kept', k.kept,
+      -- Someone left out may be meant for a team not proposed yet, so they are compared later.
+      'left_out_later', t.kind::text = 'team' and not public.round_teams_all_proposed(p_round_id),
       'athletes', case when not l.latest then '[]'::jsonb else coalesce((
         select jsonb_agg(jsonb_build_object(
           'id', m.profile_id,
           'name', public.member_display_name(m.profile_id),
           'place', x.selection,
           'confirmed_place', c.selection,
+          'differs', d.athlete_id is not null,
+          'difference_reason', d.reason,
           'signed', coalesce((
             select jsonb_agg(jsonb_build_object(
               'name', coalesce(public.member_display_name(s.author_id), s.author_name),
@@ -456,6 +724,7 @@ begin
         from public.selection_round_people(p_round_id) m
         left join public.team_proposal_places x on x.proposal_id = p.id and x.athlete_id = m.profile_id
         left join public.team_proposal_confirmed_places c on c.proposal_id = p.id and c.athlete_id = m.profile_id
+        left join public.team_proposal_differences(p.id) d on d.athlete_id = m.profile_id
         where public.can_audit_athlete(p_round_id, m.profile_id)
           and (m.left_on is null or m.left_on >= public.club_day(p.sent_at))
       ), '[]'::jsonb) end
@@ -499,12 +768,15 @@ begin
       'status', p.status,
       'place', x.selection,
       'confirmed_place', c.selection,
-      'places_kept', exists (select 1 from public.team_proposal_confirmed_places k where k.proposal_id = p.id)
+      'places_kept', exists (select 1 from public.team_proposal_confirmed_places k where k.proposal_id = p.id),
+      'differs', d.athlete_id is not null,
+      'difference_reason', d.reason
     ) order by t.kind = 'team', lower(coalesce(t.name, p.team_name)))
     from public.team_proposals p
     join public.teams t on t.id = p.team_id
     left join public.team_proposal_places x on x.proposal_id = p.id and x.athlete_id = p_athlete_id
     left join public.team_proposal_confirmed_places c on c.proposal_id = p.id and c.athlete_id = p_athlete_id
+    left join public.team_proposal_differences(p.id) d on d.athlete_id = p_athlete_id
     where p.round_id = p_round_id and p.status in ('sent', 'confirmed')
       and not exists (
         select 1 from public.team_proposals n
@@ -662,7 +934,9 @@ begin
           'answered_at', p.answered_at, 'changed', p.changed,
           -- How many of the selectors agree, never who or why.
           'agreement', public.team_proposal_agreement(p.id),
-          'audited_first', public.team_proposal_audited_first(p.id)
+          'audited_first', public.team_proposal_audited_first(p.id),
+          -- How many athletes no other selector agreed with the head coach about.
+          'differences', case when p.asks_selectors then (select count(*)::int from public.team_proposal_differences(p.id)) end
         ) order by p.sent_at)
         from public.team_proposals p
         left join public.teams t on t.id = p.team_id

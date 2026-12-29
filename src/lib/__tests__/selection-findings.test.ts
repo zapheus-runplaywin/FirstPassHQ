@@ -185,7 +185,7 @@ describe('the report for the committee', () => {
         proposals: [
           {
             team_name: 'Open A', kind: 'team', status: 'confirmed', places: 12, sent_by_name: 'Casey Coach', sent_at: '2026-10-12T04:00:00Z',
-            answered_by_name: 'Alex Admin', answered_at: '2026-10-13T04:00:00Z', changed: true, audited_first: false, agreement: { agreed: 3, disagreed: 1, waiting: 0 },
+            answered_by_name: 'Alex Admin', answered_at: '2026-10-13T04:00:00Z', changed: true, audited_first: false, agreement: { agreed: 3, disagreed: 1, waiting: 0 }, differences: 2,
           },
           {
             team_name: 'Open B', kind: 'team', status: 'sent', places: 8, sent_by_name: 'Casey Coach', sent_at: '2026-10-12T04:00:00Z',
@@ -202,7 +202,7 @@ describe('the report for the committee', () => {
       'Open A was confirmed before an auditor signed off.',
       'Open A was confirmed with 1 selector not agreeing.',
     ]);
-    expect(squads.rows.map((r) => r.cells[4])).toEqual(['3 of 4 selectors agree · 1 doesn’t', 'Not asked']);
+    expect(squads.rows.map((r) => r.cells[4])).toEqual(['3 of 4 selectors agree · 1 doesn’t. No other selector agreed with the head coach on 2 athletes', 'Not asked']);
     expect(found.rows[0].cells[3]).toBe('What athletes were told fits what was signed. The squad or team doesn’t fit what was signed');
     expect(rounds.rows[0].cells.slice(3)).toEqual(['2 (1 independent)', '10 of 10', '20 of 20', '9 of 10']);
     expect(found.rows[0].cells[2]).toBe('Something to follow up: Two athletes had nothing written');

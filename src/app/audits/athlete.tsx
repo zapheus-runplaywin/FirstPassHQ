@@ -2,6 +2,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ViewDiffers } from '@/components/audit-proposals';
 import { CardGrid, Columns } from '@/components/columns';
 import { Fold } from '@/components/member-tabs';
 import { Screen } from '@/components/screen';
@@ -177,6 +178,7 @@ export default function AuditAthleteScreen() {
                   <Card key={p.team_name} style={styles.card}>
                     <ThemedText type="cardTitle">{p.team_name}</ThemedText>
                     <StatusLine text={place.text} tone={place.differs ? 'attention' : 'quiet'} />
+                    <ViewDiffers differs={p.differs} reason={p.difference_reason} />
                   </Card>
                 );
               })}
