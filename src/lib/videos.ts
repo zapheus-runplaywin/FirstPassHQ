@@ -160,6 +160,16 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     notFor: ['committee', 'statistician', 'guest', 'volunteer', 'studio'],
   },
   {
+    file: 'session-plans-01-how-session-plans-work',
+    title: 'How session plans work',
+    detail:
+      'A process guide, from writing a plan and choosing who sees it to updating it afterwards and the club’s record.',
+    length: '9½ minutes',
+    audience: 'everyone',
+    features: ['sessionPlans'],
+    notFor: ['manager', 'physio', 'committee', 'statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
     file: 'selections-01-how-selections-work',
     title: 'How selections work',
     detail:

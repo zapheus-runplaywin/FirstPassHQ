@@ -987,6 +987,9 @@ While **Tours** is on, everyone with a part in one (athletes, parents and guardi
 managers, physios and admins) gets **Running a team tour**. It follows one made-up team for five days
 away: setting up the tour, who's going, listing the jobs and sharing them out, skipping what nobody
 needs, someone who can't do their job, and what happens after they get home.
+While **Session plans** is on, everyone who writes or reads plans (athletes, parents and guardians,
+coaches and admins) gets **How session plans work**. It goes from starting a plan and choosing who
+sees it to updating it after the session, using it again and the admins' report.
 While **Selections** is on, everyone with a part in it (athletes, parents and guardians, coaches,
 managers, the committee and admins) gets three longer process guides. **How selections work** goes
 from the first trial date to named teams, with every round in HQ. **Selections after your trials**

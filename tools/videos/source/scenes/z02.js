@@ -6,12 +6,12 @@ const SCENES = [
   {
     name: 'Add a plan',
     html: hdr('Club tab', 'Add a session plan', role('dana')) + body(phone(
-      scr(`${back('Session plans')}<div class="app-h1" style="font-size:38px">New session plan</div>
+      scr(`${back('Session plans')}<div class="app-h1" style="font-size:38px">Add a session plan</div>
         <div class="lbl">Squad or team</div><div class="inp" data-hl="0+0.5:1">20 & Under</div>
         <div class="lbl">Session</div><div class="inp">Strength and conditioning</div>
         <div class="lbl">Run by (optional)</div><div class="inp" data-hl="1:2"><span data-type="1+0.5">Peak Performance Gym</span></div>
-        <div class="lbl">What you’ll cover</div><div class="inp" style="height:130px">Warm-up, landing drills, core circuit</div>
-        <div class="btn" data-hl="2:3" data-tap="2+0.8">Save</div>`), 'Club', undefined, 'Club'), 400),
+        <div class="lbl">Plan</div><div class="inp" style="height:130px">Warm-up, landing drills, core circuit</div>
+        <div class="btn" data-hl="2:3" data-tap="2+0.8">Save session plan</div>`), 'Club', undefined, 'Club'), 400),
     captions: [
       'Admins can add a session plan for any squad or team, for example a conditioning session that the club’s strength and conditioning partner runs.',
       'It works like a coach’s plan, with a **Run by** field for whoever ran the session.',
