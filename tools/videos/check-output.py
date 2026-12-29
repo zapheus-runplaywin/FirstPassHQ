@@ -2,11 +2,12 @@
 """check-output.py: is every video in $OUT whole and ready to publish?
 
 For each video in videos.tsv: the MP4 exists, is 1080x1920 with a spoken sound track, starts
-playing before it has fully downloaded (faststart), and is under 50 MB. Prints one line per
+playing before it has fully downloaded (faststart), runs to its last line, and is under 50 MB. Prints one line per
 problem, then the total running time, and exits 1 if anything is wrong.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -44,6 +45,12 @@ for _id, name, _title in rows:
         problems.append(f'{name}: over 50 MB')
     if seconds < 45:
         problems.append(f'{name}: only {seconds:.0f} s long')
+    subtitles = OUT / f'{name}.srt'
+    if subtitles.exists():  # one was published cut off halfway in December 2026
+        ends = re.findall(r'--> (\d+):(\d+):(\d+),(\d+)', subtitles.read_text())
+        last = max((int(h) * 3600 + int(m) * 60 + int(sec) + int(ms) / 1000 for h, m, sec, ms in ends), default=0)
+        if seconds < last - 0.5:
+            problems.append(f'{name}: stops at {seconds:.0f} s, before its last line ends at {last:.0f} s')
     for extra in ('md', 'srt'):
         if not (OUT / f'{name}.{extra}').exists():
             problems.append(f'{name}: no .{extra} script beside it')
