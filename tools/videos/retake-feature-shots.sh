@@ -36,7 +36,7 @@ from PIL import Image
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(exist_ok=True)
 for old in out.glob('*.png'):
-    if not old.name.startswith(('sel-', 'eoi-', 'inj-')):  # retake-process-shots.sh and retake-injury-shots.sh take those
+    if not old.name.startswith(('sel-', 'eoi-', 'inj-', 'kpi-')):  # the three scripts at the end take those
         old.unlink()
 SHOTS = {
     'game-day-card': None, 'game-day-card-after': None, 'game-day-edit': (0, 1000), 'game-day-manager': (0, 700),
@@ -78,3 +78,4 @@ PY
 # The selections process guides' screens, from the same web app.
 PORT=$PORT RAW="$RAW/process" "$ROOT/tools/videos/retake-process-shots.sh"
 PORT=$PORT "$ROOT/tools/videos/retake-injury-shots.sh"
+PORT=$PORT "$ROOT/tools/videos/retake-kpi-shots.sh"

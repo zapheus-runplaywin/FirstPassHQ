@@ -168,7 +168,7 @@ shots_dir = TOOLS / 'source' / 'shots'
 used = set()
 # The process guides (pg01 to pg03) share their steps, and show tablets as well as phones.
 for scene in [*(TOOLS / 'source' / 'scenes').glob('*.js'), TOOLS / 'source' / 'process-steps.js']:
-    used |= set(re.findall(r"\b(?:shot|rtablet)\('([a-z0-9-]+)'|\btablet: \['([a-z0-9-]+)'", scene.read_text()))
+    used |= set(re.findall(r"\b(?:shot|rtablet|ptablet)\('([a-z0-9-]+)'|\btablet: \['([a-z0-9-]+)'", scene.read_text()))
 used = {phone or tablet for phone, tablet in used}
 # A step on a tablet can go on to another screen: [..., 'sel-guest-home'].
 used |= set(re.findall(r"\], '(sel-[a-z-]+)'\]", (TOOLS / 'source' / 'process-steps.js').read_text()))
@@ -186,6 +186,9 @@ if 'retake-process-shots.sh"' in retake:  # it runs that one too, for the proces
     retaken |= {name for some in lists for name in some.split(',')}
 if 'retake-injury-shots.sh"' in retake:  # and this one, for the injuries guide
     retaken |= {name for some in re.findall(r'\bshoot (inj-[a-z0-9,-]+)', (TOOLS / 'retake-injury-shots.sh').read_text())
+                for name in some.split(',')}
+if 'retake-kpi-shots.sh"' in retake:  # and this one, for the season KPIs guide
+    retaken |= {name for some in re.findall(r'\bshoot (kpi-[a-z0-9,-]+)', (TOOLS / 'retake-kpi-shots.sh').read_text())
                 for name in some.split(',')}
 check('retake-feature-shots.sh takes every screenshot again', have <= retaken, ', '.join(sorted(have - retaken)[:8]))
 

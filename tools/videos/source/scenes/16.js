@@ -11,16 +11,16 @@ const SCENES = [
         <div class="sec">Yours</div><div class="reg"><span>Set by the committee</span><span>›</span></div>`) +
       scr(`<div class="app-h1" style="font-size:36px">Add a KPI or OKR</div>
         <span class="pill on" data-hl="2:2+2">KPI: one measure</span><span class="pill">OKR: objective and key results</span>
-        <div class="lbl">Name</div><div class="inp"><span data-type="2+1">Shooting accuracy at training</span></div>
-        <div class="lbl">Measure</div><span class="pill on" data-hl="3:4">A number</span><span class="pill">Done or not done</span>
-        <div class="row" style="gap:12px"><div style="flex:1"><div class="lbl">Target</div><div class="inp">80</div></div><div style="flex:1"><div class="lbl">Unit</div><div class="inp">%</div></div><div style="flex:1"><div class="lbl">Start</div><div class="inp">65</div></div></div>
-        <div class="btn" data-tap="4+0.4">Save</div>`, 'data-cap="1+1.6"'), 'Team'), 430),
+        <div class="lbl">KPI</div><div class="inp"><span data-type="2+1">Shooting accuracy at training</span></div>
+        <div class="lbl">Measured as</div><span class="pill on" data-hl="3:4">A number</span><span class="pill">Done or not done</span>
+        <div class="row" style="gap:12px"><div style="flex:1"><div class="lbl">Target</div><div class="inp">80</div></div><div style="flex:1"><div class="lbl">Unit (optional)</div><div class="inp">%</div></div></div><div class="lbl">Starting point (optional)</div><div class="inp">65</div>
+        <div class="btn" data-tap="4+2.4">Add KPI</div>`, 'data-cap="1+1.6"'), 'Team'), 430),
     captions: [
       'Open **Season KPIs** in the **Team** tab. Under your team are its athletes and, for a head coach, its assistant coaches.',
       'Tap a person, then **Add a KPI or OKR**.',
       'Choose **KPI: one measure**, or **OKR** for an objective with up to 5 key results. Name it.',
       'Each measure is **A number**, with a target and an optional unit and starting point, or **Done or not done**.',
-      'Add details if it needs explaining, then tap **Save**. Up to 10 for each person.',
+      'Add details if it needs explaining, then tap **Add KPI** or **Add OKR**. Up to 10 for each person.',
     ],
   },
   {

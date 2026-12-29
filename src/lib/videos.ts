@@ -150,6 +150,16 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     notFor: ['statistician', 'guest', 'volunteer', 'studio'],
   },
   {
+    file: 'kpis-01-how-season-kpis-work',
+    title: 'How season KPIs work',
+    detail:
+      'A process guide, from the first talk to the result: how athletes, coaches and managers each grow over a season.',
+    length: '14 minutes',
+    audience: 'everyone',
+    features: ['kpis'],
+    notFor: ['physio', 'statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
     file: 'selections-01-how-selections-work',
     title: 'How selections work',
     detail:
