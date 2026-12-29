@@ -3394,14 +3394,33 @@ team sends an admin the places they propose:
    it's a cut; tap it again to take it off. What each selector recommended shows beside the athletes you've signed for.
 3. Tap **Send to an admin**, then **Send now**.
 
-An admin sees the names and places only, never what a selector recommended or why. Nothing changes,
-and no athlete or parent is told, until an admin confirms the team. The page says whether it's
-waiting, confirmed or sent back. **Take back to change** works until an admin answers, and one sent
+An admin sees the names and places only, never what a selector recommended or why. The round's other
+selectors are asked whether they agree, and you see each answer by name, with the reason from anyone who
+doesn't. The round's auditor is asked to check it too. Nothing changes, and no athlete or parent is told,
+until an admin confirms the team. The page says whether it's waiting, confirmed or sent back. **Take back to change** works until an admin answers, and one sent
 back puts **What you proposed came back** on your to-do list. If you're the parent or guardian of an
 athlete in the round, you don't propose their place: the admin decides it. Talk to every athlete, those who missed out too,
 before the admin confirms, because they see their team, or leave the squad, as soon as it's saved.
 
 <img src="user-guide/assessments-propose.png" width="210" alt="Propose a squad or team: a place for each athlete, with what each selector recommended">
+
+**Say whether you agree.** Once the head coach proposes a squad or team, **Say whether you agree** is on
+every other selector's to-do list, and **Proposed squad or team** is on the round's page:
+
+1. If you still have summaries to sign, sign them first: nobody's place is shown until you've signed for
+   every athlete, so your own view comes first.
+2. Read who was given a place, with what each selector recommended, and tap **Not in this team** (or **Not
+   staying**) for the rest.
+3. Choose **Agree** or **Don't agree**. If you don't, say why.
+4. Tap **Send your answer**, then **Send now**.
+
+Agree once you've talked it over together. Not agreeing doesn't stop an admin confirming it, so talk to
+the head coach too. You can change your answer until an admin confirms it, and each one is kept. The head
+coach and the round's auditors see your name, your answer and any reason. Admins and the committee only
+see how many agree. If the head coach sends a changed team, everyone is asked again. Your own child is
+never shown, and your answer is about everyone else.
+
+<img src="user-guide/assessments-agree.png" width="210" alt="A proposed team: each place with what every selector recommended, and Agree or Don't agree">
 
 **After a cut.** A round keeps everyone who was in it. An athlete who has left the squad stays on the
 list of the rounds they were in, with **Not in the squad now** under their name, so you can still sign
@@ -4820,27 +4839,38 @@ or a fundraiser. Only you and admins see it until an admin adds it (see
 If the club uses Selections, an admin can make you the auditor of a selection round.
 **Selection audits** then shows on **Today** (and in **Club**, under Season): it names the round
 if you audit one, or counts them and opens the list. You can read everything in the rounds you
-audit and change nothing. Once a round has finished you have one job: sign it off.
+audit and change nothing. Once a round has finished, or the head coach proposes a squad or team from it,
+you have one job: check it and sign it off.
 
 1. Tap **Selection audits**, then the round.
 2. **Athletes** lists each athlete with how many observations and selectors they have, how many
-   summaries are signed, and whether feedback was shared. Tap an athlete for three tabs:
-   **Observations** (all of it against the criteria, then each one), **Summaries** (every selector's
+   summaries are signed, and whether feedback was shared. Tap an athlete for four tabs:
+   **Compare** (what each selector signed beside what the head coach told the athlete, and the place they
+   were proposed and confirmed for), **Observations** (all of it against the criteria, then each one), **Summaries** (every selector's
    own signed summary, with their internal notes and the signing history) and **Shared with
    athlete** (the head coach's words, which parts of their summary went with them, when it was first
    read, and every sharing and taking back). A draft only shows that one exists.
-3. **Report** builds the round's Selection audit report. Its first part, **Things to check**, counts
+3. **Squad and teams** shows what the head coach proposed: which selectors agree, with the reason from anyone
+   who doesn't, then each athlete's place beside what every selector recommended. If an admin changed a place
+   when they confirmed it, both show. Anything proposed before is kept under **Proposed before**.
+4. **Report** builds the round's Selection audit report. Its first part, **Things to check**, counts
    what isn't as it should be: athletes with nothing written about them, observations written late
    or with no evidence, summaries not signed, athletes with no feedback, and dates missed. The rest
    is the detail, including which criteria set and version
    the round used, every change to the round, and its auditors, and **Selectors** shows who has been a
    selector or auditor, with who added or removed each and when.
-4. **Sign off** opens once the round's last day has passed, or it is closed, and **Sign off your
-   audit** is in your to-dos until you do. Choose **No concerns** or **Something to follow up**, add
+5. **Sign off** opens once the round's last day has passed, it is closed, or a squad or team is proposed,
+   and **Sign off your audit** is in your to-dos until you do. First say whether what the head coach told
+   athletes, and the squad or team, fit what the selectors signed. Something that doesn't fit always goes to
+   the admins to follow up. Otherwise choose **No concerns** or **Something to follow up**, add
    a note (needed for something to follow up), tap **Sign off**, then **Sign now**. Don't name an
    athlete: the admins and the committee read it, and the app refuses a note with an athlete's name
    in it. An admin is told about anything to follow up and writes how it was followed up, which you
    see here. You can sign again if something changes; each sign-off is kept.
+
+An admin is warned if they go to confirm a squad or team you haven't signed off since it was proposed, but
+they can still confirm it. You're asked to sign again when a squad or team is proposed after you signed, or
+an admin changes it, so your sign-off covers who was picked.
 
 On a tablet the athletes, and each selector's summary of an athlete, sit side by side.
 
@@ -4849,6 +4879,8 @@ left out. Opening an under 18's assessment is recorded in their record views. Yo
 soon as an admin takes you off, or if your check lapses.
 
 <img src="user-guide/audits-round.png" width="210" alt="An auditor's round: athletes with their counts, and the read-only line">
+<img src="user-guide/audits-compare.png" width="210" alt="Compare: what each selector signed, what the athlete was told and their place">
+<img src="user-guide/audits-teams.png" width="210" alt="Squad and teams: who agrees, and each place beside what every selector recommended">
 <img src="user-guide/audits-summaries.png" width="210" alt="An athlete's signed summaries, as the round's auditor reads them">
 <img src="user-guide/audits-report.png" width="210" alt="The audit report as its auditor opens it, with Things to check first">
 <img src="user-guide/audits-sign-off.png" width="210" alt="Signing a finished round off: Something to follow up, with a note that names no athlete">
@@ -5950,14 +5982,17 @@ With squads on:
 - **A proposed team.** With [Selections](#selections) on, a round's head coach can send you the team
   they propose. **Check a proposed team** shows on your to-do list and opens the team, with who sent
   it, when, and how many places. Tap **Use these places** to put them on the page, change any you need
-  to, then **Save team** and **Confirm the team**. You see names and places, never the reasons. A head
+  to, then **Save team** and **Confirm the team**. You see names and places, never the reasons. The card also
+  says how many of the round's selectors agree, and whether its auditor has signed off since it was proposed.
+  If someone doesn't agree or hasn't answered, or the audit isn't done, HQ warns you again before you confirm;
+  you can still go ahead, and the report for the committee says so. A head
   coach can't propose a place for themselves or their own child, so the page says who is left to you. **Send back** changes
   nothing and asks the head coach to talk to you. Who sent it, who answered and when is kept.
 - **Cut a squad.** After selection rounds for a large squad, such as everyone who came to trials or
   registered their interest, tap the squad, then **Cut the squad**. Everyone starts as **Staying**. Tap
   **Not staying** for those who missed out, or **Use what they proposed** if the head coach sent you who
   stays (**Check who stays** is on your to-do list). Tap **Cut … from the squad**, read the names, then
-  **Confirm the squad**. They leave the squad and its teams together, and their parents and guardians with
+  **Confirm the squad**. The same warnings about the selectors and the auditor show here. They leave the squad and its teams together, and their parents and guardians with
   them. They stay members of the club, nothing written about them is deleted, and the rounds they were in
   keep them so the head coach can still share how they went. Check the head coach has talked to them first.
 - **Rename** or **Remove** a squad or team: tap it to open its page, and both are at the end of it
@@ -8132,7 +8167,7 @@ Pull down to read the club again after doing a step.
 | Selections: the round | An athlete in an open round, and the verified parents of one under 18, see its phase and round number, its criteria, the name of the criteria set and the dates the club chooses to share, never a count or who the selectors are. The selectors also see the round's description, if an admin wrote one, and for each athlete two attendance counts (sessions held in the round and sessions marked at, never an absence or its reason). A selector who can assess an athlete also sees that athlete's own stats from recorded games, and their checked test results, from the days of the round (no lifts for an under 18, no body weight). A round keeps the athletes who were in it when they leave the squad, for the same people to read. |
 | Selections: what is shared with the athlete | The head coach of the round's squad or team writes the feedback (never for their own child), and it is theirs alone while a draft. They can also release chosen parts of their own signed summary: the steps for the criteria groups they pick, strengths, development priorities and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. Once shared, the athlete and the verified parents and guardians of one under 18 read it at the same moment, in open and closed rounds, until the head coach takes it back or, for a summary, reopens it. The round's selectors read it too, and its auditors see what was released. Nobody can reply. Admins see whose was shared, when, by whom, which parts and whether it was read, never what it says. |
 | Selections: internal notes | Kept by a selector beside the criteria in their summary. Read by that selector, by the other selectors once they have signed their own, and by the round's auditors. Admins see only one count per round. Never read by the athlete or parents, never released and never in the PDF. |
-| Selections: a proposed squad or team | The round's head coach and the admins only, as names and places, until an admin confirms it. |
+| Selections: a proposed squad or team | The round's head coach and the admins, as names and places, until an admin confirms it. The round's other selectors once they have signed for every athlete, and its auditors, each never their own child. Whether each selector agrees, and why not, is read by the head coach and the auditors; admins and the committee get how many. |
 | Selections: the auditors | Committee members with a current check, chosen for the round by an admin and never one of its selectors. They read everything in the round and change nothing, never their own child's, and each opening of an under 18's is in their record views. What they write when they sign the round off names no athlete. Admins and the round's auditors read it, and it goes in the report an admin shares with the committee. |
 | Selections: what admins see | The criteria sets and each set's history, the rounds, the selectors and the counts, and who has signed which summaries and when. They build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion), and the season's Selection register and report for the committee (counts, dates and the names of selectors and auditors; no athlete named). An admin reads an assessment or a summary only if they are one of that round's selectors. |
 | Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |
@@ -9111,7 +9146,12 @@ to-do list, only on the other admins'.
 
 - **A team isn't live until an admin confirms it.** A round's head coach can propose a team, names and
   places only, and never a place for their own child. No athlete or parent sees it or is told, and the
-  app asks the admin to check the head coach has talked to the athletes before it's saved. A selector
+  app asks the admin to check the head coach has talked to the athletes before it's saved.
+- **A team can be shown to be a shared view.** Every selector on the round is asked whether they agree with
+  the squad or team proposed, after signing their own view of every athlete, and a disagreement is kept even
+  if that selector is later taken off. An independent auditor compares it, and what athletes were told, with
+  what every selector signed. The report for the committee gives how many agreed, what the auditor said, and
+  whether an admin confirmed it before the auditor signed off, naming no athlete. A selector
   sees what the others recommended only for athletes they've already signed for, and looking at an under
   18 there is kept in the child's record views.
 - **Selections can be audited without being read.** The database, not just the app,

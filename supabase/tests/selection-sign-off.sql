@@ -53,7 +53,7 @@ from unnest(array['Finished', 'Running']) n;
 -- ---------------------------------------------------------------------------
 select pg_temp.ok('members can call ' || f, has_function_privilege('authenticated', 'public.' || f, 'execute'), true)
   || E'\n' || pg_temp.ok('signed-out visitors can''t call ' || f, has_function_privilege('anon', 'public.' || f, 'execute'), false)
-from unnest(array['sign_off_selection_round(uuid, text, text)', 'selection_round_findings_list(uuid)',
+from unnest(array['sign_off_selection_round(uuid, text, text, boolean, boolean)', 'selection_round_findings_list(uuid)',
   'admin_follow_up_finding(uuid, text)', 'admin_selection_season_outcomes(integer)']) f;
 select pg_temp.ok('members can''t call names_round_athlete', has_function_privilege('authenticated', 'public.names_round_athlete(uuid, text)', 'execute'), false);
 select pg_temp.ok('members have no direct access to the findings',

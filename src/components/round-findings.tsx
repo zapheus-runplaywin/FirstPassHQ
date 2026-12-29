@@ -11,6 +11,7 @@ import {
   FINDING_LABELS,
   FINDING_NOTE_MAX,
   findingLine,
+  fitLines,
   followUpLine,
   needsFollowUp,
   type RoundFinding,
@@ -72,6 +73,11 @@ function FindingCard({ finding, onFollowedUp }: { finding: RoundFinding; onFollo
   return (
     <Card style={styles.card}>
       <ThemedText type="cardTitle">{FINDING_LABELS[finding.finding]}</ThemedText>
+      {fitLines(finding).map((line) => (
+        <ThemedText key={line} type="small">
+          {line}
+        </ThemedText>
+      ))}
       {finding.note ? <ThemedText type="small">{finding.note}</ThemedText> : null}
       <ThemedText type="small" themeColor="textSecondary">
         {findingLine(finding)}

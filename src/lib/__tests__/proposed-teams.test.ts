@@ -1,4 +1,9 @@
 import {
+  agreementLine,
+  auditLine,
+  auditedPlaceLine,
+  auditedStatusLine,
+  beforeConfirming,
   cutWarning,
   placesLine,
   placesOf,
@@ -99,5 +104,52 @@ describe('cutting a squad (SEL-29)', () => {
   it('names who leaves and asks that someone has talked to them', () => {
     expect(cutWarning(['Ava', 'Ben'])).toMatch(/^Leaving: Ava, Ben\. .*talked to them first\.$/);
     expect(cutWarning([])).toBe('Everyone stays in the squad.');
+  });
+});
+
+describe('whether the selectors agree (SEL-33)', () => {
+  const counts = (agreed: number, disagreed = 0, waiting = 0) => ({ agreed, disagreed, waiting });
+  it('counts them in words, the head coach included', () => {
+    expect(agreementLine(counts(4))).toBe('4 of 4 selectors agree');
+    expect(agreementLine(counts(1, 2, 1))).toBe('1 of 4 selectors agrees · 2 don’t · 1 hasn’t answered');
+    expect(agreementLine(counts(2, 1, 3))).toBe('2 of 6 selectors agree · 1 doesn’t · 3 haven’t answered');
+    expect(agreementLine(counts(1))).toBe('The head coach is the only selector');
+  });
+  it('tells an admin where the audit stands (SEL-35)', () => {
+    const audit = (auditors: number, signed: number, raised = 0) => auditLine({ auditors, signed, raised });
+    expect(audit(0, 0)).toEqual({ text: 'This round has no auditor, so nobody has checked it', ready: false });
+    expect(audit(1, 0)).toEqual({ text: 'The auditor hasn’t signed off yet', ready: false });
+    expect(audit(1, 1, 1)).toEqual({ text: 'An auditor signed off, and raised something that isn’t followed up yet', ready: false });
+    // One who signed and was taken off since still counts.
+    expect(audit(0, 1)).toEqual({ text: 'An auditor has signed off', ready: true });
+  });
+  it('warns before confirming only when there is something to say', () => {
+    const signed = { auditors: 1, signed: 1, raised: 0 };
+    expect(beforeConfirming({ agreement: counts(3), audit: signed })).toBeNull();
+    expect(beforeConfirming({ agreement: null, audit: null })).toBeNull();
+    expect(beforeConfirming({ agreement: counts(1, 1), audit: { ...signed, signed: 0 } })).toBe(
+      'Before you confirm: The auditor hasn’t signed off yet. 1 of 2 selectors agrees · 1 doesn’t. The committee’s report shows this.',
+    );
+  });
+});
+
+describe('a place, as an auditor compares it (SEL-34)', () => {
+  const place = { kind: 'team' as const, status: 'confirmed' as const, place: 'touring' as const, confirmed_place: 'touring' as const, places_kept: true };
+  it('says when what was confirmed differs from what was proposed', () => {
+    expect(auditedPlaceLine(place)).toEqual({ text: 'Proposed and confirmed: Final team', differs: false });
+    expect(auditedPlaceLine({ ...place, confirmed_place: null })).toEqual({ text: 'Proposed: Final team. Confirmed: Not in the team', differs: true });
+    expect(auditedPlaceLine({ ...place, kind: 'squad', place: null, confirmed_place: null }).text).toBe('Proposed and confirmed: Not staying');
+  });
+  it('claims nothing it doesn’t know', () => {
+    expect(auditedPlaceLine({ ...place, status: 'sent', confirmed_place: null }).text).toBe('Proposed: Final team. Not confirmed yet');
+    expect(auditedPlaceLine({ ...place, confirmed_place: null, places_kept: false })).toEqual({ text: 'Proposed: Final team', differs: false });
+  });
+  it('says what became of each proposal', () => {
+    const p = { sent_by_name: 'Casey', sent_at: '2026-10-12T04:00:00Z', answered_by_name: 'Dana', answered_at: '2026-10-13T04:00:00Z', changed: false };
+    expect(auditedStatusLine({ ...p, status: 'confirmed', changed: true })).toMatch(/Confirmed by Dana .*, with changes$/);
+    expect(auditedStatusLine({ ...p, status: 'sent_back' })).toMatch(/Sent back by Dana/);
+    expect(auditedStatusLine({ ...p, status: 'taken_back' })).toMatch(/Taken back/);
+    expect(auditedStatusLine({ ...p, status: 'replaced' })).toMatch(/Replaced by a newer one/);
+    expect(auditedStatusLine({ ...p, status: 'sent' })).toMatch(/Waiting for an admin$/);
   });
 });

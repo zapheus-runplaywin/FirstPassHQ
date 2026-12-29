@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 
 import { CardGrid } from '@/components/columns';
 import { Screen } from '@/components/screen';
+import { SelectorAnswers, useProposalAnswers } from '@/components/selector-answers';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Card, ChipGroup, ConfirmDelete, ErrorText } from '@/components/ui';
@@ -68,6 +69,10 @@ export default function ProposeTeamScreen() {
     }, [load]),
   );
 
+  const team = teams.find((t) => t.team_id === chosen) ?? (teams.length === 1 ? teams[0] : null);
+  const proposal = team?.proposal ?? null;
+  const answers = useProposalAnswers(proposal?.id ?? null);
+
   if (!sheet) {
     return (
       <Screen>
@@ -76,8 +81,6 @@ export default function ProposeTeamScreen() {
     );
   }
 
-  const team = teams.find((t) => t.team_id === chosen) ?? (teams.length === 1 ? teams[0] : null);
-  const proposal = team?.proposal ?? null;
   const waiting = proposal?.status === 'sent';
   const places: Places = team ? (picked[team.team_id] ?? placesOf(proposal)) : {};
   // Someone who has left since is still in the round, but can't be picked.
@@ -132,6 +135,7 @@ export default function ProposeTeamScreen() {
             <ThemedText type="cardTitle">{team.team_name}</ThemedText>
             <ThemedText type="small">{count}</ThemedText>
             {status ? <StatusLine text={status} tone={proposal?.status === 'confirmed' ? 'done' : 'attention'} /> : null}
+            {status ? <SelectorAnswers answers={answers} /> : null}
           </Card>
           <CardGrid>
             {list
@@ -169,7 +173,7 @@ export default function ProposeTeamScreen() {
           {waiting && proposal ? (
             <ConfirmDelete
               title="Take back to change"
-              warning="The admin won’t see it until you send it again."
+              warning="The admin and the other selectors won’t see it until you send it again, and then the selectors answer again."
               confirmTitle="Take back"
               onConfirm={() => run('take_back_team_proposal', { p_proposal_id: proposal.id })}
               busy={busy}
@@ -182,7 +186,7 @@ export default function ProposeTeamScreen() {
             <ConfirmDelete
               main
               title="Send to an admin"
-              warning={`${count}. Talk to each athlete before the admin confirms: ${squad ? 'those who aren’t staying leave the squad at once' : 'they see their team as soon as it’s saved'}.`}
+              warning={`${count}. The other selectors are asked whether they agree, once they’ve signed for everyone. Talk to each athlete before the admin confirms: ${squad ? 'those who aren’t staying leave the squad at once' : 'they see their team as soon as it’s saved'}.`}
               confirmTitle="Send now"
               onConfirm={() =>
                 run('propose_team', { p_round_id: round, p_team_id: team.team_id, p_places: toProposedPlaces(list) })

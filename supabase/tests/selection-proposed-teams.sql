@@ -123,8 +123,10 @@ select pg_temp.works('and sends it again, changed', $q$select public.propose_tea
 select pg_temp.eq('one waits, and the first is kept as replaced',
   (select string_agg(status, ',' order by sent_at) from public.team_proposals), 'replaced,sent');
 select pg_temp.eq('the team hasn''t changed', pg_temp.in_team(), '31:touring');
-select pg_temp.eq(who || ' is told nothing', pg_temp.todos(n, 'team-proposal'), 'none')
-from (values ('31', 'an athlete in it'), ('41', 'a parent'), ('42', 'another selector'), ('13', 'the manager'), ('11', 'the head coach')) v(n, who);
+select pg_temp.eq(who || ' is told nothing', pg_temp.todos(n, 'team-proposal') || pg_temp.todos(n, 'selector-agree'), 'nonenone')
+from (values ('31', 'an athlete in it'), ('41', 'a parent'), ('13', 'the manager'), ('11', 'the head coach')) v(n, who);
+select pg_temp.ok('another selector is only asked whether they agree (SEL-33)',
+  pg_temp.todos('42', 'team-proposal') = 'none' and pg_temp.todos('42', 'selector-agree') like 'Say whether you agree: Sample Team%', true);
 select pg_temp.eq('an admin has a to-do that opens the team', pg_temp.todos('01', 'team-proposal'),
   'Check a proposed team: Sample Team > /admin/team/' || pg_temp.team());
 

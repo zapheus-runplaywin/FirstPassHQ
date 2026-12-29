@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { CardGrid } from '@/components/columns';
 import { Screen } from '@/components/screen';
+import { SelectorAnswers, useProposalAnswers } from '@/components/selector-answers';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ConfirmDelete, ErrorText } from '@/components/ui';
@@ -12,7 +13,7 @@ import { useAuth } from '@/lib/auth';
 import { useClub } from '@/lib/club';
 import { formatDateString, toDateString } from '@/lib/injuries';
 import { coachTitleLabels, teamPositionLabel } from '@/lib/labels';
-import { TELL_THEM_FIRST, placesLine, placesOf, teamChanges, type WaitingProposal } from '@/lib/proposed-teams';
+import { beforeConfirming, TELL_THEM_FIRST, placesLine, placesOf, teamChanges, type WaitingProposal } from '@/lib/proposed-teams';
 import { supabase } from '@/lib/supabase';
 import { rolesOf } from '@/lib/roles';
 import type { AppRole, CoachTitle, RosterEntry, Team, TeamRole, TeamSelection } from '@/lib/types';
@@ -71,6 +72,7 @@ export default function NameTeamScreen() {
   // whether its places were used: only then does saving confirm it.
   const [proposal, setProposal] = useState<WaitingProposal | null>(null);
   const [using, setUsing] = useState(false);
+  const answers = useProposalAnswers(proposal?.id ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -261,6 +263,8 @@ export default function NameTeamScreen() {
     );
   }
 
+  // Said again at the last step, and it never stops them (SEL-35).
+  const warnFirst = proposal && using && answers ? beforeConfirming(answers) : null;
   const changes = teamChanges(squadMembers, before, picks);
 
   return (
@@ -280,6 +284,7 @@ export default function NameTeamScreen() {
               {`They can’t propose a place for themselves or their own child, so ${proposal.left_to_you.map((a) => a.name ?? 'one athlete').join(' and ')} is left to you.`}
             </ThemedText>
           ) : null}
+          <SelectorAnswers answers={answers} confirming />
           {using ? (
             <StatusLine text="Their places are below. Check them, then save the team." tone="attention" />
           ) : (
@@ -380,7 +385,13 @@ export default function NameTeamScreen() {
       <ConfirmDelete
         main
         title="Save team"
-        warning={`${changes ?? 'Nobody joins, leaves or changes place.'} ${TELL_THEM_FIRST}`}
+        warning={[
+          warnFirst,
+          changes ?? 'Nobody joins, leaves or changes place.',
+          TELL_THEM_FIRST,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         confirmTitle={proposal && using ? 'Confirm the team' : 'Save now'}
         onConfirm={save}
         busy={saving}

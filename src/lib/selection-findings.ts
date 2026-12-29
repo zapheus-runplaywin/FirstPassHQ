@@ -13,6 +13,7 @@ import {
   type SelectionRegister,
 } from './assessments';
 import type { Report, ReportSection } from './pdf';
+import { agreementLine, allAgree, type Agreement } from './proposed-teams';
 
 /**
  * An auditor's sign-off of a selection round (SEL-31), and the season's report
@@ -32,12 +33,42 @@ export type RoundFinding = {
   followed_up_at: string | null;
   followed_up_by_name: string | null;
   follow_up_note: string | null;
+  /** Whether what athletes were told fits what was signed (SEL-34); null or missing when it wasn't asked. */
+  feedback_fits?: boolean | null;
+  /** The same for the squad or team. */
+  team_fits?: boolean | null;
 };
 
 export const FINDING_LABELS: Record<Finding, string> = {
   no_concerns: 'No concerns',
   follow_up: 'Something to follow up',
 };
+
+/** An auditor's answer to whether something fits what was signed: 'none' when there was nothing to compare. */
+export type Fit = 'yes' | 'no' | 'none';
+
+export const FIT_QUESTIONS: { key: 'feedback' | 'team'; label: string; options: { value: Fit; label: string }[] }[] = [
+  {
+    key: 'feedback',
+    label: 'Does what the head coach told athletes fit what the selectors signed?',
+    options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'none', label: 'Nothing shared yet' }],
+  },
+  {
+    key: 'team',
+    label: 'Does the squad or team fit what the selectors signed?',
+    options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'none', label: 'None proposed yet' }],
+  },
+];
+
+/** What is saved: true, false, or null when there was nothing to compare. */
+export const fitValue = (fit: Fit | undefined) => (fit === 'yes' ? true : fit === 'no' ? false : null);
+
+/** What the auditor said about each, leaving out what wasn't asked or couldn't be compared. */
+export function fitLines(f: Pick<RoundFinding, 'feedback_fits' | 'team_fits'>) {
+  const line = (what: string, fits: boolean | null | undefined) =>
+    fits === true ? `${what} fits what was signed` : fits === false ? `${what} doesn’t fit what was signed` : null;
+  return [line('What athletes were told', f.feedback_fits), line('The squad or team', f.team_fits)].filter((l) => l !== null);
+}
 
 /** The longest a finding's note, or how it was followed up, can be. */
 export const FINDING_NOTE_MAX = 500;
@@ -48,7 +79,7 @@ export type RoundOutcome = {
   told: number;
   findings: Pick<
     RoundFinding,
-    'auditor_name' | 'finding' | 'note' | 'signed_at' | 'followed_up_at' | 'followed_up_by_name' | 'follow_up_note'
+    'auditor_name' | 'finding' | 'note' | 'signed_at' | 'followed_up_at' | 'followed_up_by_name' | 'follow_up_note' | 'feedback_fits' | 'team_fits'
   >[];
   proposals: {
     team_name: string;
@@ -60,6 +91,10 @@ export type RoundOutcome = {
     answered_by_name: string | null;
     answered_at: string | null;
     changed: boolean | null;
+    /** How many selectors agree (SEL-33). Null when it was sent before they were asked; missing from an older database. */
+    agreement?: Agreement | null;
+    /** Whether an auditor signed off before it was confirmed (SEL-35). Null when it isn't confirmed or is from before that was kept. */
+    audited_first?: boolean | null;
   }[];
 };
 
@@ -141,7 +176,7 @@ export function findingsSection(findings: RoundFinding[]): ReportSection {
         f.auditor_name,
         day(f.signed_at),
         `${FINDING_LABELS[f.finding]}${f.replaced_at ? ' (signed again since)' : ''}`,
-        f.note ?? '',
+        [...fitLines(f), f.note].filter(Boolean).join('. '),
         followedUpCell(f),
       ],
       flag: needsFollowUp(f),
@@ -157,7 +192,7 @@ function followedUpCell(f: Pick<RoundFinding, 'finding' | 'followed_up_at' | 'fo
 
 const finished = (r: RegisterRound, today: string) => !!r.closed_at || r.ends_on < today;
 
-/** What the committee should ask about: the register's checks, sign-offs missing, and anything raised and still open. */
+/** What the committee should ask about: the register's checks, sign-offs missing, anything raised and still open, and a squad or team confirmed before an auditor signed off or without every selector agreeing. */
 export function committeeChecks(register: SelectionRegister, outcomes: RoundOutcome[]): string[] {
   const of = new Map(outcomes.map((o) => [o.round_id, o]));
   const checks: string[] = [];
@@ -174,6 +209,23 @@ export function committeeChecks(register: SelectionRegister, outcomes: RoundOutc
     const signed = new Set((of.get(r.id)?.findings ?? []).map((f) => f.auditor_name));
     const waiting = r.auditors.filter((name) => !signed.has(name));
     if (waiting.length > 0) checks.push(`${registerTitle(r)} is waiting for ${waiting.join(' and ')} to sign it off.`);
+  }
+  for (const r of register.rounds) {
+    for (const p of of.get(r.id)?.proposals ?? []) {
+      if (p.status === 'confirmed' && p.audited_first === false) {
+        checks.push(`${p.team_name} was confirmed before an auditor signed off.`);
+      }
+      if (p.status !== 'confirmed' || !p.agreement || allAgree(p.agreement)) continue;
+      const { disagreed, waiting } = p.agreement;
+      checks.push(
+        `${p.team_name} was confirmed with ${[
+          disagreed > 0 ? `${count(disagreed, 'selector', 'selectors')} not agreeing` : null,
+          waiting > 0 ? `${count(waiting, 'selector', 'selectors')} not answering` : null,
+        ]
+          .filter(Boolean)
+          .join(' and ')}.`,
+      );
+    }
   }
   return [...checks, ...registerChecks(register)];
 }
@@ -234,7 +286,8 @@ export function committeeReport(register: SelectionRegister, seasonName: string,
         columns: [
           { label: 'Round', width: 2.5 },
           { label: 'Auditor', width: 1.6 },
-          { label: 'Finding', width: 3.5 },
+          { label: 'Finding', width: 3 },
+          { label: 'Checked against what was signed', width: 3 },
           { label: 'Followed up', width: 3 },
         ],
         rows: rounds.flatMap((r) =>
@@ -243,6 +296,7 @@ export function committeeReport(register: SelectionRegister, seasonName: string,
               registerTitle(r),
               `${f.auditor_name}, ${day(f.signed_at)}`,
               `${FINDING_LABELS[f.finding]}${f.note ? `: ${f.note}` : ''}`,
+              fitLines(f).join('. ') || 'Not asked',
               followedUpCell(f),
             ],
             flag: needsFollowUp(f),
@@ -256,7 +310,8 @@ export function committeeReport(register: SelectionRegister, seasonName: string,
           { label: 'Squad or team', width: 2.5 },
           { label: 'After', width: 2.5 },
           { label: 'Athletes' },
-          { label: 'Sent by the head coach', width: 2.5 },
+          { label: 'Sent by the head coach', width: 2.2 },
+          { label: 'Do the selectors agree?', width: 2.8 },
           { label: 'Confirmed by an admin', width: 2.8 },
         ],
         rows: rounds.flatMap((r) =>
@@ -266,13 +321,16 @@ export function committeeReport(register: SelectionRegister, seasonName: string,
               roundRecordTitle(r),
               String(p.places),
               `${p.sent_by_name ?? ''}, ${day(p.sent_at)}`,
+              p.agreement ? agreementLine(p.agreement) : 'Not asked',
               p.status === 'confirmed' && p.answered_at
-                ? `${p.answered_by_name ?? ''}, ${day(p.answered_at)}${p.changed ? ', with changes' : ''}`
+                ? `${p.answered_by_name ?? ''}, ${day(p.answered_at)}${p.changed ? ', with changes' : ''}${
+                    p.audited_first === false ? ', before an auditor signed off' : ''
+                  }`
                 : 'Not yet',
             ],
           })),
         ),
-        note: 'A squad or team only changes when an admin confirms it.',
+        note: 'A squad or team only changes when an admin confirms it. The head coach counts as agreeing, because they proposed it. The auditor checks each place against what every selector signed.',
         empty: 'No squad or team has been put forward from a round this season.',
       },
     ],

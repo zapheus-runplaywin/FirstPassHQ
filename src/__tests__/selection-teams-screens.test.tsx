@@ -8,6 +8,7 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
+import AgreeScreen from '@/app/assessments/agree';
 import ProposeTeamScreen from '@/app/assessments/propose';
 import RoundScreen from '@/app/assessments/round';
 import SignedScreen from '@/app/assessments/signed';
@@ -90,7 +91,7 @@ async function open(path: string, rpcs: BackendOptions['rpcs'] = {}, options: Ba
   await openScreen(
     'coach',
     {
-      'assessments/round': RoundScreen, 'assessments/signed': SignedScreen, 'assessments/propose': ProposeTeamScreen,
+      'assessments/round': RoundScreen, 'assessments/signed': SignedScreen, 'assessments/propose': ProposeTeamScreen, 'assessments/agree': AgreeScreen,
       'assessments/summary': placeholder('assessments/summary'), 'assessments/release': placeholder('assessments/release'),
     },
     path,
@@ -177,7 +178,7 @@ describe('proposing a team', () => {
     await place('Final team', 2);
     expect(screen.getByText('1 final team · 1 training partner')).toBeTruthy();
     await press('Send to an admin');
-    expect(screen.getByText(/^1 final team · 1 training partner\. Talk to each athlete before the admin confirms/)).toBeTruthy();
+    expect(screen.getByText(/^1 final team · 1 training partner\. The other selectors are asked whether they agree, once they’ve signed for everyone\. Talk to each athlete before the admin confirms/)).toBeTruthy();
     expect(calls('propose_team')).toEqual([]);
     await press('Send now');
     expect(calls('propose_team')).toEqual([{
@@ -201,6 +202,8 @@ describe('proposing a team', () => {
     expect(screen.getByText('Ava')).toBeTruthy();
     expect(screen.queryByText('Ella')).toBeNull();
     expect(screen.queryByText('Training partner')).toBeNull();
+    // The head coach reads who agrees, by name (SEL-33).
+    expect(calls('team_proposal_answers_for')).toEqual([{ p_proposal_id: 'tp1' }]);
     await press('Take back to change');
     await press('Take back');
     expect(calls('take_back_team_proposal')).toEqual([{ p_proposal_id: 'tp1' }]);
@@ -250,5 +253,83 @@ describe('proposing a team', () => {
     expect(screen.getByText(/has no teams yet\. Ask an admin to add one\.$/)).toBeTruthy();
     await open('/assessments/propose?round=r1', {}, { rpcErrors: { selection_round_proposals: 'Only the head coach can propose a team' } });
     expect(screen.getByText('Only the head coach can propose a team')).toBeTruthy();
+  });
+});
+
+describe('a selector saying whether they agree (SEL-33)', () => {
+  const athlete = (id: string, name: string, place: string | null, left_to_admin = false) => ({ id, name, place, left_to_admin });
+  const proposal = (extra: object = {}) => ({
+    id: 'tp1', team_id: 't1', team_name: '17 & Under Blue', kind: 'team', status: 'sent', sent_by_name: 'Casey Coach', sent_by_me: false,
+    sent_at: '2026-10-12T04:00:00Z', answered_at: null, changed: false, my_answer: null,
+    athletes: [athlete('ava', 'Ava', 'touring'), athlete('ella', 'Ella', null), athlete('remy', 'Remy', null, true)], ...extra,
+  });
+  const openAgree = (proposals: unknown[], extra: object = {}, options: BackendOptions = {}) =>
+    open('/assessments/agree?round=r1&team=t1', { selector_round_proposals: { left_to_sign: 0, hidden: 0, proposals, ...extra }, answer_team_proposal: null, i_lead_selection_round: false }, options);
+
+  it('is offered on the round to a selector who has signed and isn’t its head coach', async () => {
+    const signed = { selection_round_summaries: [{ athlete_id: 'ava', mine: 'signed', signed: 2 }] };
+    await open('/assessments/round?id=r1', { ...signed, i_lead_selection_round: false, selector_round_proposals: { left_to_sign: 0, hidden: 0, proposals: [] } });
+    await press('Proposed squad or team');
+    expect(screen.getByText(/hasn’t proposed a squad or team from this round yet/)).toBeTruthy();
+    await open('/assessments/round?id=r1', signed);
+    expect(screen.queryByText('Proposed squad or team')).toBeNull();
+  });
+
+  it('asks for their own summaries first, showing nobody’s place', async () => {
+    await openAgree([proposal({ athletes: [] })], { left_to_sign: 2 });
+    expect(screen.getByText(/^You have 2 summaries left to sign/)).toBeTruthy();
+    expect(screen.queryByText('Do you agree?')).toBeNull();
+  });
+
+  it('shows each place beside what was signed, who an admin decides, and that their own child is left out', async () => {
+    await openAgree([proposal()], { hidden: 1 });
+    expect(screen.getByText('Final team')).toBeTruthy();
+    expect(screen.getByText('Casey Coach (you): Final team\nOla Selector: Training partner')).toBeTruthy();
+    expect(screen.getByText('Not in this team (1)')).toBeTruthy();
+    expect(screen.getByText(/^An admin decides Remy,/)).toBeTruthy();
+    expect(screen.getByText(/^1 athlete isn’t shown because you are their parent or/)).toBeTruthy();
+  });
+
+  it('agrees after asking once, saying who sees it', async () => {
+    await openAgree([proposal()]);
+    await press('Agree');
+    expect(screen.getByText(/Admins and the\s+committee only see how many agree/)).toBeTruthy();
+    await press('Send your answer');
+    expect(calls('answer_team_proposal')).toEqual([]);
+    await press('Send now');
+    expect(calls('answer_team_proposal')).toEqual([{ p_proposal_id: 'tp1', p_agrees: true, p_reason: null }]);
+  });
+
+  it('needs a reason not to agree, and keeps it when it can’t be sent', async () => {
+    await openAgree([proposal()], {}, { rpcErrors: { answer_team_proposal: 'This was changed or already answered. Open it again.' } });
+    await press('Don’t agree');
+    expect(screen.queryByText('Send your answer')).toBeNull();
+    await fireEvent.changeText(screen.getByPlaceholderText(/showed different things/), ' Too close to call ');
+    await press('Send your answer');
+    await press('Send now');
+    expect(calls('answer_team_proposal')).toEqual([{ p_proposal_id: 'tp1', p_agrees: false, p_reason: 'Too close to call' }]);
+    expect(screen.getByText('This was changed or already answered. Open it again.')).toBeTruthy();
+    expect(screen.getByDisplayValue(' Too close to call ')).toBeTruthy();
+  });
+
+  it('shows their answer, which they can change until it is confirmed', async () => {
+    const my_answer = { agrees: false, reason: 'Too close', answered_at: '2026-10-13T04:00:00Z' };
+    await openAgree([proposal({ my_answer })]);
+    expect(screen.getByText(/^You said you don’t agree, /)).toBeTruthy();
+    expect(screen.queryByText('Do you agree?')).toBeNull();
+    await press('Change your answer');
+    expect(screen.getByText('Do you agree?')).toBeTruthy();
+    await openAgree([proposal({ my_answer, status: 'confirmed', answered_at: '2026-10-14T04:00:00Z', changed: true })]);
+    expect(screen.getByText(/^An admin confirmed it .*, with changes$/)).toBeTruthy();
+    expect(screen.queryByText('Change your answer')).toBeNull();
+  });
+
+  it('asks a head coach nothing about what they proposed, and shows each squad or team', async () => {
+    await openAgree([proposal({ sent_by_me: true }), proposal({ id: 'tp2', team_id: 's1', team_name: 'Squad', kind: 'squad' })]);
+    expect(screen.queryByText('Do you agree?')).toBeNull();
+    await press('Squad');
+    expect(screen.getByText('Stays in the squad')).toBeTruthy();
+    expect(screen.getByText('Not staying (1)')).toBeTruthy();
+    expect(screen.getByText('Do you agree?')).toBeTruthy();
   });
 });

@@ -173,6 +173,8 @@
         "team_proposals": "Teams a head coach proposed from a round, who sent and answered each, and when.",
         "selection_round_findings": "An auditor's sign-off of a round, and how an admin followed it up.",
         "selection_round_leavers": "Athletes who left a squad or team after a round had started, so the round keeps them.",
+        "team_proposal_answers": "Whether each selector agrees with a proposed team, and why not. Every answer is kept.",
+        "team_proposal_confirmed_places": "The places in a proposed team as an admin confirmed them.",
         "team_proposal_places": "The athletes in a proposed team, final team or training partner.",
         "assessment_feedback": "Feedback written for an athlete: what went well and what to work on.",
         "assessment_feedback_events": "Every sharing and taking back of feedback.",

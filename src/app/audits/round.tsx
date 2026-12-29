@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { AuditProposals } from '@/components/audit-proposals';
 import { CardGrid } from '@/components/columns';
 import { Screen } from '@/components/screen';
 import { RoundSignOff } from '@/components/round-sign-off';
@@ -12,15 +13,16 @@ import { LEFT_LINE, auditAthleteLine, personHistoryLine, roundNumbers, roundTitl
 import { supabase } from '@/lib/supabase';
 
 /**
- * A round for its auditor, in four tabs: its athletes, the audit report, who
- * is on the panel and auditing, and their sign-off once it has finished
+ * A round for its auditor, in five tabs: its athletes, the squads and teams
+ * proposed beside what was signed (SEL-34), the audit report, who is on the
+ * panel and auditing, and their sign-off once it has finished
  * (SEL-31), the only thing here they write.
  */
 export default function AuditRoundScreen() {
   const { id, tab: openAt } = useLocalSearchParams<{ id: string; tab?: string }>();
   const [round, setRound] = useState<AuditRound | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'athletes' | 'report' | 'panel' | 'sign'>(openAt === 'sign' ? 'sign' : 'athletes');
+  const [tab, setTab] = useState<'athletes' | 'teams' | 'report' | 'panel' | 'sign'>(openAt === 'sign' ? 'sign' : 'athletes');
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -60,10 +62,11 @@ export default function AuditRoundScreen() {
         {[round.team_name, roundNumbers(round), shortRange(round), round.criteria_set_name].filter(Boolean).join(' · ')}
         {round.closed ? ' · closed' : ''}
       </ThemedText>
-      <ThemedText type="smallBold">You are auditing this round. You can read everything and change nothing. When it has finished, sign it off.</ThemedText>
+      <ThemedText type="smallBold">You are auditing this round. You can read everything and change nothing. Sign it off when it has finished, or a squad or team is proposed.</ThemedText>
       <ChipGroup
         options={[
           { value: 'athletes' as const, label: `Athletes (${round.athletes.length})` },
+          { value: 'teams' as const, label: 'Squad and teams' },
           { value: 'report' as const, label: 'Report' },
           { value: 'panel' as const, label: 'Selectors' },
           { value: 'sign' as const, label: 'Sign off' },
@@ -111,6 +114,8 @@ export default function AuditRoundScreen() {
           ) : null}
         </>
       ) : null}
+
+      {tab === 'teams' ? <AuditProposals roundId={round.id} /> : null}
 
       {tab === 'report' ? <SelectionAuditReport roundId={round.id} /> : null}
 

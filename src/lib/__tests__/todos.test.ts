@@ -1423,12 +1423,14 @@ describe('selection rounds', () => {
   it('asks an admin to check a proposed team, and its head coach to send one again (SEL-27)', () => {
     const proposal = (kind: SelectionTodo['kind'], extra: Partial<SelectionTodo> = {}) =>
       date({ kind, milestone_id: 'tp1', title: '17 & Under Blue', team_id: 't1', ...extra });
-    const built = todos({ selectionTodos: [proposal('proposal'), proposal('proposal_back', { milestone_id: 'tp2' }), proposal('proposal_cut', { milestone_id: 'tp3', title: '17 & Under squad', team_id: 's1' })] });
+    const built = todos({ selectionTodos: [proposal('proposal'), proposal('proposal_back', { milestone_id: 'tp2' }), proposal('proposal_cut', { milestone_id: 'tp3', title: '17 & Under squad', team_id: 's1' }), proposal('proposal_agree', { milestone_id: 'tp4' })] });
     expect(built.map((t) => [t.title, t.href])).toEqual([
       ['Check a proposed team: 17 & Under Blue', { pathname: '/admin/team/[id]', params: { id: 't1' } }],
       ['What you proposed came back: 17 & Under Blue', { pathname: '/assessments/propose', params: { round: 'r1', team: 't1' } }],
       // Who stays in a squad opens the cut, not the team (SEL-29).
       ['Check who stays in 17 & Under squad', { pathname: '/admin/cut/[id]', params: { id: 's1' } }],
+      // The other selectors say whether they agree (SEL-33).
+      ['Say whether you agree: 17 & Under Blue', { pathname: '/assessments/agree', params: { round: 'r1', team: 't1' } }],
     ]);
     // Neither has a date to be late for.
     expect(built.every((t) => !t.dueOn && !t.alert)).toBe(true);

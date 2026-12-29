@@ -206,6 +206,7 @@ const FEATURE_ROUTES: FeatureCase[] = [
       'assessments/feedback',
       'assessments/release',
       'assessments/signed',
+      'assessments/agree',
       'assessments/propose',
       'audits/index',
       'audits/round',

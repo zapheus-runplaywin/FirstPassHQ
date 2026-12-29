@@ -414,8 +414,8 @@ export type RoundDate = { id: string; title: string; due_on: string; done: boole
 
 /** A selection to-do: a date that is close or overdue, or athletes with nothing written. */
 export type SelectionTodo = {
-  /** 'proposal': a proposed team waiting for an admin. 'proposal_cut': who stays in a squad, the same way. 'proposal_back': one sent back to its head coach (milestone_id is its id, title the team). 'audit_sign': a finished round its auditor hasn't signed off. 'audit_follow_up': something one raised, for admins (milestone_id is the finding). */
-  kind: 'date' | 'thin' | 'summaries' | 'proposal' | 'proposal_cut' | 'proposal_back' | 'audit_sign' | 'audit_follow_up';
+  /** 'proposal': a proposed team waiting for an admin. 'proposal_cut': who stays in a squad, the same way. 'proposal_back': one sent back to its head coach (milestone_id is its id, title the team). 'proposal_agree': one waiting for this selector to say whether they agree. 'audit_sign': a finished round its auditor hasn't signed off. 'audit_follow_up': something one raised, for admins (milestone_id is the finding). */
+  kind: 'date' | 'thin' | 'summaries' | 'proposal' | 'proposal_cut' | 'proposal_back' | 'proposal_agree' | 'audit_sign' | 'audit_follow_up';
   round_id: string;
   round_name: string;
   milestone_id: string | null;

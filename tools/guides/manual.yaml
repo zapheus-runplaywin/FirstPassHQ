@@ -2034,7 +2034,8 @@ parts:
     - What everyone signed lists each athlete you've signed for with each selector's recommendation, by name. An athlete you haven't signed for isn't in it.
     - A round keeps an athlete who has left the squad, marked Not in the squad now, so their summary can be finished and shared after a cut.
     - If the athlete was tested during the round, a Tests tab lists their own checked results from those days. No lifts for an under 18, no body weight, and nothing ranked.
-    - Propose a squad or team sends an admin names and places only. Nothing changes and nobody is told until an admin confirms it, and a head coach can't propose a place for their own child.
+    - Propose a squad or team sends an admin names and places only. No athlete or parent is told until an admin confirms it, and a head coach can't propose a place for their own child.
+    - Every other selector then says Agree, or Don't agree with a reason, once they've signed for every athlete. It doesn't stop an admin confirming. The head coach and the auditors see who said what; admins and the committee see how many agree.
     - To discuss it together, cast a tablet to a TV or projector, share your screen in an online meeting, or each follow on your own phone. Wait until every selector has signed, keep it to the round's selectors, and don't record it.
     - Only the round's selectors and its auditors read observations. Admins who aren't selectors in it, other committee members, managers, physios, other coaches, athletes and parents don't.
     - A selector who is a parent or guardian of an athlete in the round doesn't have them on their list and can't open or add to their assessment.
@@ -2601,6 +2602,7 @@ parts:
       When a squad's teams are named, Mark squad phase complete. From then on, coaches look after only their own team's athletes, and an athlete left only in the squad can be cleared to play only through the squad's physio or the Head Physio. If the club has neither, every admin's to-do list says so.
     points:
     - With Selections on, a head coach can send you a proposed team. Use these places puts it on the page to check, Confirm the team makes it live, and Send back changes nothing.
+    - The card says how many selectors agree and whether an auditor has signed off since it was proposed. HQ warns you again before you confirm if not, and you can still go ahead.
     - Cut the squad, on a squad's page, takes everyone who missed out from the squad together, from who the head coach proposed stays or by hand. They stay members of the club, and the rounds they were in keep them.
     - Save team says who joins, leaves or changes place before anything is saved.
     - Removing a squad or team keeps its records, and Bring back restores it.
@@ -2685,7 +2687,7 @@ parts:
       text: Only a round nothing has been written in, and the app asks first.
   - id: selection-auditors
     title: Auditing a selection round
-    summary: 'An admin can give a round one or more auditors: committee members with a current check who read everything in that round, change nothing, and sign it off at the end.'
+    summary: 'An admin can give a round one or more auditors: committee members with a current check who read everything in that round, change nothing, and sign it off.'
     who:
     - Committee
     - Admins
@@ -2693,9 +2695,9 @@ parts:
     body: 'Admins set up selection rounds without reading what selectors write. So that someone independent of the selectors can check the work itself, each round can have one or more auditors: committee members with a current Working With Children Check. An admin opens the round, taps Auditors, then Add an auditor. Whoever audited the same squad''s or team''s last round is listed first. Beside each auditor the app notes how many athletes they can''t check because they are their own child, whether they are also an admin, and any other rounds they audit. Take … off as auditor ends their access at once.
   
   
-      For the auditor, Selection audits shows on Today and in Club, under Season. Open the round to see Athletes, each with how many observations and selectors they have, how many summaries are signed and whether feedback was shared. Tap an athlete for Observations (all of it against the criteria, then each one), Summaries (every selector''s own signed summary, with the signing history and internal notes) and Shared with athlete (the head coach''s words, which parts of their summary went with them, when it was first read, and every sharing and taking back). Report builds the round''s Selection audit report, with Things to check first, and Selectors shows who has been a selector or auditor, with who added or removed each and when.
+      For the auditor, Selection audits shows on Today and in Club, under Season. Open the round to see Athletes, each with how many observations and selectors they have, how many summaries are signed and whether feedback was shared. Tap an athlete for Compare (what each selector signed beside what the athlete was told and their place), Observations (all of it against the criteria, then each one), Summaries (every selector''s own signed summary, with the signing history and internal notes) and Shared with athlete (the head coach''s words, which parts of their summary went with them, when it was first read, and every sharing and taking back). Squad and teams shows who agrees with what the head coach proposed, and each place beside what every selector recommended. Report builds the round''s Selection audit report, with Things to check first, and Selectors shows who has been a selector or auditor, with who added or removed each and when.
   
-      Once the round has finished, the auditor signs it off as No concerns or Something to follow up, with a note. Something to follow up goes in the admins'' to-dos, and an admin writes how it was followed up. Each sign-off is kept, and both go in the audit report and the report for the committee.
+      Once the round has finished, or a squad or team is proposed, the auditor says whether what athletes were told and the squad or team fit what was signed, then signs it off as No concerns or Something to follow up, with a note. Something to follow up goes in the admins'' to-dos, and an admin writes how it was followed up. Each sign-off is kept, and both go in the audit report and the report for the committee.
   
       '
     points:
@@ -2713,6 +2715,12 @@ parts:
     - img: audits-round.png
       title: An auditor's round
       text: Athletes with their counts, and the read-only line.
+    - img: audits-compare.png
+      title: Compare
+      text: What each selector signed, what the athlete was told and their place.
+    - img: audits-teams.png
+      title: Squad and teams
+      text: Who agrees, and each place beside what every selector recommended.
     - img: audits-summaries.png
       title: Signed summaries
       text: An athlete's signed summaries, as the round's auditor reads them.
@@ -2733,7 +2741,7 @@ parts:
   
       The Season register, on the Rounds tab, is one report on the whole season, on screen and as a PDF. Things to check lists a squad or team with no round this season, a running round with no auditor or only one selector, a round that ended and isn''t closed, a finished round with athletes nobody wrote about or summaries not signed, and a round whose criteria set is no longer for its squad or team. Rounds gives each round''s squad or team, phase and round, dates, where it stands, its criteria set and version and who opened it. The work in each round is counts only, such as summaries signed "23 of 28" and summary parts shared "5 of 14". Selectors and auditors names each round''s selectors and auditors, and the register ends with the criteria sets, the changes to them, the changes to rounds and any deleted rounds.
   
-      Report for the committee, under the Season register, is a short report the whole committee can read, on screen or as a PDF: things to check, how each round was run, what the auditors found and how it was followed up, and the squads and teams put forward, with who confirmed each and when. On a tablet it opens in full for a meeting.
+      Report for the committee, under the Season register, is a short report the whole committee can read, on screen or as a PDF: things to check, how each round was run, what the auditors found and how it was followed up, and the squads and teams put forward, with how many selectors agree, who confirmed each and when, and whether that was before an auditor signed off. On a tablet it opens in full for a meeting.
   
       '
     points:

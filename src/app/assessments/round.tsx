@@ -129,6 +129,10 @@ export default function RoundScreen() {
     toRelease > 0
       ? { path: '/assessments/release' as const, title: `Share with everyone signed (${toRelease})` }
       : null,
+    // The head coach proposes it; the other selectors say whether they agree (SEL-33).
+    !leads && summaries.some((s) => s.mine === 'signed')
+      ? { path: '/assessments/agree' as const, title: 'Proposed squad or team' }
+      : null,
     leads && !sheet.closed ? { path: '/assessments/propose' as const, title: 'Propose a squad or team' } : null,
   ].filter((job) => job !== null);
 
