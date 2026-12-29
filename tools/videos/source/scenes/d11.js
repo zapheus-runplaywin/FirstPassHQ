@@ -52,7 +52,7 @@ const SCENES = [
       point('●', 'Icon and colour', 'for any group, from its pill', 'var(--app-accent)', 2)), 400),
     captions: [
       '**Files and photos**, also under **Chat groups**, lets members add photos and files to their posts. It starts off. Never video or audio, and up to 10 MB each.',
-      '**Groups with under 18s** starts at **Leave out**: no files in any group with a child in it. You can choose **Adults send**, or **Under 18s send too**. Every photo is redrawn on the phone, so its location never leaves it.',
+      '**Groups with under 18s** starts at **Leave out**: no files in any group with a child in it. You can choose **Adults send** or **Under 18s send too**. Every photo is redrawn on the phone, so its location never leaves it.',
       'To give a group its own look, open its pill and tap **Icon and colour**, or open a group you set up. Everyone in the group sees it.',
     ],
   },

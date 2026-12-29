@@ -241,7 +241,7 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     file: 'coach-06-check-ins',
     title: 'Athletes’ check-ins',
     detail: 'Seeing who needs a chat after their daily check-in, and how the team is tracking.',
-    length: '1 minute',
+    length: '2 minutes',
     audience: 'coaches',
     features: ['checkIns'],
   },

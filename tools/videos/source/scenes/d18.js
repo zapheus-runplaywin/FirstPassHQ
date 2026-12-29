@@ -14,8 +14,8 @@ const SCENES = [
       point('🛡', 'An independent officer', 'a guest with a check can be Child Safety Officer or Complaints Manager', '#F472B6', 3)), 380),
     captions: [
       'A guest is an adult the club invites in, such as a partner or sponsor. Check their date of birth before you approve them: a guest must be 18 or over.',
-      'Guests see only the club calendar, and any calendar you share with **Guests** under **Who sees it**. They get no messages, and are never in a squad or team.',
-      'Guests don’t need a Working With Children Check, and can’t be stood down.',
+      'Guests see only the club calendar, and any calendar you share with **Guests** under **Who sees it**. They get no messages and are never in a squad or team.',
+      'Guests don’t need a Working With Children Check and can’t be stood down.',
       'A guest with a current check can be named Child Safety Officer, Complaints Manager or WWC Registration Officer, such as an independent person from outside the club. Record their card on their member page first.',
     ],
   },

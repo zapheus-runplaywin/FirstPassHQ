@@ -11,7 +11,7 @@ const SCENES = [
         <div class="btn" data-hl="2:3" data-tap="2+1.4">I agree</div>`), 'Today', undefined, 'Family'), 400),
     captions: [
       'If the club asks for it in the app, each season your to-do list shows **Accept the code of conduct for** your child. A child under 18 doesn’t accept it themselves.',
-      'Read it, and go through it with your child.',
+      'Read it and go through it with your child.',
       'Then tap **I agree**. You accept it for both of you.',
       'Once one parent has accepted, it’s done for the season for all of you. Until an admin has verified you, you can’t accept it, and your child’s screen says **Waiting for verification**.',
     ],
@@ -27,7 +27,7 @@ const SCENES = [
     captions: [
       'If your child’s role has integrity training to complete, it shows on your to-do list too, naming your child.',
       'Your child does the course on the provider’s website, from **Open the course**. Save or photograph the certificate.',
-      'Either of you can send it in. Tap **Add a certificate**, and tick each course your child completed.',
+      'Either of you can send it in. Tap **Add a certificate** and tick each course your child completed.',
       'Choose the day, attach the certificate, and tap **Send for checking**.',
       'It shows **Waiting to be checked** until a committee member or admin approves it.',
     ],

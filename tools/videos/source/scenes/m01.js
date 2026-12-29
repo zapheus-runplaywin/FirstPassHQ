@@ -4,7 +4,7 @@ const mtiles = (at = {}) => `<div class="row" style="gap:12px;align-items:stretc
   <div class="card tile" ${at.i || ''}><b>Injuries</b><div class="big" style="font-size:40px">⊕</div><div class="k">Log an injury at training or a game</div></div></div>`;
 const SCENES = [
   title(1, 'Your role<br>as manager', 'Today, the Team tab,<br>and what you see',
-    'What HQ gives you as a team manager, and where everything is.'),
+    'What HQ gives you as a team manager and where everything is.'),
   {
     name: 'Today',
     html: hdr('Every day', 'Start on Today', role('sam')) + body(phone(

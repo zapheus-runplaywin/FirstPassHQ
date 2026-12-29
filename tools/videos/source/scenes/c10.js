@@ -9,7 +9,7 @@ const SCENES = [
       point('🔒', 'Locked until a parent links', 'an admin verifies each parent first', '#F472B6', 1) +
       point('18', 'Parents’ access ends at 18', 'the child then needs no parent linked', '#4ADE80', 2)), 400),
     captions: [
-      'Nobody under 13 signs in to HQ. A younger child can be added for a verified parent, and never signs in.',
+      'Nobody under 13 signs in to HQ. A younger child can be added for a verified parent and never signs in.',
       'A child’s app stays locked until an admin verifies a parent or guardian and links them.',
       'At 18, parents’ access ends.',
     ],

@@ -47,9 +47,9 @@ const SCENES = [
         <div class="card" style="padding:4px 22px">${frow('Injuries are seen by', '2 chosen', `<div data-hl="0+0.5:2" style="border-radius:16px"><span class="pill">Whole committee</span><span class="pill on" data-tap="1+0.6">Chosen committee members</span></div>
         <div data-hl="2:3" style="margin-top:8px">${sw('Morgan · President', true)}${sw('Taylor · Player welfare', true)}${sw('Blair · Treasurer', false)}</div>`)}</div>`)), 400),
     captions: [
-      '**Injuries are seen by** starts as **Whole committee**: every committee member sees injuries, and accepts clearances.',
+      '**Injuries are seen by** starts as **Whole committee**: every committee member sees injuries and accepts clearances.',
       'Choose **Chosen committee members** to keep injuries to the few who need them, such as the president and whoever looks after player welfare.',
-      'Then switch on each one. Committee members left out see no injuries, and get no clearance to-dos.',
+      'Then switch on each one. Committee members left out see no injuries and get no clearance to-dos.',
       'With nobody switched on, only admins accept clearances, and the screen warns you. Admins always see injuries, as admins.',
     ],
   },

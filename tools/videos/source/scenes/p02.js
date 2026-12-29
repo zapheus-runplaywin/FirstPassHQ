@@ -46,7 +46,7 @@ const SCENES = [
       point('🎂', 'At 18', 'your access to their records ends', '#4ADE80', 3)), 380),
     captions: [
       'You get a copy of every message sent to your child, saying it’s for them.',
-      'You see their squads’ and teams’ calendars, and follow them in and out of squads and teams.',
+      'You see their squads’ and teams’ calendars and follow them in and out of squads and teams.',
       'You can report injuries and ask for clearance, just as your child can. The injury video shows how.',
       'When your child turns 18, these end and their records are theirs alone.',
     ],

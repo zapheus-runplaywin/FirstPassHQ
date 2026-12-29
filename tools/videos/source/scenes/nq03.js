@@ -3,7 +3,7 @@
 SERIES.label = 'More for the committee'; SERIES.total = 3;
 const SCENES = [
   title(3, 'The community hours<br>season report', 'Every athlete’s hours<br>and every opportunity, in numbers',
-    'Reading the season’s community hours report, and saving it as a PDF.'),
+    'Reading the season’s community hours report and saving it as a PDF.'),
   rscene('Opening it', 'Community hours', 'Season report', chip('Kim', 'Committee, Secretary', '#FFFFFF'),
     shot('community-hours-committee', { hl: [[24, 332, 342, 114, '0:2']], tap: [[195, 389, '1+1']] }), [
       'In **Community hours**, the committee and admins have a **Season report** card. Admins also find it in **Reports**.',

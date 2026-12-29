@@ -1,6 +1,6 @@
 const SCENES = [
   title(12, 'Game goals', 'Goals for each athlete,<br>and for the whole team',
-    'How to set game goals with your athletes and your team, and review them after the game.'),
+    'How to set game goals with your athletes and your team and review them after the game.'),
   {
     name: 'An athlete’s goals',
     html: hdr('Game goals', 'Goals for an athlete', role('casey') + role('jordan')) + flag('If your club has turned on Game goals', 0) + body(phone(

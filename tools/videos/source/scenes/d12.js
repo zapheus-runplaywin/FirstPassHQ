@@ -6,7 +6,7 @@ const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span clas
 const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg" ${at}><span><b style="color:${col}">${mark}</b> ${t}${sub ? `<div class="k" style="font-size:20px">${sub}</div>` : ''}</span></div>`;
 const SCENES = [
   title(12, 'Awards', 'Setting up a vote,<br>and the results',
-    'How to set up a club award in six steps, and read its results.'),
+    'How to set up a club award in six steps and read its results.'),
   {
     name: 'Six steps',
     html: hdr('Season', 'New award', role('dana')) + flag('If your club uses Awards', 0) + body(stack(

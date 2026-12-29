@@ -21,7 +21,7 @@ const SCENES = [
       'Unless the club chooses otherwise, adult athletes’ flags come to the physios who look after them. Open **Wellbeing flags** at the top of **Injuries**.',
       'It lists the last 14 days: the day and the lowest score. Never the answers or the athlete’s note.',
       'Anyone flagged on 3 days in 7 comes first, and Today asks you to look at them.',
-      'Worried? Talk to the athlete, or **Raise a concern** from the same page.',
+      'Worried? Talk to the athlete or **Raise a concern** from the same page.',
     ],
   },
   {

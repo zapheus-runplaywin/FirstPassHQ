@@ -27,7 +27,7 @@ const SCENES = [
         <div class="card row" data-cap="0+2.6" style="margin-top:14px"><span>🖼 whiteboard.jpg</span><span class="k">Leave out</span></div>
         <div class="mini" data-cap="1">Up to 5 photos or files, 10 MB each</div>`), 'Calendar'), 400),
     captions: [
-      'Add up to 5 photos or files. **Take a photo** of the whiteboard, or attach a PDF or Word document.',
+      'Add up to 5 photos or files. **Take a photo** of the whiteboard or attach a PDF or Word document.',
       'Take photos of the plan, not of athletes.',
     ],
   },

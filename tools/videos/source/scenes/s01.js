@@ -57,10 +57,10 @@ const SCENES = [
       point('✍', 'Accept the declaration', 'your role starts once you agree', '#F75C03', 3)), 380),
     captions: [
       'In WA, if you’ve applied and have the receipt, you can work while it’s assessed. Show an admin the receipt. Then tap the to-do, **Confirm your Working With Children Check application**, and agree to its declaration.',
-      'An admin confirms it every 30 days. It counts until your card is recorded, and lapses if nobody confirms it for 90 days.',
+      'An admin confirms it every 30 days. It counts until your card is recorded and lapses if nobody confirms it for 90 days.',
       'In WA, a parent volunteering at their own child’s club, and any volunteer under 18, doesn’t need a check and can’t apply for one. An admin records an exemption instead.',
       'You get a to-do, **Accept the exemption declaration**. Tap **I agree** if it’s true. Your role starts once you agree.',
-      'A parent’s exemption ends when the child turns 18 or leaves, and doesn’t cover overnight camps or trips.',
+      'A parent’s exemption ends when the child turns 18 or leaves and doesn’t cover overnight camps or trips.',
     ],
   },
   end(['Send your card from <b>Today</b>', 'It counts once an admin or the WWC officer accepts it', 'Renew from 60 days before it expires'], 'Integrity training, the code of conduct and conflicts'),

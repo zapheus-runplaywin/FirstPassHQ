@@ -45,7 +45,7 @@ const SCENES = [
       point('⏻', 'Switch off or add your own', 'reasons are never deleted', 'var(--app-accent)', 1)), 400),
     captions: [
       '**Absence reasons** is the list athletes and parents choose from when they report an absence.',
-      'Switch off any your club doesn’t use, and add your own. Reasons can’t be deleted, so past absences keep theirs.',
+      'Switch off any your club doesn’t use and add your own. Reasons can’t be deleted, so past absences keep theirs.',
     ],
   },
   end(['Calendars from Outlook or in the app', 'Choose who sees each calendar', 'Link PlayHQ teams to yours'], 'Messages, captains and chat groups'),

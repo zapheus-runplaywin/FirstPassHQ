@@ -28,7 +28,7 @@ const SCENES = [
     captions: [
       'Your child can never add a photo of their injury.',
       'If the club allows it, you can, as a verified parent or guardian. Under **The photo shows**, choose **The injury**, then switch on your consent and add the photo.',
-      'Your consent is kept with the photo, and shown with the document.',
+      'Your consent is kept with the photo and shown with the document.',
     ],
   },
   {

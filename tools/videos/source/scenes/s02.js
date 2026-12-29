@@ -16,11 +16,11 @@ const SCENES = [
         <div class="btn" data-hl="5:6" data-tap="5+0.8">Send for checking</div>
         <div class="mini" style="margin-top:12px" data-cap="6">Waiting to be checked</div>`, 'data-cap="3"'), 'Today'), 400),
     captions: [
-      'Each season, the club lists the integrity training your role must complete, with a due date. It shows on your to-do list, and on the **Integrity training** card.',
-      'Tap **Open the course**, and do it on the provider’s website. Save or photograph the certificate at the end.',
+      'Each season, the club lists the integrity training your role must complete, with a due date. It shows on your to-do list and on the **Integrity training** card.',
+      'Tap **Open the course** and do it on the provider’s website. Save or photograph the certificate at the end.',
       'Back in HQ, tap **Add a certificate**.',
       'Under **Certificate achieved**, tick each course the certificate shows. One file can cover several courses.',
-      'Choose the day you completed it, and attach the certificate: a PDF or a photo, up to 10 MB.',
+      'Choose the day you completed it and attach the certificate: a PDF or a photo, up to 10 MB.',
       'Tap **Send for checking**.',
       'It shows **Waiting to be checked** until a committee member or admin approves it. If they send it back, the to-do returns with their note.',
     ],
@@ -35,7 +35,7 @@ const SCENES = [
         <div class="sec" data-cap="3">Accepted</div><div class="card" data-cap="3">2026 season · Mon 7 Dec</div>`), 'Today'), 400),
     captions: [
       'If the club asks for it in the app, every member accepts its code of conduct once a season. Your to-do list says **Accept the code of conduct**.',
-      'Open it, and tap **Read the code of conduct**.',
+      'Open it and tap **Read the code of conduct**.',
       'Then tap **I agree** to accept the words shown.',
       'The club keeps your name, the date and the words as its record. When a new season starts, the to-do comes back.',
     ],
@@ -50,7 +50,7 @@ const SCENES = [
     captions: [
       'If the club keeps its registers in HQ, every coach and committee member declares any conflict of interest each season. The to-do stays until you do, even if you have none.',
       'A conflict is anything that could affect, or look like it affects, a decision you make for the club. Choose **No conflicts of interest**…',
-      '…or **A conflict to declare**, and say what it is and how it’s managed.',
+      '…or **A conflict to declare** and say what it is and how it’s managed.',
       'Tap **Declare**. You can change it during the season from the same screen.',
       'The committee and admins read what you declare. Other coaches, athletes and parents don’t. Declaring a conflict doesn’t stop you coaching.',
     ],

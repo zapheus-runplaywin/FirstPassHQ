@@ -17,7 +17,7 @@ const SCENES = [
     captions: [
       'With Injuries switched on, **Injuries** under **Reports** opens the **Injury report**.',
       'It covers injuries reported or cleared in the last few months, 3 by default, plus every injury not yet cleared.',
-      'It leads with the totals: **Injuries**, **Not cleared** and **Cleared**. Tap a total to list those injuries, and tap one to open it. **Back to the injury report** returns to the totals.',
+      'It leads with the totals: **Injuries**, **Not cleared** and **Cleared**. Tap a total to list those injuries and tap one to open it. **Back to the injury report** returns to the totals.',
       '**Export PDF** saves it as a PDF: injuries not yet cleared first, then those cleared, each with its restrictions, expected return, and who endorsed and cleared it. Medical documents aren’t included.',
       '**Export CSV** saves the same list for a spreadsheet, with each athlete’s email, when they left, when the injury was cleared, and how many updates and documents it has.',
       'Both open the share sheet, so you can save to OneDrive or attach it to an email.',

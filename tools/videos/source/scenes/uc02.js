@@ -3,7 +3,7 @@
 SERIES.label = 'Newer, for coaches'; SERIES.total = 3;
 const SCENES = [
   title(2, 'Bringing an athlete<br>in for a game', 'Playing up,<br>within the competition’s rules',
-    'Bringing an athlete from a lower team into yours for one game, and answering when one of yours is asked for.'),
+    'Bringing an athlete from a lower team into yours for one game and answering when one of yours is asked for.'),
   rscene('The game', 'Playing up', 'Open v Comets', chip('Sam', 'Head Coach, Open', 'var(--app-accent)'),
     shot('playing-up-game', { hl: [[18, 90, 354, 100, '0:1'], [24, 452, 342, 104, '1:2']] }) +
     shot('playing-up-game', { y: 400, at: 'data-cap="2"', hl: [[24, 604, 342, 202, '2:3']] }), [

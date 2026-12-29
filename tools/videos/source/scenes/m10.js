@@ -2,7 +2,7 @@ SERIES.label = 'For managers'; SERIES.total = 10;
 const pick = (n, place, at = '') => `<div class="reg" ${at}><span>${n}</span>${place ? `<span class="pill on" style="margin:0">${place}</span>` : ''}</div>`;
 const SCENES = [
   title(10, 'Awards and<br>live stats', 'Vote in club awards,<br>follow games live',
-    'How to vote in club awards, and follow your team’s games live in FirstPass Vision.'),
+    'How to vote in club awards and follow your team’s games live in FirstPass Vision.'),
   {
     name: 'Match awards',
     html: hdr('Awards', 'Vote in club awards', role('sam')) + flag('If your club runs awards', 0) + body(phone(

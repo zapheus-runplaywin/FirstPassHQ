@@ -19,7 +19,7 @@ const SCENES = [
     ]),
   rscene('Who signed up', 'Opportunity', 'Who signed up', chip('Kim', 'Committee, Secretary', '#FFFFFF'),
     shot('community-opportunity-signups', { hl: [[24, 242, 342, 78, '2:3'], [24, 344, 342, 170, '1:2'], [24, 538, 342, 194, '3:4']] }), [
-      'Until it starts you can change it, or cancel it. The committee, admins and the named adult see who signed up. Everyone else sees a count.',
+      'Until it starts you can change it or cancel it. The committee, admins and the named adult see who signed up. Everyone else sees a count.',
       'Once it has started, a to-do asks you to **Confirm who came**. For each athlete, tap **Came** or **Didn’t come**.',
       '**Came** logs the hours for them, already approved. **Didn’t come** logs nothing.',
       'A parent may have signed up their child. You never confirm your own sign-up, or your own child’s.',

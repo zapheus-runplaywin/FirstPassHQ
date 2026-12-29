@@ -16,7 +16,7 @@ const SCENES = [
       'Attendance is quickest straight from the session.',
       'On the day, tap **Take attendance** under **Next up** on Today, or on the session’s page in the calendar.',
       'The team and the session are filled in for you. **Change** is there if they’re not right.',
-      'You can also start from the **Attendance** tile in the **Team** tab, and choose the team and session yourself.',
+      'You can also start from the **Attendance** tile in the **Team** tab and choose the team and session yourself.',
     ],
   },
   {
@@ -35,7 +35,7 @@ const SCENES = [
         ${foot('<div class="btn" data-tap="5+0.6">Save</div>')}`, 'data-cap="4+1"'), 'Team'), 400),
     captions: [
       'Tap the **tick** for each athlete who’s here, and the **cross** for anyone who isn’t.',
-      'Anyone who reported they’d be away shows **Away** with the reason, and starts marked **Absent**. Tap the tick if they came after all.',
+      'Anyone who reported they’d be away shows **Away** with the reason and starts marked **Absent**. Tap the tick if they came after all.',
       'Injured athletes show **Injured** and when they’re back. They’re still expected to come and support, so mark them like anyone else.',
       'A child who doesn’t use the app shows **No app**. Mark them too: their parent sees it.',
       '**Mark rest present** is always at the bottom, to finish quickly. It leaves the absent ones as they are.',

@@ -16,7 +16,7 @@ const SCENES = [
       'In the **Team** tab, tap **Surveys**, then **New survey**.',
       'Give it a title. **Send to** offers only your own teams.',
       'Choose how answers are kept: **Anonymous**, **Named** or **Name optional**.',
-      'A **Named** survey with one **One choice** question makes a quick poll, and shows who hasn’t answered yet.',
+      'A **Named** survey with one **One choice** question makes a quick poll and shows who hasn’t answered yet.',
     ],
   },
   {

@@ -35,7 +35,7 @@ const SCENES = [
     captions: [
       'Tap **Day** and pick it from the month. A dot shows your team already has something on.',
       'Tap **Starts** and use your phone’s time picker. Then tap a length, such as **1½ hours**.',
-      'Type **Where**, or tap a place your team has used before.',
+      'Type **Where** or tap a place your team has used before.',
       'For weekly training, choose **Every week** and how many weeks. Up to 52.',
       '**Who sees it, and a note** can keep an event to coaches and managers only, or add what to bring.',
       'Then tap **Add 8 events** (one event says **Add to the calendar**). Your team sees it next time their calendar loads.',

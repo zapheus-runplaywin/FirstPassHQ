@@ -17,7 +17,7 @@ const SCENES = [
     captions: [
       '**Set up your club**, under **Club setup**, lists what a new club needs, in the order it’s best done. Each step opens the screen that does it.',
       'The first step still to do is marked **Next**.',
-      'A half-done step says what’s missing. You can do the steps in any order, and change any of them later.',
+      'A half-done step says what’s missing. You can do the steps in any order and change any of them later.',
     ],
   },
   {

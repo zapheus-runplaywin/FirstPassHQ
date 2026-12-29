@@ -1,7 +1,7 @@
 SERIES.label = 'For Complaints Managers'; SERIES.total = 7;
 const SCENES = [
   title(1, 'Your role as<br>Complaints Manager', 'The Safeguarding panel<br>and its traffic lights',
-    'What HQ gives you as the club’s Complaints Manager, and where your work shows up.'),
+    'What HQ gives you as the club’s Complaints Manager and where your work shows up.'),
   {
     name: 'Your post',
     html: hdr('Your role', 'Complaints Manager', role('robin')) + body(stack(

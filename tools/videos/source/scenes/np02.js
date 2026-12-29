@@ -19,7 +19,7 @@ const SCENES = [
     ]),
   rscene('Changing your mind', 'Consent', 'Changing your mind', chip('Dana', 'Parent'),
     shot('milestones-consent', { hl: [[300, 280, 66, 41, '0:2']] }), [
-      'Turn the answer off at any time and your child’s milestones stop showing. They are kept, and come back if you say yes again.',
+      'Turn the answer off at any time and your child’s milestones stop showing. They are kept and come back if you say yes again.',
       'An admin checks and approves every milestone before it shows.',
     ]),
   end(['Your yes, on your child’s consent screen', 'First name and last initial, on the club’s wall', 'Change your mind at any time'], 'Your child’s tests'),

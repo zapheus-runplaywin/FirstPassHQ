@@ -1,7 +1,7 @@
 SERIES.label = 'For athletes';
 const SCENES = [
   title(11, 'Season KPIs', 'Your goals<br>for the season',
-    'How to track the season KPIs your coach sets you, and confirm your reviews.'),
+    'How to track the season KPIs your coach sets you and confirm your reviews.'),
   {
     name: 'Track progress',
     html: hdr('Season KPIs', 'Track your progress', role('jordan')) + flag('If your club has turned on Season KPIs', 0) + body(phone(

@@ -15,7 +15,7 @@ const SCENES = [
     shot('tours-day-manager', { hl: [[24, 88, 342, 60, '0:1'], [18, 176, 354, 192, '1:2'], [24, 480, 342, 48, '3:4']], tap: [[80, 221, '1+1.2']] }), [
       'Open a task and use **Share out to** to give its days to people in turn, or open one day, like this one, and choose who has it.',
       'The number beside each name is how many days of tour jobs they already have, so you can keep it even. Athletes, coaches, managers and physios can be given jobs, never parents.',
-      'Choose someone else to reassign a day, or tap the person who has it to take it back.',
+      'Choose someone else to reassign a day or tap the person who has it to take it back.',
       '**Skip this day** when nobody needs to do it, such as dinner prep when the team eats out. **Put this day back** undoes it.',
     ]),
   rscene('Handed back', 'Tour roster', 'Can’t do it', chip('Jo', 'Manager', '#CBD5E1'),

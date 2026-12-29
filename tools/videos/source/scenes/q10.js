@@ -5,7 +5,7 @@ const clubRow = (t, sub, at = '') => `<div class="card row" ${at}><span><b>${t}<
 const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span class="pill" style="margin:0;border:2px solid var(--app-line);background:var(--app-bg);font-size:21px;padding:8px 16px">🛡 Raise a concern</span></div>`;
 const SCENES = [
   title(10, 'Committee<br>calendar', 'Meetings, and<br>suggesting events',
-    'The committee’s own calendar, and suggesting an event for a club calendar.'),
+    'The committee’s own calendar and suggesting an event for a club calendar.'),
   {
     name: 'Committee calendar',
     html: hdr('Calendar', 'The committee’s calendar', role('morgan')) + flag('If your club uses the Calendar', 0) + body(com(

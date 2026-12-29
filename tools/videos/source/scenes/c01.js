@@ -1,7 +1,7 @@
 SERIES.label = 'For Child Safety Officers'; SERIES.total = 10;
 const SCENES = [
   title(1, 'Your role as<br>Child Safety Officer', 'The Safeguarding panel<br>and its traffic lights',
-    'What HQ gives you as the club’s Child Safety Officer, and where your work shows up.'),
+    'What HQ gives you as the club’s Child Safety Officer and where your work shows up.'),
   {
     name: 'Your post',
     html: hdr('Your role', 'Child Safety Officer', role('jo')) + body(stack(

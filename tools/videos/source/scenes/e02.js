@@ -17,7 +17,7 @@ const SCENES = [
       'An unread message has a dot, and its sender in bold. Opening it marks it as read, and the sender can see that you’ve read it.',
       '**Search messages** finds a message by who sent it, or any words in it. Nothing you type there is sent anywhere.',
       '**Groups** and **Messages** show only your chat groups, or only messages. Tap the chosen one again to see everything.',
-      'The unread count is a filter. Tap it to see only what’s unread, and again to see everything.',
+      'The unread count is a filter. Tap it to see only what’s unread and again to see everything.',
       '**Mark all read** clears every dot at once. Senders still see those messages as not read, because you didn’t open them.',
     ],
   },

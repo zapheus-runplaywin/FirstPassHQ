@@ -24,7 +24,7 @@ const SCENES = [
       point('👥', 'Team', 'your attendance, injuries, squad and team, game goals', 'var(--app-accent)', 2) +
       point('👤', 'Me', 'tap your name on Today: check-in, your details, your picture, Help', '#4ADE80', 3)), 380),
     captions: [
-      '**Calendar** shows your team’s training and games, and club events.',
+      '**Calendar** shows your team’s training and games and club events.',
       '**Messages** has messages from your coaches and the club, and your team’s chat groups.',
       '**Team** has your attendance and injuries, your squad and team, your game goals, and session plans your coaches share.',
       'Tap your name for **Me**: your daily check-in, your details, your picture, and **Help** with the full guide.',

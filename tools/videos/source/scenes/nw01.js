@@ -31,7 +31,7 @@ const SCENES = [
       'Members under 18 see the same wall as everyone else.',
       'A child’s own milestone shows only once a parent has said yes.',
       'It shows by first name and last initial, like **Mia C.** here, never their surname.',
-      'Members under 18 don’t see club records, and are never on them.',
+      'Members under 18 don’t see club records and are never on them.',
     ]),
   rscene('Leaving the wall', 'Your details', 'On the milestones wall', chip('Tayla', 'Athlete'),
     shot('milestones-leave', { hl: [[24, 80, 342, 178, '0:2']], tap: [[332, 168, '1+0.6']] }), [

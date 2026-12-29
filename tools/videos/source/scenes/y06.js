@@ -1,7 +1,7 @@
 SERIES.label = 'For the board'; SERIES.total = 2;
 const SCENES = [
   title(2, 'Who sees what,<br>and your club’s data', 'Where it is,<br>and who can read it',
-    'Who can see each kind of record in HQ, and where the club’s data is kept.'),
+    'Who can see each kind of record in HQ and where the club’s data is kept.'),
   {
     name: 'Who sees what',
     html: hdr('The guide', 'Who can see what', role('morgan')) + body(stack(

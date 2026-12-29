@@ -6,7 +6,7 @@ const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span 
 const field = (l, v, at = '') => `<div class="lbl">${l}</div><div class="inp" ${at}>${v}</div>`;
 const SCENES = [
   title(1, 'Your role<br>as physio', 'Who you look after,<br>and where to start',
-    'What HQ gives you as a club physio, and which athletes you look after.'),
+    'What HQ gives you as a club physio and which athletes you look after.'),
   {
     name: 'Who you look after',
     html: hdr('Your role', 'Who you look after', role('finley')) + body(stack(
@@ -30,7 +30,7 @@ const SCENES = [
         ${todo('Review Priya Shah’s clearance', 'Right hamstring · waiting for your sign-off')}</div>`), 'Today'), 400),
     captions: [
       'HQ opens on **Today**.',
-      '**Needs you** lists your jobs: injuries to confirm, and clearances to review. Tap one to go straight to it.',
+      '**Needs you** lists your jobs: injuries to confirm and clearances to review. Tap one to go straight to it.',
     ],
   },
   {

@@ -33,7 +33,7 @@ const SCENES = [
     captions: [
       'During the season, you and the athlete record progress.',
       'At each review date the club sets, write your review and tap **Save**. It’s on your to-do list from a week before.',
-      'The athlete confirms it was done, and can add their own view.',
+      'The athlete confirms it was done and can add their own view.',
       'At the end of the season, pick each KPI’s **Result** and tap **Save result**.',
     ],
   },

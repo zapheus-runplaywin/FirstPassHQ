@@ -1,7 +1,7 @@
 SERIES.label = 'For managers'; SERIES.total = 10;
 const SCENES = [
   title(2, 'Adding team<br>events', 'Your team’s calendar,<br>and suggesting club events',
-    'How to put your team’s events on the calendar, and suggest one for the club’s.'),
+    'How to put your team’s events on the calendar and suggest one for the club’s.'),
   {
     name: 'Add an event',
     html: hdr('Calendar', 'Add an event', role('sam')) + flag('If your club has turned on Squad and team events', 0) + body(phone(
@@ -36,7 +36,7 @@ const SCENES = [
     captions: [
       'Tap **Day** and pick it from the month. A dot shows your team already has something on.',
       'Tap **Starts** and use your phone’s time picker. Then tap a length, such as **1½ hours**.',
-      'Type **Where**, or tap a place your team has used before.',
+      'Type **Where** or tap a place your team has used before.',
       'For weekly training, choose **Every week** and how many weeks. Up to 52.',
       '**Who sees it, and a note** can keep an event to coaches and managers only, or add what to bring.',
       'Then tap **Add 8 events** (one event says **Add to the calendar**). Your team sees it next time their calendar loads.',
@@ -86,8 +86,8 @@ const SCENES = [
         <div class="card" style="margin-top:14px" data-hl="3:4">Suggested by you. Waiting for an admin</div><div class="btn2">Change</div><div class="btn2">Take it back</div>`, 'data-cap="3"'), 'Calendar'), 430),
     captions: [
       'Got an idea for the whole club, like a quiz night? You can suggest it for a club calendar, where an admin allows it.',
-      'Tap **Add an event**, and under **For** choose the club calendar. The heading changes to **Suggest an event**.',
-      'Fill it in as usual, and tap **Send to an admin**.',
+      'Tap **Add an event** and under **For** choose the club calendar. The heading changes to **Suggest an event**.',
+      'Fill it in as usual and tap **Send to an admin**.',
       'Until an admin answers, only you and admins see it, marked **Suggested**. You can **Change** it or **Take it back**.',
       'If it’s added, everyone sees it. If not, Today tells you, with the admin’s reason.',
     ],

@@ -14,7 +14,7 @@ const SCENES = [
       point('C', 'Committee and statisticians', 'from the club’s checks dates', '#FFFFFF', 1) +
       point('A', 'Admins', 'need one too, but their role never pauses', '#94A3B8', 2)), 380),
     captions: [
-      'Coaches, managers and physios need a current check. Their role pauses the day after it expires, and comes back when you or an admin record the renewal.',
+      'Coaches, managers and physios need a current check. Their role pauses the day after it expires and comes back when you or an admin record the renewal.',
       'Committee members and statisticians need one from the club’s **checks required from** dates, unless an admin exempts them with a reason.',
       'Admins need one too, but their role never pauses, so the club is never locked out.',
     ],
@@ -28,7 +28,7 @@ const SCENES = [
         <div class="btn" data-hl="0+0.5:1" data-tap="0+1.2">Send to a club admin</div>`), 'Today'), 400),
     captions: [
       'A member whose card is missing or expired gets **Add your Working With Children Check** on Today. From 60 days before expiry, they get a reminder to send the renewal.',
-      'They enter the card and tap **Send to a club admin**. It counts for nothing until you or an admin checks it, or sends it back with a note.',
+      'They enter the card and tap **Send to a club admin**. It counts for nothing until you or an admin checks it or sends it back with a note.',
     ],
   },
   {
@@ -40,7 +40,7 @@ const SCENES = [
     captions: [
       'In WA, someone who has applied, with the receipt, can work while it’s assessed. An admin records the application.',
       'The member confirms a declaration from their to-do list, and their role starts once they agree.',
-      'Every 30 days an admin confirms it’s still being assessed. It counts until their card is recorded, and lapses after 90 days.',
+      'Every 30 days an admin confirms it’s still being assessed. It counts until their card is recorded and lapses after 90 days.',
     ],
   },
   {

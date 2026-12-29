@@ -15,7 +15,7 @@ const SCENES = [
     captions: [
       'Statisticians record live game stats on a tablet, in FirstPass Vantage. Coaches watch them live in FirstPass Vision. This video covers what the role means in HQ.',
       'Your calendar shows every match the club brings in from PlayHQ, because you may record any of the club’s games.',
-      'You get messages sent to the whole club, and to the Statistician role.',
+      'You get messages sent to the whole club and to the Statistician role.',
       'Being a statistician doesn’t put you in a squad or team. On its own, it shows you no check-ins, injuries, attendance or game goals.',
     ],
   },
@@ -40,8 +40,8 @@ const SCENES = [
       point('🔒', 'Who doesn’t see games', 'athletes, parents, physios and the committee', '#A78BFA', 3)), 380),
     captions: [
       'You record games in Vantage, signed in with the same account you use for HQ. Statisticians see every game the club records.',
-      'A game’s coaches and managers follow their own team’s game live in Vision, and can open it afterwards.',
-      'A game can have a second statistician as its helper. The recorder turns the helper on, and shares the game’s six-digit pair code. The helper does substitutions and corrections only.',
+      'A game’s coaches and managers follow their own team’s game live in Vision and can open it afterwards.',
+      'A game can have a second statistician as its helper. The recorder turns the helper on and shares the game’s six-digit pair code. The helper does substitutions and corrections only.',
       'Athletes, parents, physios and the committee don’t see games. After a finished game, an athlete’s coaches see that athlete’s own figures beside their game goals.',
       'That’s why the line-up should hold each athlete’s name as HQ has it.',
     ],

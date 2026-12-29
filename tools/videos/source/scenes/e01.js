@@ -47,7 +47,7 @@ const SCENES = [
       point('100', 'Up to 100 tasks', 'kept until you finish or delete them', '#F75C03', 3)), 380),
     captions: [
       '**Your tasks**, on Today and in **Me**, lists everything still to do, and the last 30 you ticked off.',
-      'Tap a task to change it and **Save**, or tap **Mark as done** when you’ve finished it.',
+      'Tap a task to change it and **Save** or tap **Mark as done** when you’ve finished it.',
       'Only you can see your tasks. Coaches, parents, the committee and admins can’t, and a task can’t be shared or sent to anyone.',
       'You can have up to 100 tasks still to do. Members under 18 can add tasks too, with the same privacy.',
     ],

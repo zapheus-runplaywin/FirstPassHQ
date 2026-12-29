@@ -1,7 +1,7 @@
 const pick = (n, place, at = '') => `<div class="reg" ${at}><span>${n}</span>${place ? `<span class="pill on" style="margin:0">${place}</span>` : ''}</div>`;
 const SCENES = [
   title(13, 'Match awards<br>and live stats', 'Vote after each match,<br>follow games live',
-    'How to vote in match awards, and follow your team’s games live in FirstPass Vision.'),
+    'How to vote in match awards and follow your team’s games live in FirstPass Vision.'),
   {
     name: 'Match awards',
     html: hdr('Awards', 'Vote after every match', role('casey')) + flag('If your club runs match awards', 0) + body(phone(

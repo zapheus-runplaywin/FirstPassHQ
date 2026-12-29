@@ -1,7 +1,7 @@
 SERIES.label = 'For managers'; SERIES.total = 10;
 const SCENES = [
   title(9, 'Your<br>season KPIs', 'What you’re working on<br>this season',
-    'How to track the season KPIs the committee sets you, and confirm your reviews.'),
+    'How to track the season KPIs the committee sets you and confirm your reviews.'),
   {
     name: 'Your KPIs',
     html: hdr('Season KPIs', 'Yours, set by the committee', role('sam') + role('morgan')) + flag('If your club has turned on Season KPIs', 0) + body(phone(

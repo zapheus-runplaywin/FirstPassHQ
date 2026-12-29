@@ -17,7 +17,7 @@ const SCENES = [
     captions: [
       'A red **Answer requests to read messages** line appears in the Safeguarding panel on Today. Open the request: whose messages, the dates, who asked and why. You don’t need to open the concern.',
       'Write your justification to approve, or your reasons to refuse. At least 10 characters, kept for good.',
-      'Tap **Approve for 24 hours**, or **Refuse**.',
+      'Tap **Approve for 24 hours** or **Refuse**.',
     ],
   },
   {

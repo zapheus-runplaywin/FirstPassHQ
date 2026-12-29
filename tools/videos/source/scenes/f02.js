@@ -6,7 +6,7 @@ const ptop = (at = {}) => `<div class="row"><div class="app-h1">Team</div><span 
 const field = (l, v, at = '') => `<div class="lbl">${l}</div><div class="inp" ${at}>${v}</div>`;
 const SCENES = [
   title(2, 'Confirming<br>a new injury', 'Your own first look,<br>on the record',
-    'How to confirm a new injury from your own assessment, and set when they’re expected back.'),
+    'How to confirm a new injury from your own assessment and set when they’re expected back.'),
   {
     name: 'New injury',
     html: hdr('Injuries', 'A new injury', role('finley') + role('mia')) + flag('If your club has turned on Injuries', 0) + body(phone(
@@ -18,8 +18,8 @@ const SCENES = [
         <div class="btn" data-tap="2+1">Confirm injury</div>`, 'data-cap="2"'), 'Team'), 400),
     captions: [
       'When an athlete or parent reports an injury, or a coach or manager logs one, for an athlete you look after, you’re asked to confirm it.',
-      'It’s on your to-do list, and marked **New injury to confirm** in the injuries list. Your phone is told, without the details.',
-      'Open it, and tap **Confirm injury**.',
+      'It’s on your to-do list and marked **New injury to confirm** in the injuries list. Your phone is told, without the details.',
+      'Open it and tap **Confirm injury**.',
     ],
   },
   {

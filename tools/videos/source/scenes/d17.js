@@ -6,7 +6,7 @@ const clubTop = () => `<div class="row"><div class="app-h1">Club</div><span clas
 const chk = (t, sub, mark = '✓', col = '#4ADE80', at = '') => `<div class="reg" ${at}><span><b style="color:${col}">${mark}</b> ${t}${sub ? `<div class="k" style="font-size:20px">${sub}</div>` : ''}</span></div>`;
 const SCENES = [
   title(17, 'Record<br>keeping', 'How long the club<br>keeps records',
-    'Setting how long the club keeps each kind of record, and removing old ones.'),
+    'Setting how long the club keeps each kind of record and removing old ones.'),
   {
     name: 'Periods',
     html: hdr('Club setup', 'Record keeping', role('dana')) + body(stack(
