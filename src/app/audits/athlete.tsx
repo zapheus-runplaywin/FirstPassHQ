@@ -2,9 +2,11 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CardGrid } from '@/components/columns';
+import { ViewDiffers } from '@/components/audit-proposals';
+import { CardGrid, Columns } from '@/components/columns';
 import { Fold } from '@/components/member-tabs';
 import { Screen } from '@/components/screen';
+import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Card, ChipGroup, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -19,12 +21,14 @@ import {
   type AuditorAssessment,
 } from '@/lib/assessments';
 import { formatDateString } from '@/lib/injuries';
+import { auditedPlaceLine, type AuditedPlace } from '@/lib/proposed-teams';
 import { supabase } from '@/lib/supabase';
 
 const day = (at: string) => formatDateString(at.slice(0, 10));
 
 /**
- * One athlete's whole assessment, for the round's auditor: every observation
+ * One athlete's whole assessment, for the round's auditor: what each selector
+ * signed beside what the athlete was told and their place (SEL-34), every observation
  * and what they add up to, every signed summary with its history, and what the
  * head coach shared with the athlete.
  * Read only: there is nothing here to press that changes anything. Opening
@@ -33,19 +37,23 @@ const day = (at: string) => formatDateString(at.slice(0, 10));
 export default function AuditAthleteScreen() {
   const { round, athlete } = useLocalSearchParams<{ round: string; athlete: string }>();
   const [assessment, setAssessment] = useState<AuditorAssessment | null>(null);
+  /** Null when they couldn't be read, so the screen never says none was proposed by mistake. */
+  const [places, setPlaces] = useState<AuditedPlace[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'observations' | 'summaries' | 'shared'>('observations');
+  const [tab, setTab] = useState<'compare' | 'observations' | 'summaries' | 'shared'>('compare');
 
   const load = useCallback(async () => {
-    const { data, error: loadError } = await supabase.rpc('auditor_athlete_assessment', {
-      p_round_id: round,
-      p_athlete_id: athlete,
-    });
+    const args = { p_round_id: round, p_athlete_id: athlete };
+    const [{ data, error: loadError }, placeRows] = await Promise.all([
+      supabase.rpc('auditor_athlete_assessment', args),
+      supabase.rpc('auditor_athlete_places', args),
+    ]);
     if (loadError) {
       setError(loadError.message);
       return;
     }
     setError(null);
+    setPlaces(placeRows.error ? null : ((placeRows.data as AuditedPlace[] | null) ?? []));
     setAssessment(data as AuditorAssessment);
   }, [round, athlete]);
 
@@ -67,11 +75,64 @@ export default function AuditAthleteScreen() {
   const feedback = assessment.feedback;
   const history = sharingHistory(assessment);
 
+  // What the athlete was told, on its own tab and beside the summaries.
+  const shared = (
+    <>
+      {feedback === null && !assessment.release ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Nothing has been shared with this athlete.
+        </ThemedText>
+      ) : null}
+      {feedback === null ? null : 'draft' in feedback ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          The head coach has a draft that isn’t shared.
+        </ThemedText>
+      ) : (
+        <Card style={styles.card}>
+          <ThemedText type="cardTitle">In the head coach’s words</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            From {feedback.author_name}, shared {day(feedback.shared_at)}
+            {feedback.seen_at ? `, first read ${day(feedback.seen_at)}` : ', not read yet'}
+          </ThemedText>
+          {feedback.went_well ? (
+            <>
+              <ThemedText type="smallBold">What went well</ThemedText>
+              <ThemedText type="small">{feedback.went_well}</ThemedText>
+            </>
+          ) : null}
+          {feedback.work_on ? (
+            <>
+              <ThemedText type="smallBold">What to work on</ThemedText>
+              <ThemedText type="small">{feedback.work_on}</ThemedText>
+            </>
+          ) : null}
+        </Card>
+      )}
+      {assessment.release ? (
+        <Card style={styles.card}>
+          <ThemedText type="cardTitle">From the head coach’s signed summary</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {assessment.release.released_at
+              ? `From ${assessment.release.released_by_name}, shared ${day(assessment.release.released_at)}${
+                  assessment.release.seen_at ? `, first read ${day(assessment.release.seen_at)}` : ', not read yet'
+                }`
+              : `Taken back by ${assessment.release.released_by_name}`}
+          </ThemedText>
+          <ThemedText type="small">{releasePartsLine(assessment.release.parts, assessment.criteria.groups.length)}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            The words are on the Summaries tab.
+          </ThemedText>
+        </Card>
+      ) : null}
+    </>
+  );
+
   return (
     <Screen wide>
       <ThemedText type="subtitle" accessibilityRole="header">{assessment.athlete_name ?? 'Athlete'}</ThemedText>
       <ChipGroup
         options={[
+          { value: 'compare' as const, label: 'Compare' },
           { value: 'observations' as const, label: `Observations (${assessment.observations.length})` },
           { value: 'summaries' as const, label: `Summaries (${assessment.summaries.length})` },
           { value: 'shared' as const, label: 'Shared with athlete' },
@@ -79,6 +140,52 @@ export default function AuditAthleteScreen() {
         selected={[tab]}
         onToggle={setTab}
       />
+
+      {tab === 'compare' ? (
+        <Columns
+          first={
+            <>
+              <ThemedText type="section">What each selector signed</ThemedText>
+              {assessment.summaries.length === 0 ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  No selector has signed a summary yet.
+                </ThemedText>
+              ) : null}
+              {assessment.summaries.map((s) => (
+                <Card key={s.id} style={styles.card}>
+                  <ThemedText type="cardTitle">{s.author_name}</ThemedText>
+                  <ThemedText type="small">Recommendation: {s.recommendation ?? 'none given'}</ThemedText>
+                  {s.strengths ? <ThemedText type="small">Strengths: {s.strengths}</ThemedText> : null}
+                  {s.priorities ? <ThemedText type="small">Priorities: {s.priorities}</ThemedText> : null}
+                  {s.comments ? <ThemedText type="small">Comments: {s.comments}</ThemedText> : null}
+                </Card>
+              ))}
+            </>
+          }
+          second={
+            <>
+              <ThemedText type="section">What the athlete was told</ThemedText>
+              {shared}
+              {places ? <ThemedText type="section">Their place</ThemedText> : null}
+              {places?.length === 0 ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  No squad or team has been proposed yet.
+                </ThemedText>
+              ) : null}
+              {(places ?? []).map((p) => {
+                const place = auditedPlaceLine(p);
+                return (
+                  <Card key={p.team_name} style={styles.card}>
+                    <ThemedText type="cardTitle">{p.team_name}</ThemedText>
+                    <StatusLine text={place.text} tone={place.differs ? 'attention' : 'quiet'} />
+                    <ViewDiffers differs={p.differs} reason={p.difference_reason} />
+                  </Card>
+                );
+              })}
+            </>
+          }
+        />
+      ) : null}
 
       {tab === 'observations' ? (
         picture.observations === 0 ? (
@@ -196,52 +303,7 @@ export default function AuditAthleteScreen() {
 
       {tab === 'shared' ? (
         <>
-          {feedback === null && !assessment.release ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              Nothing has been shared with this athlete.
-            </ThemedText>
-          ) : null}
-          {feedback === null ? null : 'draft' in feedback ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              The head coach has a draft that isn’t shared.
-            </ThemedText>
-          ) : (
-            <Card style={styles.card}>
-              <ThemedText type="cardTitle">In the head coach’s words</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                From {feedback.author_name}, shared {day(feedback.shared_at)}
-                {feedback.seen_at ? `, first read ${day(feedback.seen_at)}` : ', not read yet'}
-              </ThemedText>
-              {feedback.went_well ? (
-                <>
-                  <ThemedText type="smallBold">What went well</ThemedText>
-                  <ThemedText type="small">{feedback.went_well}</ThemedText>
-                </>
-              ) : null}
-              {feedback.work_on ? (
-                <>
-                  <ThemedText type="smallBold">What to work on</ThemedText>
-                  <ThemedText type="small">{feedback.work_on}</ThemedText>
-                </>
-              ) : null}
-            </Card>
-          )}
-          {assessment.release ? (
-            <Card style={styles.card}>
-              <ThemedText type="cardTitle">From the head coach’s signed summary</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {assessment.release.released_at
-                  ? `From ${assessment.release.released_by_name}, shared ${day(assessment.release.released_at)}${
-                      assessment.release.seen_at ? `, first read ${day(assessment.release.seen_at)}` : ', not read yet'
-                    }`
-                  : `Taken back by ${assessment.release.released_by_name}`}
-              </ThemedText>
-              <ThemedText type="small">{releasePartsLine(assessment.release.parts, assessment.criteria.groups.length)}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                The words are on the Summaries tab.
-              </ThemedText>
-            </Card>
-          ) : null}
+          {shared}
           {history.length > 0 ? (
             <>
               <ThemedText type="section">Sharing history</ThemedText>

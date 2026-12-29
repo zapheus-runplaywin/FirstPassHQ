@@ -1,7 +1,7 @@
 /**
  * Selection rounds, part 3 (committee auditors per round, 27 November 2026):
  * the Selection audits card on Today, the auditor's list of rounds, a round
- * in three tabs, an athlete's whole assessment read only, and the admin's
+ * in five tabs, an athlete's whole assessment read only, and the admin's
  * Auditors tab.
  *
  * Who audits what, and that an auditor never reads their own child's
@@ -335,6 +335,49 @@ describe('a round, for its auditor', () => {
     expect(screen.getByText(/^Ari Auditor: added/)).toBeTruthy();
   });
 
+  it('shows who agrees and each place beside what was signed, and opens the athlete (SEL-34)', async () => {
+    const answer = (name: string, extra: object) => ({ name, proposed: false, agrees: null, reason: null, reason_hidden: false, answered_at: null, ...extra });
+    const proposal = {
+      id: 'tp2', team_name: '17 & Under Blue', kind: 'team', status: 'confirmed', latest: true, sent_by_name: 'Casey Coach', sent_at: '2026-10-12T04:00:00Z',
+      answered_by_name: 'Dana Admin', answered_at: '2026-10-13T04:00:00Z', changed: true, agreement: { agreed: 1, disagreed: 2, waiting: 1 },
+      selectors: [
+        answer('Casey Coach', { proposed: true, agrees: true }), answer('Ola Selector', { agrees: false, reason: 'Two were close' }),
+        answer('Kit Selector', { agrees: false, reason_hidden: true }), answer('Sam Selector', {}),
+      ],
+      places_kept: true, left_out_later: true,
+      athletes: [
+        { id: 'a3', name: 'Remy Rookie', place: 'touring', confirmed_place: 'touring', differs: true, difference_reason: null, signed: [] },
+        { id: 'a4', name: 'Sasha Starter', place: 'touring', confirmed_place: 'touring', differs: true, difference_reason: 'We need a defender', signed: [] },
+        { id: 'a1', name: 'Jordan Junior', place: 'touring', confirmed_place: null, signed: [{ name: 'Ola Selector', recommendation: 'Training partner' }] },
+        { id: 'a2', name: 'Kai Senior', place: null, confirmed_place: null, signed: [] },
+      ],
+    };
+    const before = { ...proposal, id: 'tp1', latest: false, status: 'replaced', athletes: [], agreement: null, selectors: [] };
+    await openRound(auditRound(), { rpcs: { auditor_selection_round: auditRound(), auditor_round_proposals: [proposal, before] } });
+    await press('Squad and teams');
+    expect(screen.getByText('1 of 4 selectors agrees · 2 don’t · 1 hasn’t answered')).toBeTruthy();
+    for (const line of ['Casey Coach proposed it', 'Ola Selector doesn’t agree: Two were close', 'Sam Selector hasn’t answered']) expect(screen.getByText(line)).toBeTruthy();
+    expect(screen.getByText(/^Kit Selector doesn’t agree\. Their reason names your child/)).toBeTruthy();
+    expect(screen.getByText('Proposed: Final team. Confirmed: Not in the team')).toBeTruthy();
+    expect(screen.getByText('Ola Selector: Training partner')).toBeTruthy();
+    expect(screen.getAllByText('No selector has signed a summary')).toHaveLength(3);
+    // Those no other selector agreed about come first, with the head coach's reason (SEL-36).
+    expect(screen.getByText('Head coach’s view differs from the other selectors (2)')).toBeTruthy();
+    expect(screen.getByText('The head coach’s reason: We need a defender')).toBeTruthy();
+    expect(screen.getByText('The head coach gave no reason')).toBeTruthy();
+    expect(screen.getByText('Everyone else (2)')).toBeTruthy();
+    expect(screen.getByText('Athletes in no team are compared once every team of the squad has been proposed.')).toBeTruthy();
+    expect(screen.getByText('Proposed before (1)')).toBeTruthy();
+    await press('Jordan Junior');
+    expect(screen.getByText('screen:audits/athlete')).toBeTruthy();
+  });
+
+  it('says when nothing has been proposed', async () => {
+    await openRound(auditRound(), { rpcs: { auditor_selection_round: auditRound(), auditor_round_proposals: [] } });
+    await press('Squad and teams');
+    expect(screen.getByText(/hasn’t proposed a squad or team from this round yet/)).toBeTruthy();
+  });
+
   it('opens the audit report on the Report tab', async () => {
     await openRound();
     await press('Report');
@@ -365,11 +408,39 @@ describe('an athlete’s assessment, for the round’s auditor', () => {
     });
   }
 
-  it('asks for that athlete in that round, with three tabs', async () => {
+  it('asks for that athlete in that round, and opens on the comparison', async () => {
     await openAthlete();
+    expect(onlyRpcCall('auditor_athlete_places')).toEqual({ p_round_id: 'r1', p_athlete_id: 'a1' });
     expect(onlyRpcCall('auditor_athlete_assessment')).toEqual({ p_round_id: 'r1', p_athlete_id: 'a1' });
-    for (const tab of ['Observations (0)', 'Summaries (1)', 'Shared with athlete']) expect(screen.getByText(tab)).toBeTruthy();
+    for (const tab of ['Compare', 'Observations (0)', 'Summaries (1)', 'Shared with athlete']) expect(screen.getByText(tab)).toBeTruthy();
+    expect(screen.getByText('What each selector signed')).toBeTruthy();
+    await press('Observations (0)');
     expect(screen.getByText('Nothing written yet.')).toBeTruthy();
+  });
+
+  it('puts what each selector signed beside what the athlete was told and their place (SEL-34)', async () => {
+    const rpcs = {
+      auditor_athlete_assessment: assessment({
+        feedback: { went_well: 'Quick feet', work_on: 'Timing', author_name: 'Casey Coach', shared_at: '2026-10-17T03:00:00Z', seen_at: null },
+      }),
+      auditor_athlete_places: [
+        { team_name: '17 & Under Blue', kind: 'team', status: 'confirmed', place: 'touring', confirmed_place: 'training_partner', places_kept: true, differs: true, difference_reason: 'We need a defender' },
+      ],
+    };
+    await openAthlete(null, { rpcs });
+    expect(screen.getByText('Recommendation: Select')).toBeTruthy();
+    expect(screen.getByText('Quick feet')).toBeTruthy();
+    expect(screen.getByText('Timing')).toBeTruthy();
+    expect(screen.getByText('Proposed: Final team. Confirmed: Training partner')).toBeTruthy();
+    expect(screen.getByText('Head coach’s view differs from the other selectors')).toBeTruthy();
+    expect(screen.getByText('The head coach’s reason: We need a defender')).toBeTruthy();
+  });
+
+  it('never says no team was proposed when the places couldn’t be read', async () => {
+    await openAthlete(assessment(), { rpcs: { auditor_athlete_assessment: assessment() }, rpcErrors: { auditor_athlete_places: 'No connection' } });
+    expect(screen.getByText('What the athlete was told')).toBeTruthy();
+    expect(screen.queryByText('Their place')).toBeNull();
+    expect(screen.queryByText('No squad or team has been proposed yet.')).toBeNull();
   });
 
   it('shows each signed summary, who hasn’t signed and the signing history', async () => {
@@ -432,7 +503,7 @@ describe('an athlete’s assessment, for the round’s auditor', () => {
 
   it('has nothing to press that changes anything, on any tab', async () => {
     await openAthlete();
-    for (const tab of ['Observations (0)', 'Summaries (1)', 'Shared with athlete']) {
+    for (const tab of ['Compare', 'Observations (0)', 'Summaries (1)', 'Shared with athlete']) {
       await press(tab);
       for (const word of [/Add/, /Take/, /Save/, /^Share /, /Sign/, /Reopen/, /Correct/, /Write/]) {
         expect(screen.queryAllByRole('button', { name: word })).toEqual([]);
@@ -569,37 +640,68 @@ describe('an auditor signing a round off', () => {
     await settle(6);
   }
 
+  const fits = async (told: string, team: string) => {
+    // Both questions have Yes and No: the first is about what athletes were told.
+    await press(told, 0);
+    await press(team, /^(Yes|No)$/.test(team) ? 1 : 0);
+  };
+
   it('opens there from the to-do, and waits for the round’s last day', async () => {
     await openSignOff(auditRound());
     expect(screen.getByText(/You can sign this round off after its last day/)).toBeTruthy();
     expect(screen.queryByText('What did you find?')).toBeNull();
   });
 
+  it('can be signed before the last day once a squad or team is proposed (SEL-35)', async () => {
+    await openSignOff(auditRound(), [], { rpcs: { auditor_selection_round: auditRound(), selection_round_findings_list: [], selection_round_ready_to_sign: true } });
+    expect(screen.queryByText(/You can sign this round off after its last day/)).toBeNull();
+    await fits('Yes', 'Yes');
+    expect(screen.getByText('What did you find?')).toBeTruthy();
+  });
+
   it('signs No concerns after asking once more', async () => {
     await openSignOff(auditRound(over));
+    // What was signed is compared first (SEL-34).
+    expect(screen.queryByText('No concerns')).toBeNull();
+    await fits('Yes', 'None proposed yet');
     await press('No concerns');
     expect(screen.getByText(/Don’t name an athlete/)).toBeTruthy();
     await press('Sign off', 1);
     expect(rpcCalls('sign_off_selection_round')).toEqual([]);
     await press('Sign now');
-    expect(onlyRpcCall('sign_off_selection_round')).toEqual({ p_round_id: 'r1', p_finding: 'no_concerns', p_note: null });
+    expect(onlyRpcCall('sign_off_selection_round')).toEqual({ p_round_id: 'r1', p_finding: 'no_concerns', p_note: null, p_feedback_fits: true, p_team_fits: null });
   });
 
   it('needs a note for something to follow up', async () => {
     await openSignOff(auditRound(over));
+    await fits('Nothing shared yet', 'Yes');
     await press('Something to follow up');
     expect(screen.getAllByText('Sign off').length).toBe(1);
     await fireEvent.changeText(screen.getByPlaceholderText(/two athletes had nothing written/), ' Nobody saw two athletes ');
     await press('Sign off', 1);
     await press('Sign now');
     expect(onlyRpcCall('sign_off_selection_round')).toEqual({
-      p_round_id: 'r1', p_finding: 'follow_up', p_note: 'Nobody saw two athletes',
+      p_round_id: 'r1', p_finding: 'follow_up', p_note: 'Nobody saw two athletes', p_feedback_fits: null, p_team_fits: true,
+    });
+  });
+
+  it('always follows up something that doesn’t fit what was signed', async () => {
+    await openSignOff(auditRound(over));
+    await fits('Yes', 'No');
+    expect(screen.queryByText('No concerns')).toBeNull();
+    expect(screen.getByText('Something doesn’t fit, so this goes to the admins to follow up.')).toBeTruthy();
+    await fireEvent.changeText(screen.getByPlaceholderText(/two athletes had nothing written/), 'One place has no reason');
+    await press('Sign off', 1);
+    await press('Sign now');
+    expect(onlyRpcCall('sign_off_selection_round')).toEqual({
+      p_round_id: 'r1', p_finding: 'follow_up', p_note: 'One place has no reason', p_feedback_fits: true, p_team_fits: false,
     });
   });
 
   it('shows the database’s refusal and keeps the words', async () => {
     await openSignOff(auditRound(over), [], { rpcs: { auditor_selection_round: auditRound(over), selection_round_findings_list: [] },
       rpcErrors: { sign_off_selection_round: 'Leave out athletes’ names. The committee reads this.' } });
+    await fits('Yes', 'Yes');
     await press('Something to follow up');
     await fireEvent.changeText(screen.getByPlaceholderText(/two athletes had nothing written/), 'Jordan Junior wasn’t seen');
     await press('Sign off', 1);
@@ -616,6 +718,7 @@ describe('an auditor signing a round off', () => {
     // Only an admin says how something was followed up.
     expect(screen.queryByText('Say how it was followed up')).toBeNull();
     await press('Sign off again');
+    await fits('Yes', 'Yes');
     expect(screen.getByText('What did you find?')).toBeTruthy();
   });
 });

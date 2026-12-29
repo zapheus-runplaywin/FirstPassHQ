@@ -56,6 +56,10 @@ export function handle({ path, params, body }) {
     if (body.p_team_id === teamB.id) return rosterB;
     return squadRoster;
   }
+  // How many selectors agree, and that no auditor has signed since (SEL-33, SEL-35).
+  if (table === 'rpc/team_proposal_answers_for') {
+    return { agreement: { agreed: 2, disagreed: 1, waiting: 0 }, selectors: null, audit: { auditors: 1, signed: 0, raised: 0 } };
+  }
   if (table === 'rpc/admin_team_proposal') {
     if (mode === 'cut') {
       return {

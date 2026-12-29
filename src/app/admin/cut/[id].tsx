@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react';
 
 import { CardGrid } from '@/components/columns';
 import { Screen } from '@/components/screen';
+import { SelectorAnswers, useProposalAnswers } from '@/components/selector-answers';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ChipGroup, ConfirmDelete, ErrorText } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { formatDateString, toDateString } from '@/lib/injuries';
-import { cutWarning, stayingLine, stayingUnder, type WaitingProposal } from '@/lib/proposed-teams';
+import { beforeConfirming, cutWarning, stayingLine, stayingUnder, type WaitingProposal } from '@/lib/proposed-teams';
 import { supabase } from '@/lib/supabase';
 import type { RosterEntry, Team } from '@/lib/types';
 import { TEAM_COLUMNS } from '@/lib/use-teams';
@@ -35,6 +36,7 @@ export default function CutSquadScreen() {
   const [leaving, setLeaving] = useState<Record<string, boolean>>({});
   const [proposal, setProposal] = useState<WaitingProposal | null>(null);
   const [using, setUsing] = useState(false);
+  const answers = useProposalAnswers(proposal?.id ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,6 +68,8 @@ export default function CutSquadScreen() {
   }
 
   const out = athletes.filter((a) => leaving[a.profile_id]);
+  // Said again at the last step, and it never stops them (SEL-35).
+  const warnFirst = proposal && using && answers ? beforeConfirming(answers) : null;
 
   function fillProposed() {
     if (!proposal) return;
@@ -111,6 +115,7 @@ export default function CutSquadScreen() {
               {`They can’t choose for themselves or their own child, so ${proposal.left_to_you.map((a) => a.name ?? 'one athlete').join(' and ')} is left to you.`}
             </ThemedText>
           ) : null}
+          <SelectorAnswers answers={answers} confirming />
           {using ? (
             <StatusLine text="Who they proposed is below. Check it, then confirm." tone="attention" />
           ) : (
@@ -164,7 +169,7 @@ export default function CutSquadScreen() {
         <ConfirmDelete
           main
           title={out.length > 0 ? `Cut ${out.length} from the squad` : 'Confirm everyone stays'}
-          warning={cutWarning(out.map((a) => a.full_name ?? 'Unnamed member'))}
+          warning={[warnFirst, cutWarning(out.map((a) => a.full_name ?? 'Unnamed member'))].filter(Boolean).join(' ')}
           confirmTitle="Confirm the squad"
           onConfirm={cut}
           busy={busy}

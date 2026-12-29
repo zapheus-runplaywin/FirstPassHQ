@@ -57,7 +57,7 @@ select pg_temp.works('an admin opens a round', $q$select public.admin_open_selec
 -- ---------------------------------------------------------------------------
 select pg_temp.ok('members can call ' || f, has_function_privilege('authenticated', 'public.' || f, 'execute'), true)
   || E'\n' || pg_temp.ok('signed-out visitors can''t call ' || f, has_function_privilege('anon', 'public.' || f, 'execute'), false)
-from unnest(array['selection_round_signed(uuid)', 'selection_round_proposals(uuid)', 'propose_team(uuid, uuid, jsonb)',
+from unnest(array['selection_round_signed(uuid)', 'selection_round_proposals(uuid)', 'propose_team(uuid, uuid, jsonb, jsonb)',
   'take_back_team_proposal(uuid)', 'admin_team_proposal(uuid)', 'admin_confirm_team_proposal(uuid, jsonb)',
   'admin_send_back_team_proposal(uuid)', 'my_selection_todos()']) f;
 select pg_temp.ok('members can''t call member_todos_before_team_proposals',
@@ -123,8 +123,10 @@ select pg_temp.works('and sends it again, changed', $q$select public.propose_tea
 select pg_temp.eq('one waits, and the first is kept as replaced',
   (select string_agg(status, ',' order by sent_at) from public.team_proposals), 'replaced,sent');
 select pg_temp.eq('the team hasn''t changed', pg_temp.in_team(), '31:touring');
-select pg_temp.eq(who || ' is told nothing', pg_temp.todos(n, 'team-proposal'), 'none')
-from (values ('31', 'an athlete in it'), ('41', 'a parent'), ('42', 'another selector'), ('13', 'the manager'), ('11', 'the head coach')) v(n, who);
+select pg_temp.eq(who || ' is told nothing', pg_temp.todos(n, 'team-proposal') || pg_temp.todos(n, 'selector-agree'), 'nonenone')
+from (values ('31', 'an athlete in it'), ('41', 'a parent'), ('13', 'the manager'), ('11', 'the head coach')) v(n, who);
+select pg_temp.ok('another selector is only asked whether they agree (SEL-33)',
+  pg_temp.todos('42', 'team-proposal') = 'none' and pg_temp.todos('42', 'selector-agree') like 'Say whether you agree: Sample Team%', true);
 select pg_temp.eq('an admin has a to-do that opens the team', pg_temp.todos('01', 'team-proposal'),
   'Check a proposed team: Sample Team > /admin/team/' || pg_temp.team());
 

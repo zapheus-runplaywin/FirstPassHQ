@@ -11,6 +11,8 @@ import {
   committeeReport,
   findingLine,
   findingsSection,
+  fitLines,
+  fitValue,
   followUpLine,
   needsFollowUp,
   type RoundFinding,
@@ -78,6 +80,15 @@ describe('what a finding says', () => {
     expect(findingLine(finding({ replaced_at: '2026-10-13T04:00:00Z' }))).toBe(
       'Signed by Ari Auditor on 12 Oct, and signed again on 13 Oct',
     );
+  });
+
+  it('says what fits what was signed, and nothing about what wasn’t compared (SEL-34)', () => {
+    expect([fitValue('yes'), fitValue('no'), fitValue('none'), fitValue(undefined)]).toEqual([true, false, null, null]);
+    expect(fitLines({ feedback_fits: null })).toEqual([]);
+    expect(fitLines({ feedback_fits: false, team_fits: true })).toEqual([
+      'What athletes were told doesn’t fit what was signed',
+      'The squad or team fits what was signed',
+    ]);
   });
 
   it('says who followed it up', () => {
@@ -170,11 +181,11 @@ describe('the report for the committee', () => {
   it('shows how each round was run, what was found and what was put forward', () => {
     const report = committeeReport(register([round()]), '2026–27', [
       outcome({
-        findings: [finding(answered)],
+        findings: [finding({ ...answered, feedback_fits: true, team_fits: false })],
         proposals: [
           {
             team_name: 'Open A', kind: 'team', status: 'confirmed', places: 12, sent_by_name: 'Casey Coach', sent_at: '2026-10-12T04:00:00Z',
-            answered_by_name: 'Alex Admin', answered_at: '2026-10-13T04:00:00Z', changed: true,
+            answered_by_name: 'Alex Admin', answered_at: '2026-10-13T04:00:00Z', changed: true, audited_first: false, agreement: { agreed: 3, disagreed: 1, waiting: 0 }, differences: 2,
           },
           {
             team_name: 'Open B', kind: 'team', status: 'sent', places: 8, sent_by_name: 'Casey Coach', sent_at: '2026-10-12T04:00:00Z',
@@ -186,11 +197,32 @@ describe('the report for the committee', () => {
     expect(report.landscape).toBeUndefined();
     expect(report.stats?.map((s) => s.value)).toEqual([1, 0, 0]);
     const [checks, rounds, found, squads] = report.sections;
-    expect(checks.rows).toEqual([]);
+    // Confirmed without every selector agreeing is for the committee to ask about (SEL-33).
+    expect(checks.rows.map((r) => r.cells[0])).toEqual([
+      'Open A was confirmed before an auditor signed off.',
+      'Open A was confirmed with 1 selector not agreeing.',
+    ]);
+    expect(squads.rows.map((r) => r.cells[4])).toEqual(['3 of 4 selectors agree · 1 doesn’t. No other selector agreed with the head coach on 2 athletes', 'Not asked']);
+    expect(found.rows[0].cells[3]).toBe('What athletes were told fits what was signed. The squad or team doesn’t fit what was signed');
     expect(rounds.rows[0].cells.slice(3)).toEqual(['2 (1 independent)', '10 of 10', '20 of 20', '9 of 10']);
     expect(found.rows[0].cells[2]).toBe('Something to follow up: Two athletes had nothing written');
     expect(found.rows[0].flag).toBe(false);
-    expect(squads.rows.map((r) => r.cells[4])).toEqual(['Alex Admin, 13 Oct, with changes', 'Not yet']);
+    expect(squads.rows.map((r) => r.cells[5])).toEqual(['Alex Admin, 13 Oct, with changes, before an auditor signed off', 'Not yet']);
+  });
+
+  it('says nothing about a team every selector agrees with, one still waiting, or one from before they were asked', () => {
+    const p = {
+      team_name: 'Open A', kind: 'team' as const, status: 'confirmed' as const, places: 12, sent_by_name: 'Casey Coach', sent_at: '2026-10-12T04:00:00Z',
+      answered_by_name: 'Alex Admin', answered_at: '2026-10-13T04:00:00Z', changed: false,
+    };
+    const about = (extra: object) =>
+      committeeChecks(register([round()]), [outcome({ findings: [finding(answered)], proposals: [{ ...p, ...extra }] })]).filter((c) => /confirmed with/.test(c));
+    expect(about({ agreement: { agreed: 4, disagreed: 0, waiting: 0 } })).toEqual([]);
+    expect(about({ status: 'sent', agreement: { agreed: 1, disagreed: 1, waiting: 2 } })).toEqual([]);
+    expect(about({ agreement: null })).toEqual([]);
+    expect(about({ agreement: { agreed: 1, disagreed: 1, waiting: 2 } })).toEqual([
+      'Open A was confirmed with 1 selector not agreeing and 2 selectors not answering.',
+    ]);
   });
 
   it('says so when there is nothing', () => {

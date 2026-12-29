@@ -1001,11 +1001,18 @@ export function buildTodos({
         detail: 'Talk to the admin, then send it again',
         href: { pathname: '/assessments/propose', params: { round: todo.round_id, team: todo.team_id } },
       });
+    } else if (todo.kind === 'proposal_agree' && todo.team_id) {
+      todos.push({
+        key: `selector-agree-${todo.milestone_id}`,
+        title: `Say whether you agree: ${todo.title}`,
+        detail: 'The head coach proposed it. Each selector answers',
+        href: { pathname: '/assessments/agree', params: { round: todo.round_id, team: todo.team_id } },
+      });
     } else if (todo.kind === 'audit_sign') {
       todos.push({
         key: `selection-sign-off-${todo.round_id}`,
         title: `Sign off your audit: ${todo.round_name}`,
-        detail: 'The round has finished. Say whether you have any concerns',
+        detail: 'Check it, and any squad or team proposed, before an admin confirms',
         href: { pathname: '/audits/round', params: { id: todo.round_id, tab: 'sign' } },
       });
     } else if (todo.kind === 'audit_follow_up') {

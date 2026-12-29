@@ -549,6 +549,24 @@ describe('cutting a squad after its rounds (SEL-29)', () => {
     expect(rpcsNamed('admin_cut_squad')).toEqual([['admin_cut_squad', { p_squad_id: SQUAD.id, p_leaving: ['a2'], p_proposal_id: null }]]);
   });
 
+  it('warns that the auditor hasn’t signed off and who doesn’t agree, in counts, and never stops the admin (SEL-33, SEL-35)', async () => {
+    await openScreen('admin', { 'admin/cut/[id]': CutSquadScreen }, `/admin/cut/${SQUAD.id}`, {}, {
+      tableHandlers: { teams: teamsTable([SQUAD, TEAM_A]) },
+      rpcHandlers: {
+        team_roster: () => roster, admin_team_proposal: () => proposal,
+        team_proposal_answers_for: () => ({ agreement: { agreed: 2, disagreed: 1, waiting: 0 }, audit: { auditors: 1, signed: 0, raised: 0 }, selectors: [{ name: 'Ola Selector', proposed: false, agrees: false, reason: 'SECRET', reason_hidden: false, answered_at: null }] }),
+      },
+    });
+    expect(screen.getByText('2 of 3 selectors agree · 1 doesn’t')).toBeTruthy();
+    expect(screen.getByText('The auditor hasn’t signed off yet')).toBeTruthy();
+    expect(screen.queryByText(/SECRET|Ola Selector/)).toBeNull();
+    await press('Use what they proposed');
+    await press('Cut 1 from the squad');
+    expect(screen.getByText(/^Before you confirm: The auditor hasn’t signed off yet\. .*Leaving: Ben Athlete\./)).toBeTruthy();
+    await press('Confirm the squad');
+    expect(rpcsNamed('admin_cut_squad')).toEqual([['admin_cut_squad', { p_squad_id: SQUAD.id, p_leaving: ['a2'], p_proposal_id: 'tp1' }]]);
+  });
+
   it('uses who the head coach proposed, leaving their own child as they are', async () => {
     await openCut(proposal);
     expect(screen.getByText('Casey Coach proposed who stays')).toBeTruthy();
