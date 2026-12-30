@@ -132,7 +132,7 @@ The tabs each role has along the bottom of the app (see [The tabs](#the-tabs)):
 | Guest | Today, Calendar |
 | Temporary helper, Studio with no other role, anyone waiting to join, and an athlete under 18 waiting for a parent or guardian | One screen, no tabs |
 
-Everyone with tabs also has **Me**, which opens from their name at the top of Today. Someone with
+Everyone with tabs also has **Me & Help**, which opens from their name at the top of Today. Someone with
 more than one role has the tabs of each, side by side: a coach who is also a parent has Team and
 Family, and an admin who coaches has Team and Club. A role that is paused gives no tab. Calendar
 and Messages go when the club switches those features off.
@@ -336,7 +336,7 @@ tablet](#using-hq-on-a-tablet).
 
 The opening screen shows the app's version and build in small print at the foot, such as
 **Version 1.0.0 (23) · Build 1475**, and so do Find your club, the sign-in screen and the foot of
-**Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
+**Me & Help** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
@@ -397,7 +397,7 @@ company's logo beside the words.
 
 ### Belonging to more than one club
 
-If you're in two clubs that both use FirstPass HQ, tap **Switch club** in **Me** (at the
+If you're in two clubs that both use FirstPass HQ, tap **Switch club** in **Me & Help** (at the
 foot of the screen while you're waiting to join) and enter the other club's code. You ask to join each club separately, and each club only
 sees what you do in that club. After that, **Switch club** lists **Your clubs**: tap one to go
 straight back to it. The app stays signed in to each club, so switching doesn't need another
@@ -409,7 +409,7 @@ goes straight into that club as before. Tapping a notification still opens the c
 
 If you'd rather not be asked each time, turn on **Remember my choice** under **Your clubs** before
 you tap a club: the app then opens straight into that club. To change clubs after that, tap
-**Switch club** in **Me**, as the note on the screen says. **Switch club** still shows the
+**Switch club** in **Me & Help**, as the note on the screen says. **Switch club** still shows the
 list with **Remember my choice** on; pick another club with it on to remember that one instead, or
 turn it off before you pick to be asked again each time. Removing the remembered club from the list
 turns it off too.
@@ -420,7 +420,7 @@ were in that club, so it shows even without a connection. A club you haven't sig
 phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
 Perth Pumpkins).
 
-<img src="user-guide/your-clubs.png" width="210" alt="Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in Me, and another club">
+<img src="user-guide/your-clubs.png" width="210" alt="Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in Me & Help, and another club">
 
 To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
 TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
@@ -600,9 +600,9 @@ If you have more than one of Team, Family and Club, such as an admin who coaches
 is also a parent, each has its own button in the row, so you go between them in one tap and see
 each one's count.
 
-**Me** has your own things, safety, help and your account. It has no button in the row: tap your
+**Me & Help** has your own things, safety, help and your account. It has no button in the row: tap your
 name at the top of **Today**, with your picture or initials before it, to open it, and **‹ Today** at the
-top of Me to go back.
+top of Me & Help to go back.
 
 - **Raise a concern** is at the top right of every tab, for anyone signed in (see [Raising a
   concern](#raising-a-concern)).
@@ -616,7 +616,7 @@ top of Me to go back.
 
 <img src="user-guide/today-athlete.png" width="210" alt="An athlete's Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom">
 <img src="user-guide/team-coach.png" width="210" alt="A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people">
-<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me: Your details, Your picture, Daily check-in and Your tasks">
+<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me & Help: Your details, Your picture, Daily check-in and Your tasks">
 
 #### Today
 
@@ -626,7 +626,7 @@ the top:
 - **The club's logo, the date and Raise a concern.**
 - **Hi, and your name**, with your roles and any titles under it (see [Your preferred
   name](#your-preferred-name)). Your picture or initials before it and the arrow after it say it opens
-  **Me**: tap anywhere on it for your own things, Help and your account.
+  **Me & Help**: tap anywhere on it for your own things, Help and your account.
 - **Anything that can't wait.** A notice when one of your roles is paused or about to pause, with
   **Add your card**; **Confirm who you are**, with your 6-digit code, for a parent or guardian not
   yet verified; and, for the people who handle concerns, the **Safeguarding** panel: the concerns
@@ -841,11 +841,11 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   see **My squads and teams** only when they're in a squad or team, for example as a coach too,
   and then it's in their Team tab.
 
-#### Me
+#### Me & Help
 
-Me holds your own things, whatever your role:
+Me & Help holds your own things, whatever your role:
 
-- **Your picture, name and roles**, then **Your details** (see [Your preferred name](#your-preferred-name))
+- **Your details** (see [Your preferred name](#your-preferred-name))
   and **Your picture** (see [Your picture](#your-picture)).
 - **Your own cards**: **Daily check-in** for athletes, **Surveys** when you have one to answer
   or have answered one, your own **Integrity training**, and **Selection** while your squad or
@@ -864,7 +864,7 @@ Me holds your own things, whatever your role:
 
 Someone with no Team, Family or Club tab, such as a guest, finds **My squads and teams** here too.
 
-<img src="user-guide/me-safety.png" width="210" alt="The end of Me: Safety, with Raise a concern with the club, a Call 000 button and the helplines, then Help, My account, Switch club and Sign out">
+<img src="user-guide/me-safety.png" width="210" alt="The end of Me & Help: Safety, with Raise a concern with the club, a Call 000 button and the helplines, then Help, My account, Switch club and Sign out">
 
 ### The user guides
 
@@ -873,7 +873,7 @@ physios, statisticians, committee members, admins, temporary helpers and guests.
 started, what everyone can do, that role's own part and the child-safety parts written for that
 role.
 
-- **Where**: **Help** in **Me** has a row for each role you hold, such as
+- **Where**: **Help** in **Me & Help** has a row for each role you hold, such as
   **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
   are still for the roles you hold. A guest has the **Guide for guests**.
 - **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
@@ -904,7 +904,7 @@ role.
 Every person in the guides is made up, and opening one tells nobody at the club: the app sends
 nothing about you with it, and records nothing.
 
-<img src="user-guide/me-help.png" width="210" alt="Help in Me for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each">
+<img src="user-guide/me-help.png" width="210" alt="Help in Me & Help for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each">
 
 ### Video tutorials
 
@@ -1008,7 +1008,7 @@ the process guides say what happens, who does it, who can see it and what is kep
 The selections, tours and game goals ones show one way to do it; your club may do it differently. Admins also get **Setting up a
 tablet for a guest selector**, a short video on selector mode, from adding the guest to logging out.
 
-- **Where**: at the top of **Help** in **Me**, the **Video tutorials** card opens the list. Where
+- **Where**: at the top of **Help** in **Me & Help**, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,
   **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For the Head Physio**, **For Child Safety Officers**, **For Complaints Managers**, **For WWC Registration Officers**, **For statisticians**, **For guests**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
@@ -1042,7 +1042,7 @@ tablet for a guest selector**, a short video on selector mode, from adding the g
 
 Like the guides, the videos are on the web for anyone, and watching one tells nobody at the club.
 
-<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in Me with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: For everyone first, with Play all, from video 1 and its videos"> <img src="user-guide/video-playlist.png" width="210" alt="A coaches' video playing in the app: Video 1 of 13, Previous and Next, what's up next, and the playlist"> <img src="user-guide/video-tutorials-admin.png" width="210" alt="The end of an admin's Video tutorials: one row for each other role's videos, under For other roles">
+<img src="user-guide/me-video-tutorials.png" width="210" alt="Help in Me & Help with the Video tutorials card first, above the user guides"> <img src="user-guide/video-tutorials.png" width="210" alt="Video tutorials for a coach: For everyone first, with Play all, from video 1 and its videos"> <img src="user-guide/video-playlist.png" width="210" alt="A coaches' video playing in the app: Video 1 of 13, Previous and Next, what's up next, and the playlist"> <img src="user-guide/video-tutorials-admin.png" width="210" alt="The end of an admin's Video tutorials: one row for each other role's videos, under For other roles">
 
 ### Using HQ on a tablet
 
@@ -1054,7 +1054,7 @@ just use the extra room so there's less scrolling:
 - **Upright**, Today is one column, as on a phone, and the cards in Team, Family and Club sit
   two a row.
 - **On its side**, Today puts Next up and the rest of the week on the left and Needs you on the
-  right, and the cards in Team, Family and Club sit three a row. **Me** has your own things on the
+  right, and the cards in Team, Family and Club sit three a row. **Me & Help** has your own things on the
   left, and Safety, Help and your account on the right.
 - **On its side, a child's page** puts their week on the left, with **Can't make it** beside each
   session and how it's going under it, and everything you open for them on the right: their
@@ -1149,7 +1149,7 @@ with the club's items (see [Today](#today)).
 - **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
   when you've finished it. The note under the button says it: marking it done there deletes the
   task, so it won't come back.
-- **See them all**: tap **Your tasks**, on Today or in Me, for everything still to do and the last 30 you ticked off.
+- **See them all**: tap **Your tasks**, on Today or in Me & Help, for everything still to do and the last 30 you ticked off.
   Tap a ticked-off task's circle to put it back on your list, or **Delete done tasks** (then
   **Delete them**) to clear them. **Add a task** is at the top of this screen too.
 
@@ -1166,7 +1166,7 @@ mark them done from the task, clear your done tasks, or delete your account.
 ### Your preferred name
 
 Today greets you by your first name. To be called something else, such as a nickname, tap **Your
-details** in **Me**, enter your **Preferred name** and tap **Save**. Leave it
+details** in **Me & Help**, enter your **Preferred name** and tap **Save**. Leave it
 blank to go back to your first name. Admins still see your full name, with your preferred name on
 your member page, and can search for you by either.
 
@@ -1201,7 +1201,7 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 ### Your picture
 
 Until you pick a picture, a circle with your initials (from your first and last name) shows before
-your name on **Today** and **Me**, and beside your name in **Messages** and chat groups. You can
+your name on **Today**, and beside your name in **Messages** and chat groups. You can
 pick an emoji to show there instead: it shows bigger, with no circle round it. Tap your name on
 **Today**, then **Your picture**, and tap one of the 104 emoji (animals, sport, nature, transport and a
 few things). It saves straight away. **Take my picture away** goes back to your initials.
@@ -1238,7 +1238,7 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   that **There's something new in Selections**, never whose it is or what it says.
 - If you belong to more than one club, tapping a notification opens the club it came from.
 
-To stop them, tap **Your details** in **Me** and turn off **To-do
+To stop them, tap **Your details** in **Me & Help** and turn off **To-do
 notifications**. It saves straight away and only changes your own notifications. If your phone is
 blocking notifications from the app, Your details says so and **Open phone settings** takes you
 there to allow them.
@@ -1587,7 +1587,7 @@ The committee and admins send surveys to everyone, a role, or a squad or team. C
 managers send surveys and quick polls to their own squads and teams, and captains and vice captains
 send polls to their own team, for example to find a night everyone is free. A survey you need
 to answer shows in your to-do list until you answer it or it closes, and the **Surveys** card in
-**Me** counts how many are waiting.
+**Me & Help** counts how many are waiting.
 
 <img src="user-guide/survey-today.png" width="210" alt="Today with a survey to answer under Needs you">
 
@@ -1781,7 +1781,7 @@ In a club without squads the list is called **My teams**.
 ### Club awards
 
 If the club has turned on awards, when it runs an award vote that includes you, it appears in your to-do list and on the
-**Awards** card in the **Team** tab (in **Me** if you have no Team tab) once voting opens. The card
+**Awards** card in the **Team** tab (in **Me & Help** if you have no Team tab) once voting opens. The card
 shows only while a vote or nomination is open to you, and goes when it closes. An admin can set a day for voting to open; until then you don't
 see the award at all, and the app won't take a vote for it. Who can vote depends on the award: for example, every member votes for Volunteer
 of the year, and athletes vote for their own team's Players' player. When an award has a winner for
@@ -1838,7 +1838,7 @@ shows until an admin approves it, and there's nothing to like, share or reply to
 - **Members under 18** see the same wall as everyone else, except club records, which they never
   see (see [Club records](#club-records)).
 - **Leaving the wall.** If you're 18 or over, **On the milestones wall** under **Milestones** on
-  **Your details** (in Me) is on to start. Turn it off and nothing of yours is suggested or shown,
+  **Your details** (in Me & Help) is on to start. Turn it off and nothing of yours is suggested or shown,
   even to you; turn it back on to return. It saves as you change it.
 - Guests, temporary helpers and someone whose only role is Studio don't see the wall.
 
@@ -2100,7 +2100,7 @@ see the roster. Nobody else does. There are no comments or replies on a job.
 
 ### Raising a concern
 
-**Raise a concern** is at the top of every tab, under **Safety** in **Me**, and on the one
+**Raise a concern** is at the top of every tab, under **Safety** in **Me & Help**, and on the one
 screen people see before they're approved. It's for anyone signed in: athletes, parents,
 coaches, guests and people still waiting for approval. Use it for anything that worries you about a
 child or about how someone at the club behaves. You don't need to be sure. The same link is on the
@@ -2145,7 +2145,7 @@ looked into or Closed. Quote the reference if you talk to the club about it.
 
 ### Deleting your account
 
-**My account**, near the end of **Me**, shows the Apple or Google account you sign in
+**My account**, near the end of **Me & Help**, shows the Apple or Google account you sign in
 with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
 be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
 which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
@@ -2180,7 +2180,7 @@ FirstPass HQ.
 
 ## 4. Athletes
 
-Athletes have the Today, Calendar, Messages and Team tabs, and **Me** (tap your name on Today) has Daily check-in, My
+Athletes have the Today, Calendar, Messages and Team tabs, and **Me & Help** (tap your name on Today) has Daily check-in, My
 attendance and Injuries, plus Awards while a vote is open, and Integrity training and Season KPIs
 when the club uses them. **Team** has your squads and teams, and Session plans once a coach has
 shared one. Game goals are in the Team tab too, under your team's name.
@@ -2212,7 +2212,7 @@ straight away, and **Done** closes it. A check-in is never removed once it's sav
 
 **A note, your last two weeks and your training log** are on the full check-in. Tap **Add a note**
 or **Last two weeks** on the check-in (the answers you've given come with you), or open **Daily
-check-in** in **Me**. There you can add a note for your coach, such as "tight calves after Sunday's
+check-in** in **Me & Help**. There you can add a note for your coach, such as "tight calves after Sunday's
 game". The line under the note says who can read it: your coaches if you're 18 or over; if you're
 under 18, your parents or guardians, and your coaches once a parent or guardian has given consent.
 Tap **Save check-in**. You can change today's answers and note until the end of the day with
@@ -2603,7 +2603,7 @@ calendar (see [A session's page](#a-sessions-page)).
 
 ### Medical and emergency details
 
-**Your details** (in **Me**) has **Medical and emergency details**: up to three
+**Your details** (in **Me & Help**) has **Medical and emergency details**: up to three
 emergency contacts, and your allergies, conditions, medications and action plan, such as what to do
 if you have an asthma attack or a reaction. They're for your safety at training and games. Tap a
 contact's phone number to call them. Numbers are shown spaced for reading, such as 0412 345 678,
@@ -2639,7 +2639,7 @@ you've checked (but not what your details say) in the [Medical details checks](#
 ### Selection
 
 If the club uses Selections and your squad or team is in a selection round,
-**Selection** shows on **Today** and in **Me** with the round's next date, or when the
+**Selection** shows on **Today** and in **Me & Help** with the round's next date, or when the
 next round starts. Each round goes by its own name, such as "Trials", with its phase and round number
 under it; one with no name goes by those, such as "Phase 1, Round 2". Tap it to see:
 
@@ -5025,7 +5025,7 @@ Guests, such as the club's partners and sponsors, can only look at the club cale
 calendar an admin shares with **Guests**. The Guest
 role is for adults: an admin can't approve a guest under 18, because guests get none of the
 protections the app gives children. They are
-never in a squad or team, so **My squads and teams** in **Me** always says "You are
+never in a squad or team, so **My squads and teams** in **Me & Help** always says "You are
 not in a squad yet." Their to-do list holds only their own tasks, and Your details is a
 preferred name, an optional check and the **To-do notifications** switch (guests get no
 messages, so there's no **Messages** switch). Guests can't be stood down and need no Working With
@@ -7318,7 +7318,7 @@ who deleted it.
 
 A guest selector can use one of the club's tablets instead of their own phone, with no Google or
 Apple account. The tablet opens one round, in their name, and nothing else.
-A short video, **Setting up a tablet for a guest selector**, shows every step: **Me**, then **Help**, then
+A short video, **Setting up a tablet for a guest selector**, shows every step: **Me & Help**, then **Help**, then
 **Video tutorials**.
 
 **If they have no account.** On the round's **Selectors** tab tap **Add a selector**, then **Add a guest with no
@@ -8200,7 +8200,7 @@ Pull down to read the club again after doing a step.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Your profile and squads | You, the people in your squads and teams (names and positions only), and admins. Your name also shows to anyone choosing who a concern is about if you're a coach, manager, physio, committee member, admin or temporary helper, and on absences you report. The committee and admins see every athlete's name on the whole-club register, attendance histories and absences, every coach's and manager's name under Season KPIs, and the name of everyone who must complete a training course. |
 | Preferred name and title | You and admins; your preferred name then shows wherever your name does.                                                 |
-| Your picture (an emoji; initials otherwise) | Wherever your name shows beside it: your own Today and Me, and Messages and chat groups for people who get your messages. A member under 18's shows only while the club has turned on **Emoji pictures for under 18s**. |
+| Your picture (an emoji; initials otherwise) | Wherever your name shows beside it: your own Today, and Messages and chat groups for people who get your messages. A member under 18's shows only while the club has turned on **Emoji pictures for under 18s**. |
 | Searching the club's members by name or email | Admins only: from the search at the top of their Club tab, and in the Members list. Nobody else can search the club's members, and the Club tab's search only looks through what is in the admin's own tab. |
 | To-do notifications     | Only you, on the phones you're signed in on. They name the to-do but never injury details or reviewers' notes. Your on/off choice is yours alone. |
 | Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
@@ -8325,9 +8325,9 @@ the sport's governing body. The details are in each role's section.
 
 Anyone signed in can raise a concern, and can hide their name (see [Raising a
 concern](#raising-a-concern)). **Raise a concern** is at the top of every tab, so it is one tap
-away wherever a member is, and it is also under **Safety** in Me, on the one screen people
+away wherever a member is, and it is also under **Safety** in Me & Help, on the one screen people
 have before they're approved, on the check-in screen, and on any injury or message. The club's
-safeguarding contacts and the helplines are listed under **Safety** in Me too, without
+safeguarding contacts and the helplines are listed under **Safety** in Me & Help too, without
 opening the form. It goes to the
 club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
 they were named from the list (a concern can name up to 10 people), and never to their parents
@@ -9358,7 +9358,7 @@ to-do list, only on the other admins'.
   the app is built to the Act's standards either way. Both assessments, with their reasons, are kept
   with the app's code and reviewed each year.
 
-<img src="user-guide/safeguarding-me.png" width="210" alt="Raise a concern at the top of Me, and again under Safety, above a Call 000 button and the club's safeguarding contacts">
+<img src="user-guide/safeguarding-me.png" width="210" alt="Raise a concern at the top of Me & Help, and again under Safety, above a Call 000 button and the club's safeguarding contacts">
 
 <div style="page-break-before: always"></div>
 
@@ -9720,7 +9720,7 @@ update the matching section, the tables in sections 1 and 11, and any screenshot
 matches, in the same pull request. A change that touches children's safety also updates section 12.
 
 Screenshots are taken from the web build with sample data (no real club data), at a 390 × 844
-phone screen at 2× scale. The tabs (Today, Calendar, Messages, Team, Family, Club and Me) are
+phone screen at 2× scale. The tabs (Today, Calendar, Messages, Team, Family, Club and Me & Help) are
 taken at 390 × 700 or shorter, so the tab bar shows and the image stays within 1400 px. The
 tooling (`shoot.mjs`, `serve.py` and the fixtures, including `user-guide.mjs` for screens only
 this guide uses, and `guide-tabs.py`, which takes every tab screenshot in this guide in one run)

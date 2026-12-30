@@ -84,7 +84,7 @@ export function Greeting({
     <Pressable
       testID="me-button"
       accessibilityRole="button"
-      accessibilityLabel={`Me. Hi ${name}`}
+      accessibilityLabel={`Me & Help. Hi ${name}`}
       accessibilityHint="Your details, your own things, help and your account"
       onPress={() => router.navigate('/me')}
       style={({ pressed }) => [styles.greetingRow, pressed && { opacity: 0.7 }]}>
