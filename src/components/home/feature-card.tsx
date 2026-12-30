@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useInCardGrid } from '@/components/columns';
 import { Icon, type IconName } from '@/components/icon';
@@ -35,10 +35,14 @@ export function IconSquare({ name }: { name: IconName }) {
 /** A detail this short sits beside the name in a RowGroup, such as "Not done yet". */
 const SHORT_DETAIL = 18;
 
+/** Under this width a detail beside the name leaves the name no room ("Help" broke a letter a line at 320). */
+const BESIDE_FROM = 360;
+
 /**
  * One feature in a hub or in Me: an icon, its name, a line saying where it's
  * up to, a count when something is waiting, and the whole row opens it. In a
- * RowGroup it's a plain row, with a short detail beside the name.
+ * RowGroup it's a plain row, with a short detail beside the name, or under it on
+ * the narrowest phones.
  */
 export function FeatureCard({
   icon,
@@ -65,7 +69,8 @@ export function FeatureCard({
   // In a CardGrid row, every card is as tall as the tallest.
   const inGrid = useInCardGrid();
   const inRows = useInRowGroup();
-  const beside = inRows && !!detail && !children && detail.length <= SHORT_DETAIL;
+  const { width } = useWindowDimensions();
+  const beside = width >= BESIDE_FROM && inRows && !!detail && !children && detail.length <= SHORT_DETAIL;
   const status = detail ? <StatusLine text={detail} tone={detailTone} /> : null;
   return (
     <Pressable
@@ -83,7 +88,7 @@ export function FeatureCard({
         {beside ? null : status}
         {children}
       </View>
-      {beside ? <View style={styles.beside}>{status}</View> : null}
+      {beside ? <View testID="detail-beside" style={styles.beside}>{status}</View> : null}
       <CountBadge count={badge} />
       {opens ? <Icon name="chevron-right" size={18} color={theme.textSecondary} /> : null}
     </Pressable>

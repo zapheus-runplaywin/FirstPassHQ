@@ -55,7 +55,7 @@ test('a coach moves between Today and their Team hub from the tab bar, and opens
 
   // Me has no button in the bar: their name on Today opens it.
   await openTab(page, 'Today');
-  await page.getByRole('button', { name: /^Me\. Hi / }).click();
+  await page.getByRole('button', { name: /^Me & Help\. Hi / }).click();
   await expect(page).toHaveURL(/\/me$/);
   await expect(page.getByRole('button', { name: /^Your details/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();

@@ -182,7 +182,7 @@ function TabBar() {
       ))}
       {/* Me has no button: the member's name on Today opens it. */}
       <Tabs.Protected redirectTo={TODAY} guard={!single}>
-        <Tabs.Screen name="me" options={{ title: 'Me', tabBarItemStyle: { display: 'none' } }} />
+        <Tabs.Screen name="me" options={{ title: 'Me & Help', tabBarItemStyle: { display: 'none' } }} />
       </Tabs.Protected>
     </Tabs>
   );

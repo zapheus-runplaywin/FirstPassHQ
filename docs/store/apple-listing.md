@@ -105,7 +105,7 @@ athlete16@demo.firstpass.example."
 - **Encryption:** answered by the build. `usesNonExemptEncryption` is `false` in `app.json`, so no
   compliance question appears (`scripts/test-store-build.py`).
 - **Sign in with Apple:** in the app since #219, so Guideline 4.8 is met.
-- **Account deletion:** in the app (Me > My account > Delete my account), as Guideline 5.1.1(v)
+- **Account deletion:** in the app (Me & Help > My account > Delete my account), as Guideline 5.1.1(v)
   asks, and on the delete page.
 - **User-generated content (Guideline 1.2):** report, block, hide and contact details are in
   [review-notes.md](review-notes.md), "App Store: user-generated content".

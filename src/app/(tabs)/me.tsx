@@ -5,7 +5,6 @@ import { Columns } from '@/components/columns';
 import { HomeCardView, SECTION_CARDS } from '@/components/home/cards';
 import { FeatureCard } from '@/components/home/feature-card';
 import { BackToToday, SectionTitle, TabHeader } from '@/components/home/tab-header';
-import { PictureCircle, useMyPictureEmoji } from '@/components/picture-circle';
 import { RowGroup } from '@/components/row-group';
 import { SafeguardingContactsCard } from '@/components/safeguarding';
 import { Screen } from '@/components/screen';
@@ -20,16 +19,18 @@ import { canPickPictureEmoji } from '@/lib/picture-emoji';
 import { rolesOf } from '@/lib/roles';
 
 /**
- * Me, opened from the member's name on Today (it has no button in the tab
- * bar since 17 December 2026): the member's own records and tasks, who to talk
- * to about a child's safety, then Help and their account, each a plain row so
- * all of it fits on one or two screens, with Safety standing out from them
- * (UI-24). Anything of theirs that has no hub to live in lands here too, so
- * nothing they could reach before is lost.
+ * Me & Help, opened from the member's name on Today (it has no button in the
+ * tab bar since 17 December 2026). Their picture, name and roles are on Today
+ * only, so the two screens don't look alike (Matt, 30 December 2026). It has
+ * the member's own records and tasks, who to talk to about a child's safety,
+ * then Help and their account, each a plain row so all of it fits on one or two
+ * screens, with Safety standing out from them (UI-24). Anything of theirs that
+ * has no hub to live in lands here too, so nothing they could reach before is
+ * lost.
  */
 export default function MeScreen() {
   const home = useHome();
-  const { profile, session, signOut, paused } = useAuth();
+  const { profile, signOut, paused } = useAuth();
   const { switchClub } = useClubChoice();
   // Paused roles count: a coach waiting on a check still reads the coaches' guide.
   const hasGuides =
@@ -38,7 +39,6 @@ export default function MeScreen() {
   const tiles = cards.filter((card) => !SECTION_CARDS.includes(card));
   const sections = cards.filter((card) => SECTION_CARDS.includes(card));
   const tasks = home.personalTasks.length;
-  const picture = useMyPictureEmoji();
   const canPick = canPickPictureEmoji(profile, useFeature('pictureEmojiUnder18'));
 
   return (
@@ -54,29 +54,12 @@ export default function MeScreen() {
         </TabHeader>
       }>
       <ThemedText style={styles.title} accessibilityRole="header">
-        Me
+        Me & Help
       </ThemedText>
       {/* On a tablet on its side, what's yours is beside who to call and your account. */}
       <Columns
         first={
           <>
-            <View style={styles.whoRow}>
-              <PictureCircle emoji={picture} size={56} />
-              <View style={styles.who}>
-                <ThemedText style={styles.name} numberOfLines={2}>
-                  {profile?.full_name ||
-                    profile?.preferred_name ||
-                    session?.user.email ||
-                    home.name}
-                </ThemedText>
-                {home.roles ? (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {home.roles}
-                  </ThemedText>
-                ) : null}
-              </View>
-            </View>
-
             <RowGroup>
               <FeatureCard
                 icon="user"
@@ -151,23 +134,9 @@ const styles = StyleSheet.create({
   section: {
     gap: Spacing.two,
   },
-  whoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-  },
-  who: {
-    flex: 1,
-    gap: Spacing.half,
-  },
   title: {
     fontFamily: BrandFonts.extraBold,
     fontSize: 26,
     lineHeight: 32,
-  },
-  name: {
-    fontFamily: BrandFonts.extraBold,
-    fontSize: 22,
-    lineHeight: 28,
   },
 });

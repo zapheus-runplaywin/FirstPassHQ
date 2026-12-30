@@ -313,6 +313,19 @@ describe('Me on a tablet', () => {
   });
 });
 
+describe('Me on the narrowest phone', () => {
+  it('puts a short status under its name, so the name keeps its room, and beside it on a wider one', async () => {
+    setWindowWidth(320);
+    await openScreen('athlete', { me: inTabs(MeScreen) }, '/me');
+    expect(screen.getByText('Videos and guides')).toBeTruthy();
+    expect(screen.queryByTestId('detail-beside')).toBeNull();
+
+    setWindowWidth(PHONE);
+    await openScreen('athlete', { me: inTabs(MeScreen) }, '/me');
+    expect(screen.getAllByTestId('detail-beside').length).toBeGreaterThan(0);
+  });
+});
+
 describe('Taking attendance on a tablet', () => {
   const open = () =>
     openScreen('coach', { 'attendance/new': TakeAttendanceScreen }, `/attendance/new?team=${TEAM.id}`, { teams: [TEAM], fixtures: [] }, {

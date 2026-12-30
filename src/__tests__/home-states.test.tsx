@@ -1052,9 +1052,20 @@ describe('Me', () => {
     expect((supabase.auth as unknown as { signOut: jest.Mock }).signOut).toHaveBeenCalled();
   });
 
-  it('shows the member’s name and roles', async () => {
+  // Today and Me looked alike with the name and roles at the top of both
+  // (Matt, 30 December 2026). They are on Today only.
+  it('is titled Me & Help, with the member’s name, picture and roles left to Today', async () => {
     await openMe('coach');
-    expect(screen.getByText(personas.coach.profile!.full_name!)).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Me & Help' })).toBeTruthy();
+    expect(screen.queryByText(personas.coach.profile!.full_name!)).toBeNull();
+    expect(screen.queryByText('Head Coach, Open A')).toBeNull();
+    expect(screen.queryByTestId('picture-initials', { includeHiddenElements: true })).toBeNull();
+    // What they'd come here for is all still here.
+    for (const row of ['Your details', 'Your picture', 'Your tasks']) {
+      expect(screen.getByText(row)).toBeTruthy();
+    }
+    await openHome('coach');
+    expect(screen.getByText(/^Hi /)).toBeTruthy();
     expect(screen.getByText('Head Coach, Open A')).toBeTruthy();
   });
 

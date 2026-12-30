@@ -619,7 +619,7 @@ describe('more than one hub', () => {
   it('the bar counts only the buttons it shows', async () => {
     await openHome(adminCoach);
     expect(screen.getByLabelText('Club, tab, 5 of 5')).toBeTruthy();
-    expect(screen.queryByLabelText(/^Me, tab/)).toBeNull();
+    expect(screen.queryByLabelText(/^Me & Help, tab/)).toBeNull();
   });
 
   it('no hub has a switch at its top any more', async () => {
@@ -1636,8 +1636,8 @@ describe('Me, beside the name', () => {
   it('Me has no button in the bar, for anyone with the tabs', async () => {
     for (const who of ['athlete', 'admin', 'guest'] as const) {
       await openHome(who);
-      expect(tabBar()).not.toContain('Me');
-      expect(screen.queryByLabelText(/^Me, tab/)).toBeNull();
+      expect(tabBar()).not.toContain('Me & Help');
+      expect(screen.queryByLabelText(/^Me & Help, tab/)).toBeNull();
     }
   });
 });
@@ -1652,14 +1652,14 @@ describe('emoji pictures', () => {
     });
 
   it.each(['athlete', 'guardian', 'coach', 'admin'] as const)(
-    'an adult %s’s emoji shows before their name on Today and on Me, with Your picture to change it',
+    'an adult %s’s emoji shows before their name on Today, with Your picture on Me to change it',
     async (who) => {
       await openWithPicture(who, '🦘');
       expect(within(screen.getByTestId('me-button')).getByText('🦘', { includeHiddenElements: true })).toBeTruthy();
       await fireEvent.press(screen.getByTestId('me-button'));
       await settle();
-      // Today's circle stays under Me; Me has its own beside the name.
-      expect(screen.getAllByTestId('picture-emoji', { includeHiddenElements: true })).toHaveLength(2);
+      // Only Today's, still there under Me: Me has no name for one to sit beside.
+      expect(screen.getAllByTestId('picture-emoji', { includeHiddenElements: true })).toHaveLength(1);
       expect(screen.getByText('Your picture')).toBeTruthy();
     },
   );
