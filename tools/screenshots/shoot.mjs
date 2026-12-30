@@ -141,11 +141,14 @@ const take = async (shot) => {
   // Only the shots of the opening screen itself (intro-…) don't wait for it.
   if (!shot.name.startsWith('intro')) await page.waitForFunction(() => ![...document.querySelectorAll('img[alt="FirstPass HQ"]')].some((i) => i.closest('[style*="opacity"]')), null, { timeout: 12000 }).catch(() => {});
   const fill = async (f) => {
-    for (const [placeholder, value] of Array.isArray(f) ? f : Object.entries(f ?? {})) {
-      // A field without a placeholder is found by its accessibility label instead.
+    // The third part, when there is one, says which field of that name (counting from 0), such as the second Target.
+    for (const [placeholder, value, nth = 0] of Array.isArray(f) ? f : Object.entries(f ?? {})) {
+      // A field without a placeholder is found by its accessibility label instead, or by the words above it.
       const byPlaceholder = page.getByPlaceholder(placeholder);
-      const field = (await byPlaceholder.count()) ? byPlaceholder : page.getByLabel(placeholder);
-      await field.first().fill(edFill(value));
+      const byLabel = page.getByLabel(placeholder);
+      const above = page.getByText(placeholder, { exact: true }).locator('xpath=following::*[self::input or self::textarea][1]');
+      const field = (await byPlaceholder.count()) ? byPlaceholder : (await byLabel.count()) || !(await above.count()) ? byLabel : above;
+      await field.nth(nth).fill(edFill(value));
       await page.waitForTimeout(400);
     }
   };
