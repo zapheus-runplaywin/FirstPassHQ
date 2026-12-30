@@ -200,6 +200,9 @@ if 'retake-plan-shots.sh"' in retake:  # and this one, for the session plans gui
 if 'retake-kpi-shots.sh"' in retake:  # and this one, for the season KPIs guide
     retaken |= {name for some in re.findall(r'\bshoot (kpi-[a-z0-9,-]+)', (TOOLS / 'retake-kpi-shots.sh').read_text())
                 for name in some.split(',')}
+if 'retake-goal-shots.sh"' in retake:  # and this one, for the game goals guide
+    retaken |= {name for some in re.findall(r'\bshoot (goal-[a-z0-9,-]+)', (TOOLS / 'retake-goal-shots.sh').read_text())
+                for name in some.split(',')}
 check('retake-feature-shots.sh takes every screenshot again', have <= retaken, ', '.join(sorted(have - retaken)[:8]))
 
 # ---- 3. Each series: "3 of 16", and the next video by its real title ----

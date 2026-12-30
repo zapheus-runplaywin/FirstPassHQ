@@ -147,7 +147,9 @@ const take = async (shot) => {
       const byPlaceholder = page.getByPlaceholder(placeholder);
       const byLabel = page.getByLabel(placeholder);
       const above = page.getByText(placeholder, { exact: true }).locator('xpath=following::*[self::input or self::textarea][1]');
-      const field = (await byPlaceholder.count()) ? byPlaceholder : (await byLabel.count()) || !(await above.count()) ? byLabel : above;
+      // One with none of these, such as a goal being edited, is the text field in that place on the screen.
+      const named = (await byPlaceholder.count()) ? byPlaceholder : (await byLabel.count()) ? byLabel : above;
+      const field = (await named.count()) ? named : page.getByRole('textbox');
       await field.nth(nth).fill(edFill(value));
       await page.waitForTimeout(400);
     }

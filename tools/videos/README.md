@@ -23,6 +23,7 @@ video can be remade at any time, for free.
 | `retake-tour-shots.sh` | Retakes the screens the tours process guide (`pt01`) shows. |
 | `retake-plan-shots.sh` | Retakes the screens the session plans process guide (`ps01`) shows. |
 | `retake-kpi-shots.sh` | Retakes the screens the season KPIs process guide (`pk01`) shows. |
+| `retake-goal-shots.sh` | Retakes the screens the game goals process guide (`gg01`) shows. |
 | `retake-process-shots.sh` | Retakes the screens the selections process guides and `sm01` show. |
 | `captions.cjs` | Every caption as JSON, with no browser, for `scripts/test-video-scripts.py`. |
 
@@ -122,6 +123,10 @@ screens, `trip-*`, come from `./retake-tour-shots.sh`, which `retake-feature-sho
 a growth tool for members"). Like the tours one it has named people, because the point is how each of
 them grows, and scenes of advice between the numbered steps (`ADVICE` in its scene file). Its screens,
 `kpi-*`, come from `./retake-kpi-shots.sh`, which `retake-feature-shots.sh` runs too.
+
+`gg01` follows one made-up team through a week of game goals (Matt, 29 December 2026: "And can't forget game
+goals"). What everyone writes is in its scene file and in `../screenshots/fixtures/goal-guide.mjs`: change both.
+Its screens, `goal-*`, come from `./retake-goal-shots.sh`, which `retake-feature-shots.sh` also runs.
 
 Each is made twice: upright for the app, and widescreen (1920x1080) for YouTube with
 `WIDE=1 ./build-one.sh pg01`, which writes `<file>-youtube.mp4`. The widescreen one never goes in

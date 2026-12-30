@@ -994,6 +994,10 @@ While **Season KPIs** is on, athletes, parents and guardians, coaches, managers,
 admins get **How season KPIs work**. It follows one team through a season, from the first talk to the
 result, and shows how a coach helps an athlete improve, a head coach develops an assistant, and the
 committee supports its head coaches and managers.
+While **Game goals** is on, everyone who sets or reads goals (athletes, parents and guardians, coaches
+and admins) gets **How game goals work**. It follows one made-up team for a week: the team's goals and
+each athlete's own, a goal from the coach, the game, saying how it went, the coach's comments and the
+next game.
 While **Selections** is on, everyone with a part in it (athletes, parents and guardians, coaches,
 managers, the committee and admins) gets three longer process guides. **How selections work** goes
 from the first trial date to named teams, with every round in HQ. **Selections after your trials**
@@ -1001,7 +1005,7 @@ is for a club that runs its trials outside HQ and starts once the squad is chose
 expressions of interest** is for athletes who register their interest and are assessed in the games
 they already play. For each step
 the process guides say what happens, who does it, who can see it and what is kept, then show it in the app.
-The selections and tours ones show one way to do it; your club may do it differently. Admins also get **Setting up a
+The selections, tours and game goals ones show one way to do it; your club may do it differently. Admins also get **Setting up a
 tablet for a guest selector**, a short video on selector mode, from adding the guest to logging out.
 
 - **Where**: at the top of **Help** in **Me**, the **Video tutorials** card opens the list. Where
