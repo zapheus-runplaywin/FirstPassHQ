@@ -170,6 +170,16 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     notFor: ['manager', 'physio', 'committee', 'statistician', 'guest', 'volunteer', 'studio'],
   },
   {
+    file: 'game-goals-01-how-game-goals-work',
+    title: 'How game goals work',
+    detail:
+      'A process guide to one team’s week: goals for the team and each athlete, the game, how it went, and the next game.',
+    length: '11 minutes',
+    audience: 'everyone',
+    features: ['goals'],
+    notFor: ['manager', 'physio', 'committee', 'statistician', 'guest', 'volunteer', 'studio'],
+  },
+  {
     file: 'selections-01-how-selections-work',
     title: 'How selections work',
     detail:

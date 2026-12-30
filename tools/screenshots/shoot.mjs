@@ -141,11 +141,14 @@ const take = async (shot) => {
   // Only the shots of the opening screen itself (intro-…) don't wait for it.
   if (!shot.name.startsWith('intro')) await page.waitForFunction(() => ![...document.querySelectorAll('img[alt="FirstPass HQ"]')].some((i) => i.closest('[style*="opacity"]')), null, { timeout: 12000 }).catch(() => {});
   const fill = async (f) => {
-    for (const [placeholder, value] of Array.isArray(f) ? f : Object.entries(f ?? {})) {
+    // A third part says which one, counting from 0, such as the reflection on the second goal.
+    for (const [placeholder, value, nth = 0] of Array.isArray(f) ? f : Object.entries(f ?? {})) {
       // A field without a placeholder is found by its accessibility label instead.
       const byPlaceholder = page.getByPlaceholder(placeholder);
-      const field = (await byPlaceholder.count()) ? byPlaceholder : page.getByLabel(placeholder);
-      await field.first().fill(edFill(value));
+      // One with neither, such as a goal being edited, is the text field in that place on the screen.
+      const byLabel = page.getByLabel(placeholder);
+      const field = (await byPlaceholder.count()) ? byPlaceholder : (await byLabel.count()) ? byLabel : page.getByRole('textbox');
+      await field.nth(nth).fill(edFill(value));
       await page.waitForTimeout(400);
     }
   };

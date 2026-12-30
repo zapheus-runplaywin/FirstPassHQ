@@ -142,6 +142,7 @@ SAY = [
     (r'firstpass-vision\.expo\.app', 'first pass vision, dot expo, dot app'),
     (r'playhq\.com', 'Play HQ dot com'),
     (r'FirstPass', 'First Pass'), (r'PlayHQ', 'Play HQ'),
+    (r'(?<=\d) v (?=[A-Z])', ' versus '),  # Round 6 v Comets
     (r'\bTo-dos\b', "To do's"), (r'\bto-dos\b', "to do's"),
     (r'\bTo-do\b', 'To do'), (r'\bto-do\b', 'to do'),
     (r'\bWWCC\b', 'Working with Children Check'),
