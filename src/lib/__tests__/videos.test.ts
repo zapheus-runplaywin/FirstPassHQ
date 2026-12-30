@@ -331,7 +331,7 @@ describe('the published videos', () => {
     const count = (roles: AppRole[]) =>
       videosFor(roles, { admin: false }).map((group) => [group.title, group.videos.length]);
     expect(count(['guardian'])).toEqual([
-      ['For everyone', 15],
+      ['For everyone', 16],
       ['For athletes and parents', 1],
       ['For parents and guardians', 15 + 5],
     ]);
