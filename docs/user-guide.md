@@ -990,6 +990,10 @@ needs, someone who can't do their job, and what happens after they get home.
 While **Session plans** is on, everyone who writes or reads plans (athletes, parents and guardians,
 coaches and admins) gets **How session plans work**. It goes from starting a plan and choosing who
 sees it to updating it after the session, using it again and the admins' report.
+While **Season KPIs** is on, athletes, parents and guardians, coaches, managers, the committee and
+admins get **How season KPIs work**. It follows one team through a season, from the first talk to the
+result, and shows how a coach helps an athlete improve, a head coach develops an assistant, and the
+committee supports its head coaches and managers.
 While **Game goals** is on, everyone who sets or reads goals (athletes, parents and guardians, coaches
 and admins) gets **How game goals work**. It follows one made-up team for a week: the team's goals and
 each athlete's own, a goal from the coach, the game, saying how it went, the coach's comments and the
@@ -3783,9 +3787,9 @@ assistants'; the committee and admins can set them too.
 3. For each measure, choose **A number** (with a target, an optional unit such as % or sessions,
    an optional starting point, and **Lower is better** if fewer is the aim) or **Done or not done**.
    For an OKR, **Add a key result** for up to 5.
-4. Add **Details** if the name needs explaining, then tap **Save**. A person can have up to 10 in
-   each squad or team. **Edit KPI** or **Edit OKR** changes it later; progress already recorded
-   stays with each measure you keep. **Remove KPI** or **Remove OKR**, on the edit screen, takes
+4. Add **Details** if the name needs explaining, then tap **Add KPI** or **Add OKR**. A person can
+   have up to 10 in each squad or team. **Edit KPI** or **Edit OKR** changes it later; progress
+   already recorded stays with each measure you keep. **Remove KPI** or **Remove OKR**, on the edit screen, takes
    it away with its progress and result.
 
 During the season, you and the person record progress. At each review date the club sets, write
