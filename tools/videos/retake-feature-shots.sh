@@ -36,7 +36,7 @@ from PIL import Image
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(exist_ok=True)
 for old in out.glob('*.png'):
-    if not old.name.startswith(('sel-', 'eoi-', 'inj-', 'trip-', 'plan-', 'kpi-', 'goal-')):  # the process, injury, tour, session plan, KPI and game goal scripts below take those
+    if not old.name.startswith(('sel-', 'eoi-', 'inj-', 'trip-', 'plan-', 'kpi-', 'goal-', 'chk-', 'safe-')):  # the process, injury, tour, session plan, KPI, game goal and child safety scripts below take those
         old.unlink()
 SHOTS = {
     'game-day-card': None, 'game-day-card-after': None, 'game-day-edit': (0, 1000), 'game-day-manager': (0, 700),
@@ -82,3 +82,4 @@ PORT=$PORT "$ROOT/tools/videos/retake-tour-shots.sh"
 PORT=$PORT "$ROOT/tools/videos/retake-plan-shots.sh"
 PORT=$PORT "$ROOT/tools/videos/retake-kpi-shots.sh"
 PORT=$PORT "$ROOT/tools/videos/retake-goal-shots.sh"
+PORT=$PORT "$ROOT/tools/videos/retake-safety-shots.sh"

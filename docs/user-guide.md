@@ -998,6 +998,12 @@ While **Game goals** is on, everyone who sets or reads goals (athletes, parents 
 and admins) gets **How game goals work**. It follows one made-up team for a week: the team's goals and
 each athlete's own, a goal from the coach, the game, saying how it went, the coach's comments and the
 next game.
+Every member but temporary helpers gets **Keeping children safe**, and all of them except athletes also
+get **Working With Children Checks**, which comes first. They are two parts of one process guide to how
+HQ helps a club look after children. The first goes from who needs a check to looking at each card,
+reminders, a notice from the Screening Unit and the committee's report. The second goes from the club's
+Child Safety Officer and checked parents to messages, raising a concern and following it up. Both are
+general information, not legal advice.
 While **Selections** is on, everyone with a part in it (athletes, parents and guardians, coaches,
 managers, the committee and admins) gets three longer process guides. **How selections work** goes
 from the first trial date to named teams, with every round in HQ. **Selections after your trials**
