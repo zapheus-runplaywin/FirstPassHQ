@@ -24,6 +24,7 @@ video can be remade at any time, for free.
 | `retake-plan-shots.sh` | Retakes the screens the session plans process guide (`ps01`) shows. |
 | `retake-kpi-shots.sh` | Retakes the screens the season KPIs process guide (`pk01`) shows. |
 | `retake-goal-shots.sh` | Retakes the screens the game goals process guide (`gg01`) shows. |
+| `retake-safety-shots.sh` | Retakes the screens the two child safety process guides (`wc01`, `cs01`) show. |
 | `retake-process-shots.sh` | Retakes the screens the selections process guides and `sm01` show. |
 | `captions.cjs` | Every caption as JSON, with no browser, for `scripts/test-video-scripts.py`. |
 
@@ -127,6 +128,14 @@ them grows, and scenes of advice between the numbered steps (`ADVICE` in its sce
 `gg01` follows one made-up team through a week of game goals (Matt, 29 December 2026: "And can't forget game
 goals"). What everyone writes is in its scene file and in `../screenshots/fixtures/goal-guide.mjs`: change both.
 Its screens, `goal-*`, come from `./retake-goal-shots.sh`, which `retake-feature-shots.sh` also runs.
+
+`wc01` and `cs01` are two parts of one guide (Matt, 31 December 2026: "a comprehensive WWC Guide and how HQ
+supports clubs managing their WWC compliance and ensuring child safeguarding", and "If over 15 / Mins split into
+two"): Working With Children Checks, then keeping children safe. They are in the same form as `pi01`. The law in
+`wc01` comes from `docs/security/child-safety-legal-research-2026-10-12.md`: check it on wa.gov.au again before
+recording it again. Their screens, `chk-*` and `safe-*`, come from `./retake-safety-shots.sh`, which
+`retake-feature-shots.sh` also runs. Its fixture, `../screenshots/fixtures/safety-guide.mjs`, borrows other
+fixtures' screens and gives their people this guide's names.
 
 Each is made twice: upright for the app, and widescreen (1920x1080) for YouTube with
 `WIDE=1 ./build-one.sh pg01`, which writes `<file>-youtube.mp4`. The widescreen one never goes in

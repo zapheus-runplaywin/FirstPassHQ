@@ -190,6 +190,25 @@ export const VIDEO_TUTORIALS: VideoTutorial[] = [
     notFor: ['manager', 'physio', 'committee', 'statistician', 'guest', 'volunteer', 'studio'],
   },
   {
+    file: 'safeguarding-01-working-with-children-checks',
+    title: 'Working With Children Checks',
+    detail:
+      'A process guide, part 1 of 2: who needs a check, how the club looks at each card, reminders, notices and the report.',
+    length: '12 minutes',
+    audience: 'everyone',
+    // Guests and parents too: they can hold a safeguarding post or volunteer.
+    notFor: ['athlete', 'volunteer', 'studio'],
+  },
+  {
+    file: 'safeguarding-02-keeping-children-safe',
+    title: 'Keeping children safe',
+    detail:
+      'A process guide, part 2 of 2: from the people in charge and checked parents to raising a concern and following it up.',
+    length: '12½ minutes',
+    audience: 'everyone',
+    notFor: ['volunteer', 'studio'],
+  },
+  {
     file: 'selections-01-how-selections-work',
     title: 'How selections work',
     detail:
