@@ -8,8 +8,8 @@ grant all on ids to authenticated;
 
 -- An admin sets two review dates; nobody else can.
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
-insert into ids select 'mid', public.admin_save_kpi_review_point(null, extract(year from now())::int, 'Mid-season review', public.club_today() + 3);
-insert into ids select 'end', public.admin_save_kpi_review_point(null, extract(year from now())::int, 'End-of-season review', public.club_today() + 60);
+insert into ids select 'mid', public.admin_save_kpi_review_point(null, 2026, 'Mid-season review', public.club_today() + 3);
+insert into ids select 'end', public.admin_save_kpi_review_point(null, 2026, 'End-of-season review', public.club_today() + 60);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000022';
 do $$ begin
   begin
@@ -255,14 +255,14 @@ end $$;
 
 -- Admins get the coach and manager report; nobody else does.
 do $$ begin
-  if exists (select 1 from public.season_kpi_report(extract(year from now())::int)) then raise exception 'coach sees report'; end if;
+  if exists (select 1 from public.season_kpi_report(2026)) then raise exception 'coach sees report'; end if;
 end $$;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 do $$ begin
-  if (select count(*) from public.season_kpi_report(extract(year from now())::int) where kpi_id is not null) <> 3 then
-    raise exception 'report rows: %', (select jsonb_agg(r) from public.season_kpi_report(extract(year from now())::int) r);
+  if (select count(*) from public.season_kpi_report(2026) where kpi_id is not null) <> 3 then
+    raise exception 'report rows: %', (select jsonb_agg(r) from public.season_kpi_report(2026) r);
   end if;
-  if exists (select 1 from public.season_kpi_report(extract(year from now())::int) where team_role = 'athlete') then
+  if exists (select 1 from public.season_kpi_report(2026) where team_role = 'athlete') then
     raise exception 'report shows athletes';
   end if;
 end $$;
