@@ -45,6 +45,10 @@ where p.id = v.id::uuid;
 
 update public.profiles set under_17 = true where id = '00000000-0000-0000-0000-000000000031';
 
+-- The tests are written for a 2026 season, which runs into 2027. A squad or team
+-- added with no season gets the year on the clock, so without this the sample
+-- club moved to a 2027 season on 1 January 2027 and five test files failed.
+alter table public.teams alter column season set default 2026;
 insert into public.teams (id, name, kind, sort_order) values
   ('00000000-0000-0000-0000-0000000000a1', 'Sample Squad', 'squad', 1);
 insert into public.teams (id, name, kind, squad_id, sort_order) values

@@ -45,10 +45,10 @@ Admins sit above squads and teams and run the club's setup, members and safeguar
 - Manual: `role-based-access`
 
 ### ACC-5 The database matches the app's roles everywhere
-Every table and function a member reaches checks the same role rule as the screen that uses it. Reads were audited table by table on 21 November 2026 and the four gaps found (awards, training courses, two compliance checks) closed. Every SECURITY DEFINER function sets its search path; anon runs none outside a short allow-list (triggers, the AI assistant check, and since 29 December 2026 the one function a club tablet in selector mode asks with its token, SEL-37); no policy applies to anon.
-- Decided: Matt, 21 November 2026, "Match database access to app roles" (#269)
-- Code: `supabase/migrations/20261121200000_match_database_access_to_roles.sql`
-- Tests: `supabase/tests/role-table-access.sql`, `supabase/tests/access-guards.sql::every SECURITY DEFINER function sets search_path`, `supabase/tests/access-guards.sql::anon runs no SECURITY DEFINER function outside the allow-list`, `supabase/tests/access-guards.sql::no policy in public or storage applies to anon or every role`, `supabase/tests/access-rule-speed.sql`
+Every table and function a member reaches checks the same role rule as the screen that uses it. Reads were audited table by table on 21 November 2026 and the four gaps found (awards, training courses, two compliance checks) closed. Every SECURITY DEFINER function sets its search path; anon runs none outside a short allow-list (triggers, the AI assistant check, and since 29 December 2026 the one function a club tablet in selector mode asks with its token, SEL-37); no policy applies to anon. Nobody, signed in or not, can look up a member's name or email straight from their internal id; only the database's own functions can (since 1 January 2027).
+- Decided: Matt, 21 November 2026, "Match database access to app roles" (#269); the name lookup closed, Matt, 1 January 2027
+- Code: `supabase/migrations/20261121200000_match_database_access_to_roles.sql`, `supabase/migrations/20270101100000_close_name_lookup.sql`, `db:member_display_name`
+- Tests: `supabase/tests/role-table-access.sql`, `supabase/tests/access-guards.sql::every SECURITY DEFINER function sets search_path`, `supabase/tests/access-guards.sql::anon runs no SECURITY DEFINER function outside the allow-list`, `supabase/tests/access-guards.sql::no policy in public or storage applies to anon or every role`, `supabase/tests/access-guards.sql::cannot look up a name by member id`, `supabase/tests/access-rule-speed.sql`
 - Guide: [11. Who can see what](../user-guide.md#11-who-can-see-what)
 - Manual: `role-based-access`
 
