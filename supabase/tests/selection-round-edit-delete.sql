@@ -85,7 +85,7 @@ insert into public.teams (id, name, kind, sort_order) values
 insert into public.teams (id, name, kind, sort_order, archived) values
   ('00000000-0000-0000-0000-0000000000b2', 'Old Team', 'team', 5, true);
 insert into public.teams (id, name, kind, sort_order, season) values
-  ('00000000-0000-0000-0000-0000000000c1', 'Next Year Squad', 'squad', 6, extract(year from now())::int + 1);
+  ('00000000-0000-0000-0000-0000000000c1', 'Next Year Squad', 'squad', 6, 2027);
 insert into public.team_members (team_id, profile_id, team_role) values
   ('00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-000000000032', 'athlete'),
   ('00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-000000000042', 'coach');
@@ -281,10 +281,10 @@ select pg_temp.eq('with its change history',
   (select string_agg(h ->> 'kind', ',' order by h ->> 'at') from public.selection_round_deletions d,
    jsonb_array_elements(d.history) h where d.round_id = (select id from kept_round)), 'opened,renamed,description');
 select pg_temp.eq('the admin sees it in the season''s deleted rounds',
-  (select string_agg(name || ' ' || deleted_by_name, ',') from public.admin_selection_round_deletions(extract(year from now())::int)),
+  (select string_agg(name || ' ' || deleted_by_name, ',') from public.admin_selection_round_deletions(2026)),
   'Upcoming trials Alex Admin');
 select pg_temp.eq('and not in another season''s',
-  (select count(*)::text from public.admin_selection_round_deletions(extract(year from now())::int + 1)), '0');
+  (select count(*)::text from public.admin_selection_round_deletions(2027)), '0');
 select pg_temp.m_fails(n, 'member ' || n || ' is refused the deleted rounds',
   'select public.admin_selection_round_deletions(null)')
 from unnest(array['11', '13', '21', '23', '31', '41', '42', '51']) n;
