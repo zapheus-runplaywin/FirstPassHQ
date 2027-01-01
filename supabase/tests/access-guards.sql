@@ -236,3 +236,45 @@ from (values ('injury-documents'), ('training-certificates'), ('session-plans'),
 select pg_temp.ok('anon deletes no files', pg_temp.changed('delete from storage.objects') = 0, true);
 reset role;
 select pg_temp.ok('every sample file is still there', (select count(*) = 6 from storage.objects), true);
+
+-- ---------------------------------------------------------------------------
+-- 8. Looking up a member by their id. member_display_name() answers with a
+-- name, or an email when there is no name, whoever asks: so nobody asks it
+-- directly, only the database's own functions.
+-- ---------------------------------------------------------------------------
+-- A Supabase project grants every new function to the app's roles by itself and
+-- the local stubs don't, so give this one that grant back, then run its
+-- migration again: the refusals below come from the migration.
+grant execute on function public.member_display_name(uuid) to anon, authenticated;
+\ir ../migrations/20270101100000_close_name_lookup.sql
+insert into auth.users (id, email, email_confirmed_at) values
+  ('00000000-0000-0000-0000-000000000058', 'waiting.name@example.test', now());
+select pg_temp.ok('the person asking is still waiting for approval',
+  (select status <> 'approved' from public.profiles where id = '00000000-0000-0000-0000-000000000058'), true);
+set role authenticated;
+select pg_temp.as_member('01');
+select pg_temp.refused('an admin cannot look up a name by member id',
+  $$select public.member_display_name('00000000-0000-0000-0000-000000000031')$$);
+select pg_temp.as_member('11');
+select pg_temp.refused('a coach cannot look up a name by member id',
+  $$select public.member_display_name('00000000-0000-0000-0000-000000000031')$$);
+select pg_temp.as_member('31');
+select pg_temp.refused('an athlete under 18 cannot look up a name by member id',
+  $$select public.member_display_name('00000000-0000-0000-0000-000000000031')$$);
+select pg_temp.as_member('41');
+select pg_temp.refused('a guardian cannot look up a name by member id',
+  $$select public.member_display_name('00000000-0000-0000-0000-000000000031')$$);
+select pg_temp.as_member('58');
+select pg_temp.refused('a member waiting for approval cannot look up a name by member id',
+  $$select public.member_display_name('00000000-0000-0000-0000-000000000031')$$);
+set role anon;
+select pg_temp.refused('a signed-out visitor cannot look up a name by member id',
+  $$select public.member_display_name('00000000-0000-0000-0000-000000000031')$$);
+reset role;
+select pg_temp.ok('the database''s own functions still get the name',
+  public.member_display_name('00000000-0000-0000-0000-000000000031') is not null, true);
+-- A function members call that runs with their own rights would now be refused
+-- the name, so there must be none.
+select pg_temp.ok('no function members call needs the name lookup for themselves',
+  exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and not p.prosecdef
+    and p.prosrc like '%member\_display\_name%' and has_function_privilege('authenticated', p.oid, 'execute')), false);
