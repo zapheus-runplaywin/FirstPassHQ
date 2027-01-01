@@ -53,10 +53,10 @@ describe('package versions in package-lock.json', () => {
     expect(versions.filter((v) => !atLeast(v, '7.1.0'))).toEqual([]);
   });
 
-  it('has ws 7.5.14 or newer in the 7.x line (GHSA-37g9-w4hg-h9qr)', () => {
+  it('has ws 7.5.16 or newer in the 7.x line (GHSA-37g9-w4hg-h9qr, GHSA-25qv-j4h4-x525)', () => {
     const versions = versionsOf('ws');
     expect(versions.some((v) => v.startsWith('7.'))).toBe(true);
-    expect(versions.filter((v) => v.startsWith('7.') && !atLeast(v, '7.5.14'))).toEqual([]);
+    expect(versions.filter((v) => v.startsWith('7.') && !atLeast(v, '7.5.16'))).toEqual([]);
   });
 
   it('still lets the iOS build tools read and write plists through the newer plist', () => {
