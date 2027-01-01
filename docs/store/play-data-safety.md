@@ -14,10 +14,10 @@ thread so the file is updated.
 
 | Question | Answer | Why |
 | --- | --- | --- |
-| Does your app collect or share any of the required user data types? | **Yes** | Rows 1 to 20 |
+| Does your app collect or share any of the required user data types? | **Yes** | Rows 1 to 20 and 23 to 35 |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** | HTTPS/TLS to Supabase and to Expo's push service |
 | Which of the following methods of account creation does your app support? | **OAuth** (Sign in with Google; Sign in with Apple on iPhone, #219) | `src/lib/sign-in.ts` |
-| Delete account URL | The public delete page, **to confirm** when W9 publishes it (planned `https://firstpass-hq.expo.app/delete-account`) | [public-pages/delete-account.md](public-pages/delete-account.md) |
+| Delete account URL | The public delete page, `https://firstpass-hq.expo.app/delete-account` (live) | [public-pages/delete-account.md](public-pages/delete-account.md) |
 | Do you provide a way for users to request that some or all of their data is deleted, without requiring them to delete their account? | **No** | The app deletes the whole account; other requests go to the club's admin, which is not a self-serve path. Answer Yes only if you want to offer it by email |
 | Committed to the Play Families Policy | **No** | The app is 13 and over (Matt, 18 Nov). See [play-app-content.md](play-app-content.md#target-audience-and-content) |
 | Independent security review | **No** (optional) | |
@@ -48,7 +48,7 @@ personalisation or fraud prevention. "Required" means a member can't use the app
 | Calendar | Calendar events | No | The app reads the club's calendar, not the phone's. Events added in the app are the club's own (row 25) | | |
 | Contacts | Contacts | No | | | |
 | App activity | App interactions | Yes | Required (attendance, read receipts, who opened a child's records) | App functionality, Fraud prevention, security and compliance | 11, 12, 18 |
-| App activity | Other user-generated content | Yes | Optional (game goals, surveys, session plans, concerns, award votes, blocks in chat groups, selection assessments, events added to the calendar) | App functionality, Fraud prevention, security and compliance (blocks are followed up for safeguarding) | 13, 14, 15, 17, 20, 23, 24, 25 |
+| App activity | Other user-generated content | Yes | Optional (game goals, surveys, session plans, concerns, award votes, blocks in chat groups, award nominations, selection assessments, events added to the calendar, community hours and opportunities, milestones, tour tasks, playing up, game day cards, an emoji picture) | App functionality, Fraud prevention, security and compliance (blocks are followed up for safeguarding) | 13, 14, 15, 17, 20, 23, 24, 25, 26, 27, 30, 31, 32, 33, 35 |
 | App activity | In-app search history, Installed apps, Other actions | No | | | |
 | Web browsing | Web browsing history | No | | | |
 | Location | Approximate, Precise | No | | | |
@@ -62,8 +62,9 @@ personalisation or fraud prevention. "Required" means a member can't use the app
   Expo's push service and Apple or Google to reach the phone. That is a service provider
   delivering for us, so it is not "shared".
 - **Messages: Other in-app messages** covers club messages, the answer a member picks to a
-  message's question, and chat group posts when a club turns chat groups on (row 12). All are
-  text only; members share no photos or files in messages.
+  message's question, and chat group posts and reactions when a club turns them on (row 12).
+  Photos and files on chat group posts, when a club turns those on, are declared under Photos
+  and Files and docs (row 28).
 - **Health info** covers injuries, medical and emergency details, and the daily check-in's
   soreness, stress and mood. The app is a club administration tool, not a medical service.
 - **Game stats** (row 21) are recorded in FirstPass Vantage, not this app, and are declared on

@@ -7008,8 +7008,8 @@ does, such as "goals".
 - **Features**: switch off any of Attendance, Awards,
   Calendar, Captains' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams,
   Messages, Session plans and Surveys, or switch on any of Celebration cards, Club records, Community hours, Game day
-  card, Milestones, Playing up, the policy and conflict registers, Season KPIs, Selection
-  assessments, Tests and records, Tours and Training load flags, which start off (see below). Video tutorials have no switch:
+  card, Milestones, Playing up, the policy and conflict registers, Season KPIs, Selections,
+  Tests and records, Tours, Training load flags and Emoji pictures for under 18s, which start off (see below). Video tutorials have no switch:
   a video about a feature shows only while that feature is on (see [Video
   tutorials](#video-tutorials)). **Chat groups**, and their
   reactions, are switched in **Club setup › Chat groups** instead: their row here says
@@ -9682,8 +9682,8 @@ decided on its own; until then the club keeps doing it the way it does now.
   The criteria sets, the selectors and auditors,
   selectors' observations, each selector's signed summary of each athlete, the round's dates with reminders, what athletes and parents see of the
   criteria and dates, feedback and summary parts the head coach shares with athletes and parents with when each was
-  shared and read, an audit report and a season register are in the app when the club turns on [selection
-  assessments](#selections-for-admins); admins name teams in the app (see [Squads, teams
+  shared and read, an audit report and a season register are in the app when the club turns on
+  [Selections](#selections-for-admins); admins name teams in the app (see [Squads, teams
   and selections](#squads-teams-and-selections)), and coaches and the committee declare conflicts of
   interest each season when the club uses the registers (see [Policy and conflict
   registers](#policy-and-conflict-registers)); the rest stays with the club's own selection policy

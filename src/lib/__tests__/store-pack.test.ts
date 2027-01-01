@@ -134,11 +134,13 @@ describe('the store pack', () => {
   it('lists the features merged in December 2026 in the data inventory and the privacy page', () => {
     const inventory = read('data-inventory.md').split('\n');
     const rows: Record<number, string[]> = {
+      3: ['`date_of_birth_corrections`'],
       12: ['`chat_reactions`', '`chat_group_pinned`', '`chat_group_muted`'],
+      20: ['`award_votes`', '`award_nominations`', '`award_nominee_removals`'],
       28: ['`chat_files`', '`chat-files`'],
       29: ['`fitness_tests`', '`fitness_results`', '`fitness_goals`', '`fitness_club_records`'],
       30: ['`milestones`'],
-      31: ['`tours`', '`tour_teams`', '`tour_tasks`', '`tour_task_days`', '`tour_not_touring`', '`team_temporary_places`'],
+      31: ['`tours`', '`tour_teams`', '`tour_tasks`', '`tour_task_days`', '`tour_not_touring`', '`tour_elevated`', '`team_temporary_places`'],
       32: ['`play_up_moves`', '`play_ups`'],
       33: ['`game_day_cards`', '`team_kits`'],
       34: ['`ai_connector_log`'],
@@ -152,6 +154,16 @@ describe('the store pack', () => {
     for (const words of [/Community hours/, /Fitness and strength tests/, /Club records/, /Milestones/, /Tours/, /Playing up/, /game day card/, /AI assistant/, /photos and files/]) {
       expect({ words: String(words), found: words.test(privacy) }).toEqual({ words: String(words), found: true });
     }
+  });
+
+  it('says no body weight is taken or shown (FIT-14), and how many emoji the set list has (UI-13)', () => {
+    const inventory = read('data-inventory.md');
+    const privacy = read('public-pages/privacy.md').replace(/\s+/g, ' ');
+    expect(inventory).toMatch(/No body weight is taken/);
+    expect(privacy).toMatch(/doesn't ask for a body weight/);
+    expect(privacy).not.toMatch(/body weight is seen/i);
+    const { PICTURE_EMOJI } = jest.requireActual('../picture-emoji') as { PICTURE_EMOJI: readonly string[] };
+    expect(inventory).toContain(`one emoji from a set list of ${PICTURE_EMOJI.length} `);
   });
 
   it('asks for the camera and photo library in words that cover chat groups', () => {

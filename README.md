@@ -15,7 +15,7 @@ reviews are in [docs/security](docs/security/).
 | Path | What it is |
 | --- | --- |
 | `docs/specs/` | **The source of truth** for what the app does and why: every rule, who decided it, the code that carries it out and the tests that hold it. Read an area's spec before changing it ([index](docs/specs/README.md)). |
-| `src/app/` | Screens (Expo Router): the tabs (Today, Calendar, Messages, Team, Family, Club, Me) and every screen behind them, with `admin/` for the admin's areas. |
+| `src/app/` | Screens (Expo Router): the tabs (Today, Calendar, Messages, Team, Family, Club), Me & Help (opened from your name on Today) and every screen behind them, with `admin/` for the admin's areas. |
 | `src/lib/`, `src/components/` | The app's logic (sign-in, roles and access, each feature's rules) and shared screen parts. Tests sit next to them in `__tests__/`. |
 | `supabase/migrations/` | The database: tables, access rules and the functions every change goes through. They deploy by themselves after a merge to main; never edit a merged one. |
 | `supabase/tests/`, `e2e/` | Database tests and browser smoke tests. |
@@ -70,8 +70,8 @@ Revoking Apple's sign-in when a member deletes their account does need the devel
 in with Apple key: set `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` as secrets on the
 `revoke-apple` function on both the test and live projects, then run **Actions > Deploy Apple
 revoke function** ([docs/new-club-setup.md](docs/new-club-setup.md#1-create-the-clubs-supabase-project)
-has the commands and where to make the key). That workflow only runs when pressed, so run it again
-after a merge that changes the function. Until then accounts are still deleted, only the revoke is
+has the commands and where to make the key). After that it deploys itself whenever a change to the
+function merges, like every edge function. Until the secrets are set, accounts are still deleted, only the revoke is
 skipped. The revoke can't succeed in Expo Go, because Apple issues the code to Expo Go
 (`host.exp.Exponent`), not to the app, so it is tested on a signed build.
 

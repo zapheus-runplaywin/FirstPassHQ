@@ -80,7 +80,7 @@ on.
 ## Which build is this?
 
 Each build and over-the-air update shows which code it holds, in small print at the foot of the
-opening screen, Find your club, the sign-in screen and home, so testers can say which one they
+opening screen, Find your club, the sign-in screen and **Me & Help**, so testers can say which one they
 have (the user guide, "Which version you have"):
 
 - **Version 1.0.0 (23)**: the version in `app.json` and the store build number EAS gave the app.

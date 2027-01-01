@@ -6,7 +6,7 @@ club at a time, picked by its **club code**:
 
 - The first open shows **Find your club**, where members type their club's code. A link such as
   `firstpasshq://club/HAWKS` fills it in. The app remembers the club after that.
-- **Change club** on the sign-in screen and **Switch club** in Me go back
+- **Change club** on the sign-in screen and **Switch club** in Me & Help go back
   to the code screen. Every club's sign-in stays saved on the device, so people in two clubs
   switch without signing in again.
 - Each club's look (Club settings) is saved on the device per club, so one club never opens in
@@ -43,8 +43,10 @@ npx supabase secrets set --project-ref <the club's project id> \
 npx supabase functions deploy revoke-apple --project-ref <the club's project id> --use-api
 ```
 
-West Coast Thunder's own test and live projects are deployed by pressing **Actions > Deploy Apple
-revoke function** instead; like **Deploy migrations**, it doesn't reach other clubs yet.
+West Coast Thunder's own test and live projects get it, and every other function below, from
+GitHub: each function's own workflow deploys it when a change to it merges, after the database
+deploy, and can be run by hand under **Actions**. Like **Deploy migrations**, they don't reach
+other clubs yet, so deploy each function to another club again whenever it changes.
 
 Game goals show an athlete's coaches that athlete's own figures from a game recorded in FirstPass Vantage. The
 `game-stats` edge function works them out, and needs no secrets:
@@ -53,8 +55,7 @@ Game goals show an athlete's coaches that athlete's own figures from a game reco
 npx supabase functions deploy game-stats --project-ref <the club's project id> --use-api
 ```
 
-West Coast Thunder's own projects are deployed by pressing **Actions > Deploy game stats
-function**. Until it is deployed, the goals pages work as before, without the stats card.
+Until it is deployed, the goals pages work as before, without the stats card.
 
 A club-wide calendar kept in the app can have a phone link, which members add to their phone's
 calendar. The `calendar-feed` edge function serves it. It needs no secrets, and no sign-in,
@@ -64,8 +65,7 @@ because the link is the key:
 npx supabase functions deploy calendar-feed --project-ref <the club's project id> --no-verify-jwt --use-api
 ```
 
-West Coast Thunder's own projects are deployed by pressing **Actions > Deploy calendar feed
-function**. Until it is deployed, a phone link an admin turns on doesn't open.
+Until it is deployed, a phone link an admin turns on doesn't open.
 
 Fixtures, the game day card's final score and the lineups that confirm who played up all come
 from PlayHQ through the `playhq` edge function. It needs no secrets, and only signed-in members
@@ -75,8 +75,7 @@ can call it:
 npx supabase functions deploy playhq --project-ref <the club's project id> --use-api
 ```
 
-West Coast Thunder's own projects get it from the **Deploy PlayHQ function** workflow. Until it is
-deployed, **Fixtures** can't import from PlayHQ, the game day card shows no PlayHQ score and games
+Until it is deployed, **Fixtures** can't import from PlayHQ, the game day card shows no PlayHQ score and games
 played up stay **To confirm**.
 
 The nightly clean-up, which removes old records once an admin turns on **Remove old records**, is
@@ -101,8 +100,8 @@ to sign in, and every call carries the member's own sign-in:
 npx supabase functions deploy hq-mcp --project-ref <the club's project id> --no-verify-jwt --use-api
 ```
 
-West Coast Thunder's own projects get it from **Actions > Deploy HQ connector function**. The
-connector stays off until an admin turns it on in **Club setup > AI connector**
+This one deploys itself to the demo club only; the live club gets it when **Actions > Deploy HQ
+connector function** is run by hand with **Where** set. The connector stays off until an admin turns it on in **Club setup > AI connector**
 ([ai-connector.md](specs/ai-connector.md)). An assistant signs in through the club's own Supabase
 sign-in, so the project also needs, under **Authentication**: the OAuth server turned on, with
 dynamic client registration, its authorization path set to `/connect/<the club's project id>/`,
@@ -199,9 +198,12 @@ The admin opens the **Club** tab, then **Club setup** (Club brand, Club features
   a Blank club. Switch off **Members join a squad first** if the club selects straight into teams,
   with final team athletes and training partners from the start. Squads and teams then becomes
   **Teams**.
-- **Features**: turn off anything the club doesn't use. Messages, Calendar, Daily check-ins,
-  Injuries, Attendance and Awards can each be switched off. Nothing is deleted when a feature is
-  off.
+- **Club features**: each feature is a switch. Attendance, Awards, Calendar, Captains' polls, Daily
+  check-ins, Game goals, Injuries, Integrity training, Live streams, Messages, Session plans and
+  Surveys start on; turn off any the club doesn't use. The rest start off until the admin turns
+  them on, such as Selections, Season KPIs, Community hours, Tours and Chat groups (the user
+  guide, [Club features](user-guide.md#club-features), lists them all). Nothing is deleted when a
+  feature is off.
 
 Then, still in the **Club** tab: set a **Club password** (Club setup), open **Squads and teams** (People) and choose a starting setup, add
 **Calendars**, check **Absence reasons** (the starting list includes **West Coast Fever**, Western

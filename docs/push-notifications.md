@@ -2,13 +2,16 @@
 
 Members get a push notification when something new appears on their to-do list on Today, a
 session plan is first shared with them, a message comes to them (or a copy of one sent to their
-child) or someone posts in one of their chat groups, and admins get one for each new join request.
-Members turn to-dos, messages and chat group posts off separately in **Your details**.
+child), someone posts in one of their chat groups, an upcoming event they see changes, or a head
+coach shares something with them in Selections. They also get one when they're approved, and a happy
+birthday at 9 am while Celebration cards is on. Admins get one for each new join request.
+Members turn to-dos, messages, chat group posts and event changes off separately in
+**Your details**. The rules are in [docs/specs/notifications.md](specs/notifications.md).
 
 ## How it works
 
-- The app registers each phone's Expo push token with the club's database when an approved member
-  signs in (`register_push_device`), along with the club code, so a tapped notification opens the
+- The app registers each phone's Expo push token with the club's database when a member who is
+  approved, or waiting for approval, signs in (`register_push_device`), along with the club code, so a tapped notification opens the
   club it came from.
 - Every 5 minutes a `pg_cron` job in each club's database (`send-todo-pushes`) works out each
   member's to-do list with `member_todos`, which calls the same functions as Today, and
@@ -38,6 +41,10 @@ Members turn to-dos, messages and chat group posts off separately in **Your deta
   words. Android shows them in a **Messages** channel. Switches: `push_settings.messages` and
   `push_settings.chat`, read with `my_notification_settings()` and set with
   `set_message_notifications(kind, on)`.
+- Four more `pg_cron` jobs keep the same quiet hours: `send-event-change-pushes` (every minute; an
+  event's changes go 15 minutes after the last one, PUSH-8), `send-approval-pushes` (PUSH-9),
+  `send-birthday-pushes` (9 am in the club's time zone, PUSH-10) and `send-selection-share-pushes`
+  (PUSH-11), each every 5 minutes.
 
 ## What has to be set up once
 
@@ -72,7 +79,6 @@ the database works out what to send.
 
 ## Checking it
 
-In the Supabase SQL editor, `select * from cron.job where jobname in ('send-todo-pushes',
-'send-message-pushes');` shows the jobs, and `select * from cron.job_run_details order by start_time desc limit 5;` its last runs.
+In the Supabase SQL editor, `select * from cron.job where jobname like 'send-%';` shows the jobs, and `select * from cron.job_run_details order by start_time desc limit 5;` its last runs.
 `select * from net._http_response order by created desc limit 5;` shows Expo's replies, including
 any error about missing credentials.

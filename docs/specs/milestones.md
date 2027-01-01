@@ -8,7 +8,7 @@ A club celebrates its people: games played for the club, years with the club, an
 
 HQ has no record of who took the court in each game, and knows nothing from before the club used it. So it suggests, and an admin checks: games come from the team's PlayHQ fixtures since the member was placed in it, less days they were away, plus a starting number the admin enters; years come from a year the admin enters. A child's milestone shows on the whole wall only with a parent's yes, by first name and last initial (CS-17).
 
-The design, Matt's sixteen choices and the mockups: https://claude.ai/artifact/W6YXamkBZLvUaC2iojUDEC (11 December 2026). Part 2 (fitness tests, personal bests and coach-set goals, then open club records for adults) is decided there and not built yet.
+The design, Matt's sixteen choices and the mockups: https://claude.ai/artifact/W6YXamkBZLvUaC2iojUDEC (11 December 2026). Part 2 (fitness tests, personal bests and coach-set goals, then open club records for adults) is decided there and built: [fitness-tests.md](fitness-tests.md).
 
 ## Rules
 

@@ -70,8 +70,7 @@ price claims in these fields; the text has none.
 ## Contact details
 
 - **Email:** pivtmedia@gmail.com.
-- **Website:** the support page, **to confirm** when W9 publishes it (planned
-  `https://firstpass-hq.expo.app/support`).
+- **Website:** the support page, `https://firstpass-hq.expo.app/support` (live).
 - **Phone:** leave blank.
 
 ## Pricing and countries
