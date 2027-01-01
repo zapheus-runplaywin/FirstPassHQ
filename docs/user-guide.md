@@ -860,7 +860,8 @@ Me & Help holds your own things, whatever your role:
   tutorials](#video-tutorials)), then the user guide for each of your roles and, if you're 18 or
   over, **Ask an AI assistant** (see [The user guides](#the-user-guides)).
 - **My account** (how you sign in, and deleting your account), then **Switch club** and
-  **Sign out**.
+  **Sign out**. Signing out is for this phone only: you stay signed in on any other phone or tablet,
+  and in FirstPass Vantage and Vision.
 
 Someone with no Team, Family or Club tab, such as a guest, finds **My squads and teams** here too.
 
