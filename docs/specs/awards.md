@@ -4,7 +4,7 @@
 
 ## Intent
 
-Clubs vote for their awards (best and fairest, rising star, match awards) in the app. Ballots are secret: members see only their own ballot, nobody can see who voted for whom, and only admins see results. Voting is for the people the club chooses, by role; parents don't vote as parents.
+Clubs vote for their awards (best and fairest, rising star, match awards) in the app. Ballots are secret: members see only their own ballot, nobody can see who voted for whom, and only admins see results, with committee members who hold a current check once voting closes. Voting is for the people the club chooses, by role; parents don't vote as parents.
 
 ## Rules
 

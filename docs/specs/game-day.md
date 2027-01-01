@@ -44,7 +44,7 @@ Statisticians and admins see every game. Coaches and managers who may work with 
 - Manual: `vision-follow`
 
 ### GAME-5 Coaches follow a game without a code
-A coach or manager who may see a game (GAME-4) opens it in Vision by choosing it: `follow_game` adds them as a viewer, as many times as they tap, and a finished game still opens after its code has expired. Following counts no failed attempts. The pair code is only for a statistician pairing a second device, and wrong codes are counted.
+A coach or manager who may see a game (GAME-4) opens it in Vision by choosing it: `follow_game` adds them as a viewer, as many times as they tap, and a finished game still opens after its code has expired. Following counts no failed attempts. The pair code is only for a statistician pairing a second device, and wrong codes are counted. In today's apps that second device is a helper's (GAME-6); pairing as a shadow is in the database only (GAME-7).
 - Decided: Matt, 15 November 2026, cross-product review: "drop the Vision pair code for coaches" (#214)
 - Code: `db:follow_game`, `db:pair_game`, `db:new_game_pair_code`
 - Tests: `supabase/tests/follow-game.sql::head coach follows finished game 3 after its code expired`, `supabase/tests/follow-game.sql::twenty taps in a row all work`, `supabase/tests/follow-game.sql::following records no failed attempts`, `supabase/tests/follow-game.sql::misses still count for codes`, `supabase/tests/vision-coach-view.sql::the pair code no longer works for coaches`
@@ -60,7 +60,7 @@ A game takes a second statistician as its helper only once its recorder turns th
 - Manual: `vantage-helper`
 
 ### GAME-7 Shadow streams stay with the statisticians
-A statistician who pairs with the code records as a shadow, on a stream of their own, to check the recording. Coaches, managers and Studio read only the game's main stream, never a shadow.
+A statistician who pairs with the code records as a shadow, on a stream of their own, to check the recording. Coaches, managers and Studio read only the game's main stream, never a shadow. The database does this today, but no screen offers it: Vantage's only way to pair is as a helper (GAME-6).
 - Decided: Matt, 15 October 2026 (#120); Vision tests 13 November 2026 (#210)
 - Code: `db:pair_game`, `db:is_game_member`
 - Tests: `supabase/tests/follow-game.sql::a statistician pairs as a shadow with the code`, `supabase/tests/vision-coach-view.sql::coach never reads the shadow stream`, `supabase/tests/studio-access.sql::Studio never reads a shadow stream`

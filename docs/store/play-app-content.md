@@ -6,8 +6,7 @@ safety form has its own file, [play-data-safety.md](play-data-safety.md).
 
 ## Privacy policy
 
-- **Privacy policy URL:** the public privacy page, **to confirm** when W9 publishes it (planned
-  `https://firstpass-hq.expo.app/privacy`). Text: [public-pages/privacy.md](public-pages/privacy.md).
+- **Privacy policy URL:** the public privacy page, `https://firstpass-hq.expo.app/privacy` (live). Text: [public-pages/privacy.md](public-pages/privacy.md).
 - Matt reads the text before it goes live.
 
 ## App access
@@ -36,7 +35,7 @@ The IARC questionnaire. The category and answers are below; the exact question w
 - **Violence, fear, sexuality, language, controlled substances, crude humour, gambling:** No to
   each.
 - **Does the app allow users to interact or exchange content with other users?** **Yes.** Two
-  ways, both text only:
+  ways:
   - **Messages** from coaches, managers, the committee and admins to whole squads, teams and
     roles. Members can't reply in writing; a message may ask one question with answers the
     sender sets, and members pick one.
@@ -45,9 +44,12 @@ The IARC questionnaire. The category and answers are below; the exact question w
     make or join themselves. Under 18s post only in their own squad's or team's automatic group
     while one of its coaches is in it, and read only in other groups. Every post in a group
     with a child in it is copied to the child's verified parents, and a child with no verified
-    parent linked can't see or post in groups until one is.
-  - There are no direct messages, no feeds, no photo profile pictures (only an emoji from a set list), no likes and no following, and
-    no way to contact a member outside the club's own squads, teams and roles. For under 18s
+    parent linked can't see or post in groups until one is. An admin can also turn on reactions (one of
+    a set list of emoji) and photos and files (photos, PDF, Office and text files; never video or
+    sound). Both start off, and are left out of every group with a member under 18 in it unless the
+    admin chooses otherwise.
+  - There are no direct messages, no feeds, no photo profile pictures
+    (only an emoji from a set list), no likes and no following, and no way to contact a member outside the club's own squads, teams and roles. For under 18s
     every message and group post is copied to their parents (user guide, Messages and Chat
     groups; `docs/security/privacy-and-social-media-assessment-2026-10-13.md`, section 2).
 - **If the questionnaire asks how users' content is moderated or reported** (the wording is
@@ -119,8 +121,8 @@ The IARC questionnaire. The category and answers are below; the exact question w
 
 ## Account deletion
 
-Asked in the Data safety form. The link is the public delete page, **to confirm** when W9
-publishes it (planned `https://firstpass-hq.expo.app/delete-account`). Text:
+Asked in the Data safety form. The link is the public delete page,
+`https://firstpass-hq.expo.app/delete-account` (live). Text:
 [public-pages/delete-account.md](public-pages/delete-account.md).
 
 ## Support email for the store

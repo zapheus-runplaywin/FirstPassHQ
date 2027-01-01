@@ -8,7 +8,7 @@ Clubs ask their athletes to give time back to the club and its community each se
 
 It is a record between an athlete and the committee, not a leaderboard: athletes never see each other's hours, and coaches and managers see totals only. Under 18s are treated like everywhere else: their verified parents see and can act for them, and nobody approves their own or their own child's hours.
 
-The design, with the eleven choices Matt accepted, is at https://claude.ai/artifact/GKLozeZeoef3Y3TZxoURNn. It has three parts. Part 1, the tracker, is CH-1 to CH-8. Part 2, opportunities the committee posts and athletes sign up to, is CH-10 to CH-16. Part 3 (calendar, waiting list, report, videos) is decided and not built (CH-9).
+The design, with the eleven choices Matt accepted, is at https://claude.ai/artifact/GKLozeZeoef3Y3TZxoURNn. It has three parts. Part 1, the tracker, is CH-1 to CH-8. Part 2, opportunities the committee posts and athletes sign up to, is CH-10 to CH-16. Part 3, the waiting list, the calendar and the season's report, is CH-17 to CH-19. An admin's reminder, adjusting hours by hand and who the hours apply to came after (CH-20 to CH-22). What is left is in CH-9.
 
 ## Rules
 
@@ -79,12 +79,13 @@ Community hours opens on the athlete's hours against their goal, with what is le
 - Guide: [Community hours](../user-guide.md#community-hours)
 
 ### CH-9 What is decided and not built
-Community hours aren't in the club's keep periods yet: until they are, logs and sign-ups stay until the athlete's account is deleted, and go with it; opportunities and the record of reminders stay. The how-to videos for community hours are made with the other role videos, not here.
+Community hours aren't in the club's keep periods yet: until they are, logs and sign-ups stay until the athlete's account is deleted, and go with it; opportunities and the record of reminders stay. The how-to videos are built, with the other role videos (DOC-12).
 - Decided: Matt, 11 December 2026, community hours design, choices 10 and 11 and the build order; opportunities built the same day (CH-10 to CH-16); the waiting list, calendar and report built 12 December 2026 (Matt, "Go for part 3"; CH-17 to CH-19)
 - Superseded: until part 2 was built on 11 December 2026 this rule also listed opportunities and sign-ups as decided and not built
+- Superseded: until the videos were built on 14 December 2026 (#460) this rule also listed how-to videos as not built
 - Superseded: until part 3 was built on 12 December 2026 this rule also listed opportunities on the calendar, a waiting list and a community hours report as decided and not built
 - Tests: not testable: decided, nothing built
-- Not built: a keep period for community hours under Record keeping (choice 11: the same as goals and attendance); how-to videos (DOC-12).
+- Not built: a keep period for community hours under Record keeping (choice 11: the same as goals and attendance).
 
 ### CH-10 The committee and admins post opportunities
 With Community hours on, committee members with a current Working With Children Check and admins post an opportunity: what it is, where, one day with a start and finish in the club's time, the hours each athlete is given (half hours, up to 24), the places (1 to 500, or no limit) and optional details. It must start in the future. Until it starts they can change it, but not drop the places below those taken; they can cancel it until it finishes, which is kept and shown as cancelled and gives nobody hours. Nobody else posts, changes or cancels: not coaches, managers, athletes or parents. Everyone with Community hours reads the list: what's coming up and what finished in the last 30 days.
