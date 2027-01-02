@@ -1,4 +1,4 @@
--- Tests for 20270102210000_rehab_exercises.sql: exercises a physio sets on an
+-- Tests for 20270102230000_rehab_exercises.sql: exercises a physio sets on an
 -- injury, or the family adds from an outside physio (INJ-20 to INJ-23). Run on
 -- a database with the migrations and seed-members.sql loaded. Prints one line
 -- per check.
