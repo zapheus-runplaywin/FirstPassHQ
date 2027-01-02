@@ -18,7 +18,11 @@ Before a build, EAS copies the project folder to its build servers. When an
 - the Firebase file app.json names (android.googleServicesFile) is in the
   repository, or Android builds fail;
 - nothing in src/ or app.json loads a file from a folder that is left out;
-- what is left stays small, so the next large folder is noticed.
+- what is left stays small, so the next large folder is noticed;
+- the Beta build workflow checks out a whole copy of the repository. EAS
+  clones that copy first, and git can't clone one fetched with a filter: every
+  build stopped with "git clone ... exited with non-zero code: 128" on
+  2 January 2027.
 
 It also checks a few broken .easignore files are caught. Run by the "Tests"
 workflow."""
@@ -34,6 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EASIGNORE = ROOT / '.easignore'
 GITIGNORE = ROOT / '.gitignore'
+BETA_BUILD = ROOT / '.github' / 'workflows' / 'beta-build.yml'
 
 # What a build reads from outside src/ and assets/.
 NEEDED_FILES = [
@@ -138,6 +143,15 @@ def firebase_file_problems(app_json: str, tracked: list[str]) -> list[str]:
     return []
 
 
+def checkout_problems(workflow: str) -> list[str]:
+    """A build's checkout must hold every file of its commit, or EAS can't clone it."""
+    return [
+        f'beta-build.yml checks out with "{line.strip()}", so EAS cannot clone the copy and every build fails'
+        for line in workflow.splitlines()
+        if re.match(r'\s*(filter|sparse-checkout):', line)
+    ]
+
+
 def app_sources(tracked: list[str]) -> dict[str, str]:
     sources = {'app.json': (ROOT / 'app.json').read_text()}
     for path in tracked:
@@ -159,6 +173,7 @@ def main() -> int:
         problems(gitignore, easignore, tracked)
         + loads_from(LEFT_OUT_FOLDERS, app_sources(tracked))
         + firebase_file_problems((ROOT / 'app.json').read_text(), tracked)
+        + checkout_problems(BETA_BUILD.read_text())
     )
     for problem in found:
         print(f'FAIL: {problem}')
@@ -224,6 +239,13 @@ def main() -> int:
         failures += 1
     else:
         print('PASS: a Firebase file in the repository is fine')
+
+    for line in ('filter: blob:none', 'sparse-checkout: |'):
+        if checkout_problems(f'        with:\n          {line}\n'):
+            print(f'PASS: catches a build checked out with {line}')
+        else:
+            print(f'FAIL: does not catch a build checked out with {line}')
+            failures += 1
 
     if size_problems(tracked[:50], 1):
         print('PASS: catches an upload over the size limit')
