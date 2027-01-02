@@ -72,8 +72,9 @@ The database and the app use the club's day (CLUB-6), never the UTC day or Perth
 ### ENG-11 No secrets or real club data in a repository
 No key, token, password, `.env` file, signing file or real member's data is committed to any FirstPass repository; screenshots and fixtures use sample people only. Supabase anon keys are public by design, so row level security is what protects each club's data. A build uploads the app, never `.env` or signing files.
 - Decided: Matt, 22 November 2026 (repositories made public after a full secrets scan)
-- Code: `.gitignore`, `.easignore`
-- Tests: none: no secret scan runs on a branch (the build upload test checks only what a build sends to Expo)
+- Code: `.gitignore`, `.easignore`, `scripts/check-secrets.py`
+- Tests: `scripts/test-check-secrets.py`, `scripts/test-build-upload.py`
+- Tests: none: no check yet for real members' data in screenshots or fixtures, or for secrets in the other FirstPass repositories
 
 ### ENG-12 Pull requests say what they change and how it ships
 A pull request describes what changed and why, lists any spec rules it changes under **Spec changes** (docs/specs/README.md), includes screenshots when it changes a screen, updates the user guide for anything a member sees (DOC-1), and says whether the change goes out as an OTA update or needs a new build, and what must run first (REL-1).
