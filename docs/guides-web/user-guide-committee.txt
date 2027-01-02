@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for committee members
 
-Build 1475 · App 1.0.0 · 27 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1542 · App 1.0.0 · 2 January 2027. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1475**, and so do Find your club, the sign-in screen and the foot of
-**Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
+**Version 1.0.0 (23) · Build 1542**, and so do Find your club, the sign-in screen and the foot of
+**Me & Help** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1475** is the build of the club's app code. It matches the "build 1475" on the guides and
+- **Build 1542** is the build of the club's app code. It matches the "build 1542" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -94,7 +94,7 @@ company's logo beside the words.
 
 ### Belonging to more than one club
 
-If you're in two clubs that both use FirstPass HQ, tap **Switch club** in **Me** (at the
+If you're in two clubs that both use FirstPass HQ, tap **Switch club** in **Me & Help** (at the
 foot of the screen while you're waiting to join) and enter the other club's code. You ask to join each club separately, and each club only
 sees what you do in that club. After that, **Switch club** lists **Your clubs**: tap one to go
 straight back to it. The app stays signed in to each club, so switching doesn't need another
@@ -106,7 +106,7 @@ goes straight into that club as before. Tapping a notification still opens the c
 
 If you'd rather not be asked each time, turn on **Remember my choice** under **Your clubs** before
 you tap a club: the app then opens straight into that club. To change clubs after that, tap
-**Switch club** in **Me**, as the note on the screen says. **Switch club** still shows the
+**Switch club** in **Me & Help**, as the note on the screen says. **Switch club** still shows the
 list with **Remember my choice** on; pick another club with it on to remember that one instead, or
 turn it off before you pick to be asked again each time. Removing the remembered club from the list
 turns it off too.
@@ -117,7 +117,7 @@ were in that club, so it shows even without a connection. A club you haven't sig
 phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
 Perth Pumpkins).
 
-[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in Me, and another club]
+[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in Me & Help, and another club]
 
 To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
 TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
@@ -295,9 +295,9 @@ If you have more than one of Team, Family and Club, such as an admin who coaches
 is also a parent, each has its own button in the row, so you go between them in one tap and see
 each one's count.
 
-**Me** has your own things, safety, help and your account. It has no button in the row: tap your
+**Me & Help** has your own things, safety, help and your account. It has no button in the row: tap your
 name at the top of **Today**, with your picture or initials before it, to open it, and **‹ Today** at the
-top of Me to go back.
+top of Me & Help to go back.
 
 - **Raise a concern** is at the top right of every tab, for anyone signed in (see Raising a
   concern).
@@ -311,7 +311,7 @@ top of Me to go back.
 
 [Screen: An athlete's Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom]
 [Screen: A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people]
-[Screen: An athlete's Me: Your details, Your picture, Daily check-in and Your tasks]
+[Screen: An athlete's Me & Help: Your details, Your picture, Daily check-in and Your tasks]
 
 #### Today
 
@@ -321,7 +321,7 @@ the top:
 - **The club's logo, the date and Raise a concern.**
 - **Hi, and your name**, with your roles and any titles under it (see Your preferred
   name). Your picture or initials before it and the arrow after it say it opens
-  **Me**: tap anywhere on it for your own things, Help and your account.
+  **Me & Help**: tap anywhere on it for your own things, Help and your account.
 - **Anything that can't wait.** A notice when one of your roles is paused or about to pause, with
   **Add your card**; **Confirm who you are**, with your 6-digit code, for a parent or guardian not
   yet verified; and, for the people who handle concerns, the **Safeguarding** panel: the concerns
@@ -536,11 +536,11 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   see **My squads and teams** only when they're in a squad or team, for example as a coach too,
   and then it's in their Team tab.
 
-#### Me
+#### Me & Help
 
-Me holds your own things, whatever your role:
+Me & Help holds your own things, whatever your role:
 
-- **Your picture, name and roles**, then **Your details** (see Your preferred name)
+- **Your details** (see Your preferred name)
   and **Your picture** (see Your picture).
 - **Your own cards**: **Daily check-in** for athletes, **Surveys** when you have one to answer
   or have answered one, your own **Integrity training**, and **Selection** while your squad or
@@ -555,11 +555,12 @@ Me holds your own things, whatever your role:
   tutorials), then the user guide for each of your roles and, if you're 18 or
   over, **Ask an AI assistant** (see The user guides).
 - **My account** (how you sign in, and deleting your account), then **Switch club** and
-  **Sign out**.
+  **Sign out**. Signing out is for this phone only: you stay signed in on any other phone or tablet,
+  and in FirstPass Vantage and Vision.
 
 Someone with no Team, Family or Club tab, such as a guest, finds **My squads and teams** here too.
 
-[Screen: The end of Me: Safety, with Raise a concern with the club, a Call 000 button and the helplines, then Help, My account, Switch club and Sign out]
+[Screen: The end of Me & Help: Safety, with Raise a concern with the club, a Call 000 button and the helplines, then Help, My account, Switch club and Sign out]
 
 ### The user guides
 
@@ -568,7 +569,7 @@ physios, statisticians, committee members, admins, temporary helpers and guests.
 started, what everyone can do, that role's own part and the child-safety parts written for that
 role.
 
-- **Where**: **Help** in **Me** has a row for each role you hold, such as
+- **Where**: **Help** in **Me & Help** has a row for each role you hold, such as
   **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
   are still for the roles you hold. A guest has the **Guide for guests**.
 - **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
@@ -599,7 +600,7 @@ role.
 Every person in the guides is made up, and opening one tells nobody at the club: the app sends
 nothing about you with it, and records nothing.
 
-[Screen: Help in Me for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each]
+[Screen: Help in Me & Help for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each]
 
 ### Video tutorials
 
@@ -674,14 +675,42 @@ and managers running a tour roster. Coaches get three: bringing athletes in for 
 an athlete in for a game, and score cards after each match. The committee gets the playing up
 report, and admins three: setting up a tour, competitions and playing up, and nominations and
 score cards.
+While **Injuries** is on, everyone with a part in one (athletes, parents and guardians, coaches,
+managers, physios, the committee and admins) gets a longer process guide, **How injuries work**. It
+goes from the report to the physio confirming it, a knock to the head, staying up to date while
+they recover, both ways to be cleared to play, and who can see it all along the way.
+While **Tours** is on, everyone with a part in one (athletes, parents and guardians, coaches,
+managers, physios and admins) gets **Running a team tour**. It follows one made-up team for five days
+away: setting up the tour, who's going, listing the jobs and sharing them out, skipping what nobody
+needs, someone who can't do their job, and what happens after they get home.
+While **Session plans** is on, everyone who writes or reads plans (athletes, parents and guardians,
+coaches and admins) gets **How session plans work**. It goes from starting a plan and choosing who
+sees it to updating it after the session, using it again and the admins' report.
+While **Season KPIs** is on, athletes, parents and guardians, coaches, managers, the committee and
+admins get **How season KPIs work**. It follows one team through a season, from the first talk to the
+result, and shows how a coach helps an athlete improve, a head coach develops an assistant, and the
+committee supports its head coaches and managers.
+While **Game goals** is on, everyone who sets or reads goals (athletes, parents and guardians, coaches
+and admins) gets **How game goals work**. It follows one made-up team for a week: the team's goals and
+each athlete's own, a goal from the coach, the game, saying how it went, the coach's comments and the
+next game.
+Every member but temporary helpers gets **Keeping children safe**, and all of them except athletes also
+get **Working With Children Checks**, which comes first. They are two parts of one process guide to how
+HQ helps a club look after children. The first goes from who needs a check to looking at each card,
+reminders, a notice from the Screening Unit and the committee's report. The second goes from the club's
+Child Safety Officer and checked parents to messages, raising a concern and following it up. Both are
+general information, not legal advice.
 While **Selections** is on, everyone with a part in it (athletes, parents and guardians, coaches,
-managers, the committee and admins) gets two longer process guides. **How selections work** goes
+managers, the committee and admins) gets three longer process guides. **How selections work** goes
 from the first trial date to named teams, with every round in HQ. **Selections after your trials**
-is for a club that runs its trials outside HQ and starts once the squad is chosen. For each step
-they say what happens, who does it, who can see it and what is kept, then show it in the app.
-They show one way to run selections; your club may do it differently.
+is for a club that runs its trials outside HQ and starts once the squad is chosen. **Selections from
+expressions of interest** is for athletes who register their interest and are assessed in the games
+they already play. For each step
+the process guides say what happens, who does it, who can see it and what is kept, then show it in the app.
+The selections, tours and game goals ones show one way to do it; your club may do it differently. Admins also get **Setting up a
+tablet for a guest selector**, a short video on selector mode, from adding the guest to logging out.
 
-- **Where**: at the top of **Help** in **Me**, the **Video tutorials** card opens the list. Where
+- **Where**: at the top of **Help** in **Me & Help**, the **Video tutorials** card opens the list. Where
   there are videos for more than one group, they're under **For everyone**, **For athletes and parents**, **For staff and volunteers**, **For coaches**,
   **For athletes**, **For captains**, **For managers**, **For parents and guardians**, **For physios**, **For the Head Physio**, **For Child Safety Officers**, **For Complaints Managers**, **For WWC Registration Officers**, **For statisticians**, **For guests**, **For the committee** and **For admins**, and you see only the groups for the roles you hold and
   for a title you hold: **For captains** is for a captain or vice captain of a team you play in,
@@ -715,7 +744,7 @@ They show one way to run selections; your club may do it differently.
 
 Like the guides, the videos are on the web for anyone, and watching one tells nobody at the club.
 
-[Screen: Help in Me with the Video tutorials card first, above the user guides] [Screen: Video tutorials for a coach: For everyone first, with Play all, from video 1 and its videos] [Screen: A coaches' video playing in the app: Video 1 of 13, Previous and Next, what's up next, and the playlist] [Screen: The end of an admin's Video tutorials: one row for each other role's videos, under For other roles]
+[Screen: Help in Me & Help with the Video tutorials card first, above the user guides] [Screen: Video tutorials for a coach: For everyone first, with Play all, from video 1 and its videos] [Screen: A coaches' video playing in the app: Video 1 of 13, Previous and Next, what's up next, and the playlist] [Screen: The end of an admin's Video tutorials: one row for each other role's videos, under For other roles]
 
 ### Using HQ on a tablet
 
@@ -727,7 +756,7 @@ just use the extra room so there's less scrolling:
 - **Upright**, Today is one column, as on a phone, and the cards in Team, Family and Club sit
   two a row.
 - **On its side**, Today puts Next up and the rest of the week on the left and Needs you on the
-  right, and the cards in Team, Family and Club sit three a row. **Me** has your own things on the
+  right, and the cards in Team, Family and Club sit three a row. **Me & Help** has your own things on the
   left, and Safety, Help and your account on the right.
 - **On its side, a child's page** puts their week on the left, with **Can't make it** beside each
   session and how it's going under it, and everything you open for them on the right: their
@@ -822,7 +851,7 @@ with the club's items (see Today).
 - **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
   when you've finished it. The note under the button says it: marking it done there deletes the
   task, so it won't come back.
-- **See them all**: tap **Your tasks**, on Today or in Me, for everything still to do and the last 30 you ticked off.
+- **See them all**: tap **Your tasks**, on Today or in Me & Help, for everything still to do and the last 30 you ticked off.
   Tap a ticked-off task's circle to put it back on your list, or **Delete done tasks** (then
   **Delete them**) to clear them. **Add a task** is at the top of this screen too.
 
@@ -839,7 +868,7 @@ mark them done from the task, clear your done tasks, or delete your account.
 ### Your preferred name
 
 Today greets you by your first name. To be called something else, such as a nickname, tap **Your
-details** in **Me**, enter your **Preferred name** and tap **Save**. Leave it
+details** in **Me & Help**, enter your **Preferred name** and tap **Save**. Leave it
 blank to go back to your first name. Admins still see your full name, with your preferred name on
 your member page, and can search for you by either.
 
@@ -874,7 +903,7 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 ### Your picture
 
 Until you pick a picture, a circle with your initials (from your first and last name) shows before
-your name on **Today** and **Me**, and beside your name in **Messages** and chat groups. You can
+your name on **Today**, and beside your name in **Messages** and chat groups. You can
 pick an emoji to show there instead: it shows bigger, with no circle round it. Tap your name on
 **Today**, then **Your picture**, and tap one of the 104 emoji (animals, sport, nature, transport and a
 few things). It saves straight away. **Take my picture away** goes back to your initials.
@@ -911,7 +940,7 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   that **There's something new in Selections**, never whose it is or what it says.
 - If you belong to more than one club, tapping a notification opens the club it came from.
 
-To stop them, tap **Your details** in **Me** and turn off **To-do
+To stop them, tap **Your details** in **Me & Help** and turn off **To-do
 notifications**. It saves straight away and only changes your own notifications. If your phone is
 blocking notifications from the app, Your details says so and **Open phone settings** takes you
 there to allow them.
@@ -1260,7 +1289,7 @@ The committee and admins send surveys to everyone, a role, or a squad or team. C
 managers send surveys and quick polls to their own squads and teams, and captains and vice captains
 send polls to their own team, for example to find a night everyone is free. A survey you need
 to answer shows in your to-do list until you answer it or it closes, and the **Surveys** card in
-**Me** counts how many are waiting.
+**Me & Help** counts how many are waiting.
 
 [Screen: Today with a survey to answer under Needs you]
 
@@ -1454,7 +1483,7 @@ In a club without squads the list is called **My teams**.
 ### Club awards
 
 If the club has turned on awards, when it runs an award vote that includes you, it appears in your to-do list and on the
-**Awards** card in the **Team** tab (in **Me** if you have no Team tab) once voting opens. The card
+**Awards** card in the **Team** tab (in **Me & Help** if you have no Team tab) once voting opens. The card
 shows only while a vote or nomination is open to you, and goes when it closes. An admin can set a day for voting to open; until then you don't
 see the award at all, and the app won't take a vote for it. Who can vote depends on the award: for example, every member votes for Volunteer
 of the year, and athletes vote for their own team's Players' player. When an award has a winner for
@@ -1511,7 +1540,7 @@ shows until an admin approves it, and there's nothing to like, share or reply to
 - **Members under 18** see the same wall as everyone else, except club records, which they never
   see (see Club records).
 - **Leaving the wall.** If you're 18 or over, **On the milestones wall** under **Milestones** on
-  **Your details** (in Me) is on to start. Turn it off and nothing of yours is suggested or shown,
+  **Your details** (in Me & Help) is on to start. Turn it off and nothing of yours is suggested or shown,
   even to you; turn it back on to return. It saves as you change it.
 - Guests, temporary helpers and someone whose only role is Studio don't see the wall.
 
@@ -1773,7 +1802,7 @@ see the roster. Nobody else does. There are no comments or replies on a job.
 
 ### Raising a concern
 
-**Raise a concern** is at the top of every tab, under **Safety** in **Me**, and on the one
+**Raise a concern** is at the top of every tab, under **Safety** in **Me & Help**, and on the one
 screen people see before they're approved. It's for anyone signed in: athletes, parents,
 coaches, guests and people still waiting for approval. Use it for anything that worries you about a
 child or about how someone at the club behaves. You don't need to be sure. The same link is on the
@@ -1818,7 +1847,7 @@ looked into or Closed. Quote the reference if you talk to the club about it.
 
 ### Deleting your account
 
-**My account**, near the end of **Me**, shows the Apple or Google account you sign in
+**My account**, near the end of **Me & Help**, shows the Apple or Google account you sign in
 with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
 be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
 which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
@@ -2276,27 +2305,41 @@ Suggesting an event for a club calendar).
 If the club uses Selections, an admin can make you the auditor of a selection round.
 **Selection audits** then shows on **Today** (and in **Club**, under Season): it names the round
 if you audit one, or counts them and opens the list. You can read everything in the rounds you
-audit and change nothing. Once a round has finished you have one job: sign it off.
+audit and change nothing. Once a round has finished, or the head coach proposes a squad or team from it,
+you have one job: check it and sign it off.
 
 1. Tap **Selection audits**, then the round.
 2. **Athletes** lists each athlete with how many observations and selectors they have, how many
-   summaries are signed, and whether feedback was shared. Tap an athlete for three tabs:
-   **Observations** (all of it against the criteria, then each one), **Summaries** (every selector's
+   summaries are signed, and whether feedback was shared. Tap an athlete for four tabs:
+   **Compare** (what each selector signed beside what the head coach told the athlete, and the place they
+   were proposed and confirmed for), **Observations** (all of it against the criteria, then each one), **Summaries** (every selector's
    own signed summary, with their internal notes and the signing history) and **Shared with
    athlete** (the head coach's words, which parts of their summary went with them, when it was first
    read, and every sharing and taking back). A draft only shows that one exists.
-3. **Report** builds the round's Selection audit report. Its first part, **Things to check**, counts
+3. **Squad and teams** shows what the head coach proposed: which selectors agree, with the reason from anyone
+   who doesn't, then each athlete's place beside what every selector recommended. Anyone where no other selector agrees
+   with the head coach is listed first, under **Head coach's view differs from the other selectors**, with
+   the head coach's reason. That can be a fair difference of opinion, so check the reason against what was
+   signed. Several from one head coach, or one with a family, school or club connection, is worth raising. If an admin changed a place
+   when they confirmed it, both show. Anything proposed before is kept under **Proposed before**.
+4. **Report** builds the round's Selection audit report. Its first part, **Things to check**, counts
    what isn't as it should be: athletes with nothing written about them, observations written late
    or with no evidence, summaries not signed, athletes with no feedback, and dates missed. The rest
    is the detail, including which criteria set and version
    the round used, every change to the round, and its auditors, and **Selectors** shows who has been a
    selector or auditor, with who added or removed each and when.
-4. **Sign off** opens once the round's last day has passed, or it is closed, and **Sign off your
-   audit** is in your to-dos until you do. Choose **No concerns** or **Something to follow up**, add
+5. **Sign off** opens once the round's last day has passed, it is closed, or a squad or team is proposed,
+   and **Sign off your audit** is in your to-dos until you do. First say whether what the head coach told
+   athletes, and the squad or team, fit what the selectors signed. Something that doesn't fit always goes to
+   the admins to follow up. Otherwise choose **No concerns** or **Something to follow up**, add
    a note (needed for something to follow up), tap **Sign off**, then **Sign now**. Don't name an
    athlete: the admins and the committee read it, and the app refuses a note with an athlete's name
    in it. An admin is told about anything to follow up and writes how it was followed up, which you
    see here. You can sign again if something changes; each sign-off is kept.
+
+An admin is warned if they go to confirm a squad or team you haven't signed off since it was proposed, but
+they can still confirm it. You're asked to sign again when a squad or team is proposed after you signed, or
+an admin changes it, so your sign-off covers who was picked.
 
 On a tablet the athletes, and each selector's summary of an athlete, sit side by side.
 
@@ -2305,9 +2348,11 @@ left out. Opening an under 18's assessment is recorded in their record views. Yo
 soon as an admin takes you off, or if your check lapses.
 
 [Screen: An auditor's round: athletes with their counts, and the read-only line]
+[Screen: Compare: what each selector signed, what the athlete was told and their place]
+[Screen: Squad and teams: who agrees, and each place beside what every selector recommended]
 [Screen: An athlete's signed summaries, as the round's auditor reads them]
 [Screen: The audit report as its auditor opens it, with Things to check first]
-[Screen: Signing a finished round off: Something to follow up, with a note that names no athlete]
+[Screen: Signing a round off: whether what athletes were told and the team fit what was signed, with a note that names no athlete]
 
 ## 4. Coaches
 
@@ -2381,7 +2426,7 @@ straight away.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Your profile and squads | You, the people in your squads and teams (names and positions only), and admins. Your name also shows to anyone choosing who a concern is about if you're a coach, manager, physio, committee member, admin or temporary helper, and on absences you report. The committee and admins see every athlete's name on the whole-club register, attendance histories and absences, every coach's and manager's name under Season KPIs, and the name of everyone who must complete a training course. |
 | Preferred name and title | You and admins; your preferred name then shows wherever your name does.                                                 |
-| Your picture (an emoji; initials otherwise) | Wherever your name shows beside it: your own Today and Me, and Messages and chat groups for people who get your messages. A member under 18's shows only while the club has turned on **Emoji pictures for under 18s**. |
+| Your picture (an emoji; initials otherwise) | Wherever your name shows beside it: your own Today, and Messages and chat groups for people who get your messages. A member under 18's shows only while the club has turned on **Emoji pictures for under 18s**. |
 | Searching the club's members by name or email | Admins only: from the search at the top of their Club tab, and in the Members list. Nobody else can search the club's members, and the Club tab's search only looks through what is in the admin's own tab. |
 | To-do notifications     | Only you, on the phones you're signed in on. They name the to-do but never injury details or reviewers' notes. Your on/off choice is yours alone. |
 | Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
@@ -2432,9 +2477,10 @@ straight away.
 | Selections: the round | An athlete in an open round, and the verified parents of one under 18, see its phase and round number, its criteria, the name of the criteria set and the dates the club chooses to share, never a count or who the selectors are. The selectors also see the round's description, if an admin wrote one, and for each athlete two attendance counts (sessions held in the round and sessions marked at, never an absence or its reason). A selector who can assess an athlete also sees that athlete's own stats from recorded games, and their checked test results, from the days of the round (no lifts for an under 18, no body weight). A round keeps the athletes who were in it when they leave the squad, for the same people to read. |
 | Selections: what is shared with the athlete | The head coach of the round's squad or team writes the feedback (never for their own child), and it is theirs alone while a draft. They can also release chosen parts of their own signed summary: the steps for the criteria groups they pick, strengths, development priorities and, only if ticked, comments and recommendation; never an observation, evidence or another selector's summary. Once shared, the athlete and the verified parents and guardians of one under 18 read it at the same moment, in open and closed rounds, until the head coach takes it back or, for a summary, reopens it. The round's selectors read it too, and its auditors see what was released. Nobody can reply. Admins see whose was shared, when, by whom, which parts and whether it was read, never what it says. |
 | Selections: internal notes | Kept by a selector beside the criteria in their summary. Read by that selector, by the other selectors once they have signed their own, and by the round's auditors. Admins see only one count per round. Never read by the athlete or parents, never released and never in the PDF. |
-| Selections: a proposed squad or team | The round's head coach and the admins only, as names and places, until an admin confirms it. |
+| Selections: a proposed squad or team | The round's head coach and the admins, as names and places, until an admin confirms it. The round's other selectors once they have signed for every athlete, and its auditors, each never their own child. Whether each selector agrees, and why not, is read by the head coach and the auditors; admins and the committee get how many. Why the head coach decided something no other selector recommended is read by the head coach and the auditors only; the committee gets how many times. |
 | Selections: the auditors | Committee members with a current check, chosen for the round by an admin and never one of its selectors. They read everything in the round and change nothing, never their own child's, and each opening of an under 18's is in their record views. What they write when they sign the round off names no athlete. Admins and the round's auditors read it, and it goes in the report an admin shares with the committee. |
 | Selections: what admins see | The criteria sets and each set's history, the rounds, the selectors and the counts, and who has signed which summaries and when. They build the Selection audit report (counts and dates, never a rating, evidence, recommendation or criterion), and the season's Selection register and report for the committee (counts, dates and the names of selectors and auditors; no athlete named). An admin reads an assessment or a summary only if they are one of that round's selectors. |
+| Selections: club tablets | Admins, and the round's auditors: which guest had a tablet, which admin started it, when, how it ended and how many summaries were signed on it. Never what was written, or anyone's PIN. The tablet itself opens that one round, as that guest, and nothing else. |
 | Consents for a child    | The athlete, their parents or guardians and admins, with every consent given and withdrawn. Only a verified parent or guardian can give or withdraw one. FirstPass Studio sees only whether an athlete of a streamed game may be named with their own stats. |
 | Club milestones | Only once an admin approves each one, while the club has Milestones on. An adult's: every approved member with a role (not guests, temporary helpers or Studio on its own), unless they left the wall. A child's (under 18): the same people, only with a verified parent's yes, by first name and last initial. Members under 18 see the same wall as adults. What HQ counted, the year a member started and their games before HQ: admins only. Nobody can like, share or reply. |
 | Tests and personal bests | While the club has Tests and records on: the athlete, their current coaches (with a current check, not stood down) and admins; for an athlete under 18, their verified parents and guardians too; and, while the club uses Selections, the selectors of a round the athlete is in, for checked results from the days of the round only, never their own child's. Never teammates, other athletes, managers, physios or the committee, and nothing is ranked. No body weight is taken or shown; an adult's lift may carry a ratio for body weight, seen like the result. A coach's or admin's opening of an under 18's tests is in their record views. Kept like game goals under Record keeping. |
@@ -2499,9 +2545,9 @@ them.
 
 Anyone signed in can raise a concern, and can hide their name (see Raising a
 concern). **Raise a concern** is at the top of every tab, so it is one tap
-away wherever a member is, and it is also under **Safety** in Me, on the one screen people
+away wherever a member is, and it is also under **Safety** in Me & Help, on the one screen people
 have before they're approved, on the check-in screen, and on any injury or message. The club's
-safeguarding contacts and the helplines are listed under **Safety** in Me too, without
+safeguarding contacts and the helplines are listed under **Safety** in Me & Help too, without
 opening the form. It goes to the
 club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
 they were named from the list (a concern can name up to 10 people), and never to their parents
@@ -3109,8 +3155,8 @@ decided on its own; until then the club keeps doing it the way it does now.
   The criteria sets, the selectors and auditors,
   selectors' observations, each selector's signed summary of each athlete, the round's dates with reminders, what athletes and parents see of the
   criteria and dates, feedback and summary parts the head coach shares with athletes and parents with when each was
-  shared and read, an audit report and a season register are in the app when the club turns on selection
-  assessments; admins name teams in the app (see Squads, teams
+  shared and read, an audit report and a season register are in the app when the club turns on
+  Selections; admins name teams in the app (see Squads, teams
   and selections), and coaches and the committee declare conflicts of
   interest each season when the club uses the registers (see Policy and conflict
   registers); the rest stays with the club's own selection policy

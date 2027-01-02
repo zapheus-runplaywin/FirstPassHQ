@@ -4,9 +4,9 @@ activity-guardian	record-access	MODE=activity	activity-guardian	0	1400
 admin-absence-reasons	absence-reasons		admin-absence-reasons	0	1400
 admin-assessments	assessments	MODE=admin	admin-assessments	0	1400
 admin-assessments-audit	assessments	MODE=admin	admin-assessments-audit	0	1400
-admin-assessments-audit-criteria	assessments	MODE=admin	admin-assessments-audit-criteria	1552	1400
-admin-assessments-audit-feedback	assessments	MODE=admin	admin-assessments-audit-feedback	3244	1400
-admin-assessments-audit-selectors	assessments	MODE=admin	admin-assessments-audit-selectors	2492	1400
+admin-assessments-audit-criteria	assessments	MODE=admin	admin-assessments-audit-criteria	1932	1400
+admin-assessments-audit-feedback	assessments	MODE=admin	admin-assessments-audit-feedback	3624	1400
+admin-assessments-audit-selectors	assessments	MODE=admin	admin-assessments-audit-selectors	2872	1400
 admin-assessments-auditors	assessments	MODE=admin	admin-assessments-auditors	0	1400
 admin-assessments-clash	assessments	CLASH=1 MODE=admin	admin-assessments-clash	0	1400
 admin-assessments-close	assessments	MODE=admin	admin-assessments-close	2300	1400

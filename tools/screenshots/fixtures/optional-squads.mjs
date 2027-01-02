@@ -72,6 +72,8 @@ export function handle({ method, path, params, body }) {
   if (table === 'rpc/team_roster') return body.p_team_id === gold.id ? goldRoster : [];
   if (table === 'rpc/season_list') return [{ season: 2026, archived: false, squad_count: 0, team_count: 3 }];
   if (table === 'rpc/physios_get_club_messages') return false;
+  // No proposal waits for an admin: the real function answers null, and the page reads anything else as one.
+  if (table === 'rpc/admin_team_proposal') return null;
   if (table.startsWith('rpc/')) return [];
   return undefined;
 }
