@@ -4,7 +4,7 @@ These specifications are the source of truth for what FirstPass HQ does and why 
 
 They exist so the app can be worked on safely by someone who was not there when the decisions were made. Nothing a decision depends on should live only in a chat, a project note or someone's memory: if it matters, it is here.
 
-<!-- known-gaps: 2 -->
+<!-- known-gaps: 1 -->
 
 ## How to use them
 

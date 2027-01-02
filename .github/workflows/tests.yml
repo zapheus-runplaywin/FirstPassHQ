@@ -151,6 +151,12 @@ jobs:
       - name: The repository stays all rights reserved
         if: ${{ !cancelled() }}
         run: python3 scripts/test-licence.py
+      - name: No secrets, private keys or signing files are committed
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check-secrets.py
+      - name: Secret check catches committed keys, tokens and .env files
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-check-secrets.py
       - name: Reset demo club puts the demo accounts back
         if: ${{ !cancelled() && steps.changed.outputs.tooling == 'true' }}
         run: scripts/test-reset-demo-club.sh
