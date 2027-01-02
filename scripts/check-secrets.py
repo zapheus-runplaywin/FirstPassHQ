@@ -12,6 +12,10 @@ Scope and limits:
 - Checks for secrets, keys and signing files in FirstPass HQ only; it does
   not check screenshots/fixtures for real members' data or scan other
   FirstPass repositories.
+- Name-based secret assignment checks skip unit test files (`__tests__/`,
+  `*.test.*`, `*.spec.*`, `scripts/test-*`) where tests legitimately pass
+  short dummy values; prefixed tokens, PEM keys, `service_role` JWTs and
+  Postgres URLs are still checked in test files.
 - Supabase anon / publishable keys are public by design (ENG-11), so JWTs
   are decoded and flagged only when their payload carries role "service_role".
 """
@@ -73,7 +77,7 @@ NAMED_SECRET_NAMES = (
 )
 
 NAMED_SECRET_RE = re.compile(
-    rf'(?<![A-Za-z0-9_${{])(["\']?)(?P<name>{NAMED_SECRET_NAMES})\1'
+    rf'(?<!\$\{{)(?<![A-Za-z0-9_$])(["\']?)(?P<name>{NAMED_SECRET_NAMES})\1'
     r'(?P<sep>[ \t]*[:=][ \t]*)'
     r'(?P<value>'
     r'"[^"\r\n]*"'
@@ -86,13 +90,20 @@ NAMED_SECRET_RE = re.compile(
     r'(?P<tail>[^\r\n]*)'
 )
 
+# Catches hardcoded shell parameter defaults like ${DEMO_PASSWORD:-<value>}.
+SHELL_DEFAULT_SECRET_RE = re.compile(
+    rf'\$\{{(?P<name>{NAMED_SECRET_NAMES}):?[-=](?P<value>[^}}\r\n]+)\}}'
+)
+
 JWT_RE = re.compile(r'\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{10,}\b')
 
+# Mutually exclusive alternatives in each part prevent exponential backtracking
+# on lines containing many ${...} segments.
 POSTGRES_URL_RE = re.compile(
     r'postgres(?:ql)?://'
-    r'(?:(?:\$\{[^{}]+\})|[^:@/\s\'"`])+:'
-    r'((?:(?:\$\{[^{}]+\})|[^@/\s\'"`])+)@'
-    r'((?:(?:\$\{[^{}]+\})|[^:/\s\'"`])+)'
+    r'(?:\$\{[^{}]+\}|\$(?!\{)|[^$:@/\s\'"`])+:'
+    r'((?:\$\{[^{}]+\}|\$(?!\{)|[^$@/\s\'"`])+)@'
+    r'((?:\$\{[^{}]+\}|\$(?!\{)|[^$:/\s\'"`])+)'
 )
 
 QUICK_TRIGGER_RE = re.compile(
@@ -239,6 +250,11 @@ def text_problems(rel_path: str, text: str) -> list[str]:
                 if is_placeholder_value(val.rstrip('.,;)}')):
                     continue
                 found.append(f"{rel_path}:{lineno}: hardcoded {match.group('name')} value")
+            for match in SHELL_DEFAULT_SECRET_RE.finditer(line):
+                val = unquote(match.group('value')).strip()
+                if is_placeholder_value(val):
+                    continue
+                found.append(f"{rel_path}:{lineno}: hardcoded {match.group('name')} default value")
     return found
 
 

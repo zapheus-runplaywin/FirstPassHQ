@@ -101,10 +101,16 @@ def main() -> int:
           bool(scanner.text_problems('x.sh', 'SUPABASE_' + 'DB_PASSWORD=MyProdDbPass99')))
     check('catches hardcoded EXPO_TOKEN',
           bool(scanner.text_problems('x.yml', 'EXPO_' + 'TOKEN: "k9m2p7q4x8z1w5v3"')))
+    check('catches hardcoded named secret in one-line JSON',
+          bool(scanner.text_problems('x.json', '{"EXPO_' + 'TOKEN": "k9m2p7q4x8z1w5v3"}')))
     check('catches hardcoded PURGE_SECRET',
           bool(scanner.text_problems('x.sh', 'PURGE_' + 'SECRET=9f8e7d6c5b4a3210')))
     check('catches hardcoded DEMO_PASSWORD',
           bool(scanner.text_problems('x.env.example', 'DEMO_' + 'PASSWORD="PumpkinClub2026!"')))
+    check('catches hardcoded shell parameter default for named secret',
+          bool(scanner.text_problems('x.sh', 'pw="${DEMO_' + 'PASSWORD:-PumpkinClub2026!}"')))
+    check('allows empty or variable shell parameter default for named secret',
+          not scanner.text_problems('x.sh', 'a="${DEMO_' + 'PASSWORD:-}"\nb="${DEMO_' + 'PASSWORD:-$FALLBACK}"'))
     check('allows empty named secret assignment',
           not scanner.text_problems('x.sh', 'EXPO_' + 'TOKEN=""\nPURGE_' + 'SECRET='))
     check('allows placeholder named secret assignment',
@@ -134,7 +140,14 @@ def main() -> int:
     check('allows $PGPASSWORD Postgres URL', not scanner.text_problems('x.sh', var_pg))
     check('allows ${PGPASSWORD} Postgres URL', not scanner.text_problems('x.sh', brace_var_pg))
 
-    # 7. Never echoes the secret value in reported problems.
+    # 7. Linear-time guard: many ${...} segments after postgres:// must not backtrack.
+    import time
+    started = time.monotonic()
+    scanner.text_problems('x.sh', 'postgres://' + '${a}' * 200)
+    elapsed = time.monotonic() - started
+    check('long postgres:// line with many ${...} parts finishes quickly', elapsed < 0.5, f'{elapsed:.3f}s')
+
+    # 8. Never echoes the secret value in reported problems.
     reported = '\n'.join(scanner.text_problems(
         'x.ts',
         f'{sb_secret}\n{sentry_token}\n{service_jwt}\n{dollar_pg}\nEXPO_' + 'TOKEN=SecretVal998877',
