@@ -40,6 +40,7 @@ jobs:
   approve-data-loss:
     if: ${{ inputs.allow_data_loss == true }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - name: Only Matt can allow data loss
         env:
@@ -58,6 +59,7 @@ jobs:
     # Runs when data loss wasn't allowed (skipped) or Matt allowed it.
     if: ${{ !cancelled() && (needs.approve-data-loss.result == 'success' || needs.approve-data-loss.result == 'skipped') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     # Falls back to the live token when the test project shares it, so it
     # runs in the production environment too (main only).
     environment: production
@@ -82,6 +84,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # to find the pull request that added each migration
+          filter: blob:none
+          sparse-checkout: |
+            supabase
+            scripts
       - if: steps.test.outputs.ready == 'true'
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
@@ -115,6 +121,7 @@ jobs:
     needs: [approve-data-loss, deploy-test]
     if: ${{ vars.TEST_CLUBS != '' && !cancelled() && (needs.approve-data-loss.result == 'success' || needs.approve-data-loss.result == 'skipped') && needs.deploy-test.result == 'success' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -148,6 +155,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # to find the pull request that added each migration
+          filter: blob:none
+          sparse-checkout: |
+            supabase
+            scripts
       - if: steps.test.outputs.ready == 'true'
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
@@ -179,6 +190,7 @@ jobs:
     # test project took the migrations.
     if: ${{ !cancelled() && (needs.approve-data-loss.result == 'success' || needs.approve-data-loss.result == 'skipped') && needs.deploy-test.result == 'success' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     environment: production
     steps:
       - name: Only Matt can mark a new live project
@@ -193,6 +205,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # to find the pull request that added each migration
+          filter: blob:none
+          sparse-checkout: |
+            supabase
+            scripts
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           # Pinned: the deploy script reads this version's dry-run output. Keep it on the newest release (AGENTS.md).
