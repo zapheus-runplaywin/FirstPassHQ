@@ -174,16 +174,19 @@ afterEach(() => {
  * that pull request (docs/screen-speed.md). Opening the app takes two trips:
  * the member's sign-in details, then everything Today, the hubs and Me show,
  * all at once. Moving to another tab, or opening a page, takes one.
+ *
+ * One more question for everyone since 2 January 2027: the member's own daily
+ * actions, asked beside the rest and only while Daily streaks is on (TODO-8).
  */
 const OPEN_APP: Record<PersonaName, { trips: number; asks: number }> = {
-  athlete: { trips: 2, asks: 48 },
-  minorAthlete: { trips: 2, asks: 48 },
-  // 48 since 23 December 2026: whether it's a child's birthday, asked beside the rest (UI-21).
-  guardian: { trips: 2, asks: 48 },
-  coach: { trips: 2, asks: 50 },
-  manager: { trips: 2, asks: 42 },
-  committee: { trips: 2, asks: 47 },
-  admin: { trips: 2, asks: 63 },
+  athlete: { trips: 2, asks: 49 },
+  minorAthlete: { trips: 2, asks: 49 },
+  // One of them since 23 December 2026: whether it's a child's birthday, asked beside the rest (UI-21).
+  guardian: { trips: 2, asks: 49 },
+  coach: { trips: 2, asks: 51 },
+  manager: { trips: 2, asks: 43 },
+  committee: { trips: 2, asks: 48 },
+  admin: { trips: 2, asks: 64 },
 } as Record<PersonaName, { trips: number; asks: number }>;
 
 const WHO = Object.keys(OPEN_APP) as PersonaName[];
