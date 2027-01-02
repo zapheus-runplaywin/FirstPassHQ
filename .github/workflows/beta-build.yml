@@ -44,6 +44,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     # Reads live secrets, which live only in the production environment (main only).
     environment: production
     defaults:
@@ -62,14 +63,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The whole history, so the build number below matches the build-N tag.
+          # docs/ (~1.5 GB of guides, PDFs and videos) is never uploaded (.easignore).
           fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/
       # Puts "Build N" on the app's opening screen, Find your club, sign-in and
       # home (docs/beta-builds.md, "Which build is this?"). Expo's servers get
       # no git history, so it's worked out here and uploaded with the build.
       - name: Write the build number into the app
         run: node scripts/write-build-info.js
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
       # EAS reads the app config, which needs the config plugins installed.
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefer-offline --no-audit --no-fund
       # --no-wait: the build runs on Expo's servers, so this job finishes as
       # soon as it has started and doesn't use up Actions minutes waiting.
       - name: Build for Android

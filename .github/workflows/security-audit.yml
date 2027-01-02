@@ -20,7 +20,16 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /package-lock.json
+            /.github/known-vulnerabilities.json
+            /scripts/check-cves.py
       - name: Known vulnerabilities
         run: python3 scripts/check-cves.py

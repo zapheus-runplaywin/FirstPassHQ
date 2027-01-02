@@ -43,7 +43,7 @@ Every change includes tests that cover it well enough to make a strong regressio
 - Decided: Matt, 18 October 2026 (#148); every push again 22 November 2026; coverage floor #148; browser tests and script self-tests only when their files change, and the faster suite, Matt, 19 December 2026 ("Let's do them all apart from not running tests after merge", test suite review)
 - Superseded: every step on every push, with no exceptions (22 November 2026 to 19 December 2026)
 - Code: `.github/workflows/tests.yml`, `scripts/changed-areas.py`, `scripts/run-sql-tests.sh::SQL_TESTS_JOBS`, `package.json::coverageThreshold`, `docs/testing-strategy.md`
-- Tests: `scripts/test-workflow-triggers.py`, `scripts/test-changed-areas.py`, `scripts/test-run-sql-tests.sh`
+- Tests: `scripts/test-workflow-triggers.py`, `scripts/test-workflow-hygiene.py`, `scripts/test-changed-areas.py`, `scripts/test-run-sql-tests.sh`
 
 ### ENG-7 Access is tested for every kind of member, both ways
 A new access rule is tested for every kind of member in `docs/testing-strategy.md`, allowed and refused, in the database and on screen. Database tests use the PASS/FAIL style of `record-access.sql` and catch expected errors with `pg_temp.fails`. Every table has role checks in `role-table-access.sql`: what each kind of member reads, that direct writes are refused, or that nobody reaches it outside functions; the test fails when a table is missing. A change to the child-safety and access rules listed in `stryker.config.json` runs the mutation tests first and reaches 95% or more. The 200-member club and two-saves-at-once tests run by hand before merging a change to the access rules or a save function they cover. Neither the mutation nor the scale tests run on their own without Matt's yes.

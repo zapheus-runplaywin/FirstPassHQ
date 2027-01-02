@@ -15,21 +15,39 @@ on:
   schedule:
     - cron: '17 16 * * *' # 2:17 am in Perth
   workflow_dispatch:
+    inputs:
+      action:
+        description: What to do when run by hand
+        type: choice
+        default: deploy and purge
+        options:
+          - deploy and purge
+          - deploy only
+          - purge only
 
 permissions:
   contents: read
+
+concurrency:
+  group: purge-expired-injuries
+  cancel-in-progress: false
 
 jobs:
   # Waits for this commit's database deploy, so the function never reaches a
   # database that lacks what it calls (REL-6). Then the test project, then live.
   database-first:
-    if: ${{ github.event_name != 'schedule' }}
+    if: ${{ github.event_name != 'schedule' && inputs.action != 'purge only' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 35
     permissions:
       contents: read
       actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            scripts
       - name: Wait for this commit's database deploy
         run: python3 scripts/wait-for-database-deploy.py
         env:
@@ -37,11 +55,16 @@ jobs:
 
   deploy:
     needs: deploy-test
-    if: ${{ github.event_name != 'schedule' }}
+    if: ${{ github.event_name != 'schedule' && inputs.action != 'purge only' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            supabase/functions
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 3.6.0
@@ -54,13 +77,13 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
 
-
   # The same function in the test project, when there is one (see
   # docs/environments.md).
   deploy-test:
     needs: database-first
-    if: ${{ github.event_name != 'schedule' }}
+    if: ${{ github.event_name != 'schedule' && inputs.action != 'purge only' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     # Falls back to the live token when the test project shares it, so it
     # runs in the production environment too (main only).
     environment: production
@@ -72,6 +95,10 @@ jobs:
         run: echo "ready=$([ -n "$TEST_PROJECT_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - if: steps.test.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            supabase/functions
       - if: steps.test.outputs.ready == 'true'
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
@@ -89,8 +116,9 @@ jobs:
   # repository variable lists them, such as [2, 3].
   deploy-test-clubs:
     needs: database-first
-    if: ${{ vars.TEST_CLUBS != '' && github.event_name != 'schedule' }}
+    if: ${{ vars.TEST_CLUBS != '' && github.event_name != 'schedule' && inputs.action != 'purge only' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -105,6 +133,10 @@ jobs:
         run: echo "ready=$([ -n "$CLUB_PROJECT_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - if: steps.test.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            supabase/functions
       - if: steps.test.outputs.ready == 'true'
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
@@ -119,8 +151,9 @@ jobs:
 
   purge:
     needs: deploy
-    if: ${{ !cancelled() && needs.deploy.result != 'failure' && github.event_name != 'push' }}
+    if: ${{ !cancelled() && needs.deploy.result != 'failure' && github.event_name != 'push' && inputs.action != 'deploy only' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     environment: production
     steps:
       # PURGE_SECRET is the same value set on the function with

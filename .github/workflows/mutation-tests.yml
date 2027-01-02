@@ -58,6 +58,12 @@ jobs:
       RESULTS: stryker-incremental-${{ matrix.part }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/
       - run: npm ci --no-audit --no-fund
       # The newest results of this part from any earlier run, on any branch.
       - name: Restore the last results of this part
@@ -115,6 +121,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          filter: blob:none
           sparse-checkout: |
             scripts
             stryker.config.json

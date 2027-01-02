@@ -47,6 +47,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     # Reads live secrets, which live only in the production environment (main only).
     environment: production
     defaults:
@@ -70,9 +71,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The whole history, so the update's build number matches the build-N tag.
+          # docs/ (~1.5 GB of guides, PDFs and videos) is never bundled.
           fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
       # The runtime version and the update are worked out from the installed packages.
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - name: Check and publish the update
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

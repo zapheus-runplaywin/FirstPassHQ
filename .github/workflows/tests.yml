@@ -28,6 +28,7 @@ concurrency:
 jobs:
   app:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # The videos (about 0.7 GB) are left out: no app test reads them. The
@@ -38,7 +39,13 @@ jobs:
           sparse-checkout: |
             /*
             !/docs/videos/
-      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+      - run: npm ci --prefer-offline --no-audit --no-fund
       # The checks below run even when an earlier one fails, so one run shows
       # every problem.
       # Packages Expo pins to the SDK (react-native-reanimated, worklets and the
@@ -47,11 +54,12 @@ jobs:
       # reanimated). Offline, so it checks against the installed SDK, not
       # whatever Expo released today.
       - name: Packages match the Expo SDK
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           EXPO_OFFLINE: '1'
         run: npx expo install --check
       - name: Lint
+        if: ${{ !cancelled() }}
         env:
           EXPO_OFFLINE: '1'
         run: npx expo lint
@@ -80,6 +88,7 @@ jobs:
 
   database:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -139,6 +148,15 @@ jobs:
       - name: Live secrets are read only in the production environment
         if: ${{ !cancelled() }}
         run: python3 scripts/test-workflow-environments.py
+      - name: Workflows pin actions, runners, timeouts, concurrency and guard scripts
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-workflow-hygiene.py
+      - name: Every workflow pins the same Supabase CLI release and passes --yes
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-supabase-cli-pins.py
+      - name: Dependabot keeps weekly npm and GitHub Actions updates coming
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-dependabot-config.py
       - name: Store builds go to the Google Play closed test
         if: ${{ !cancelled() }}
         run: python3 scripts/test-store-build.py
@@ -202,6 +220,11 @@ jobs:
       - name: The diagram check catches a table, link or workflow the diagrams miss
         if: ${{ !cancelled() }}
         run: python3 scripts/test-build-data-model.py
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !cancelled() }}
+        with:
+          path: ~/.cache/pip
+          key: pip-guides-${{ runner.os }}-v1
       - name: The user guide still builds into the role guides and the manual
         if: ${{ !cancelled() }}
         run: |
@@ -214,6 +237,7 @@ jobs:
   # broken key flow fails here. See docs/testing-strategy.md.
   browser:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # The web build reads nothing in docs/ (1.5 GB of guides, PDFs and
@@ -234,12 +258,24 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: python3 scripts/changed-areas.py
       - if: steps.changed.outputs.browser == 'true'
-        run: npm ci --no-audit --no-fund
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+      - if: steps.changed.outputs.browser == 'true'
+        run: npm ci --prefer-offline --no-audit --no-fund
       - name: Lint the smoke tests
         if: steps.changed.outputs.browser == 'true'
         env:
           EXPO_OFFLINE: '1'
         run: npx expo lint e2e
+      - if: steps.changed.outputs.browser == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium
         if: steps.changed.outputs.browser == 'true'
         run: npx playwright install --with-deps chromium
