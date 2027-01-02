@@ -120,7 +120,7 @@ We collect from a child only what is listed above for their role, only to run th
 ## Your choices
 
 - **See and correct your details** in the app under Your details.
-- **Turn off notifications** in Your details, or in your phone's settings.
+- **Turn off notifications** of each kind in Me & Help, under Notifications (the ones about safety always come), or all of them in your phone's settings.
 - **Delete your account** in the app. See [Delete your account](/delete-account) for what is deleted and what the club keeps.
 - **Ask for a copy** of what the club holds about you, or ask for a correction, through your club's admins or by writing to us at pivtmedia@gmail.com.
 

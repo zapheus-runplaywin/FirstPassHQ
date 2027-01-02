@@ -58,6 +58,7 @@ The moving parts outside the tables, read from the repository. The system diagra
 | `escalate-concerns` | `7 * * * *` | `20261124800000_concern_clocks_and_escalation.sql` |
 | `send-approval-pushes` | `*/5 * * * *` | `20261217000000_approval_pushes.sql` |
 | `send-birthday-pushes` | `*/5 * * * *` | `20261224100000_birthday_pushes.sql` |
+| `send-daily-reminder-pushes` | `*/5 * * * *` | `20270102200000_notification_kinds.sql` |
 | `send-event-change-pushes` | `* * * * *` | `20261204200000_event_change_pushes.sql` |
 | `send-held-session-plan-pushes` | `*/5 * * * *` | `20261120400000_session_plan_quiet_hours.sql` |
 | `send-message-pushes` | `* * * * *` | `20261130100000_message_push_notifications.sql` |

@@ -66,6 +66,7 @@ export default function MeScreen() {
                 title="Your details"
                 onPress={() => router.push('/my-details')}
               />
+              <FeatureCard icon="bell" title="Notifications" onPress={() => router.push('/notifications')} />
               {/* Under 18s only once the club turns on their switch (UI-13). */}
               {canPick ? (
                 <FeatureCard

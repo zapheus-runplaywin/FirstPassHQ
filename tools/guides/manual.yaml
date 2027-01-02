@@ -209,7 +209,7 @@ parts:
       The other tabs are named for what you look after. Team is for athletes, coaches, managers and physios: your squads and teams, and the work of looking after them. Family is for parents and guardians: your children, with the number of changes since you last looked. Club is for committee members and admins: running the club, in areas, with the number of things waiting for you. If you have more than one, such as an admin who coaches or a coach who is also a parent, each has its own tab, side by side, so you go between them in one tap and see each one''s count.
   
   
-      Me & Help has no tab of its own: tap your name at the top of Today, with your picture or initials before it, to open it, and Today at the top of Me & Help to go back. Me & Help holds your own things, whatever your role: Your details, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then Safety (Raise a concern with the club, a Call 000 button, the club''s safeguarding contacts and the helplines), then Help, with the videos and the user guide for each of your roles, My account (how you sign in, and deleting your account), Switch club and Sign out. Signing out is for this phone only: you stay signed in on any other phone or tablet, and in FirstPass Vantage and Vision.
+      Me & Help has no tab of its own: tap your name at the top of Today, with your picture or initials before it, to open it, and Today at the top of Me & Help to go back. Me & Help holds your own things, whatever your role: Your details, Notifications, your own cards (such as Daily check-in, My attendance and Injuries for athletes), Your tasks, then Safety (Raise a concern with the club, a Call 000 button, the club''s safeguarding contacts and the helplines), then Help, with the videos and the user guide for each of your roles, My account (how you sign in, and deleting your account), Switch club and Sign out. Signing out is for this phone only: you stay signed in on any other phone or tablet, and in FirstPass Vantage and Vision.
   
       '
     points:
@@ -227,7 +227,7 @@ parts:
       text: A coach who is also a guardian, with a Team tab and a Family tab side by side.
     - img: me-athlete.png
       title: Me & Help
-      text: 'An athlete''s Me & Help: Your details, Daily check-in, My attendance, Injuries and Your tasks.'
+      text: 'An athlete''s Me & Help: Your details, Notifications, Your picture, Daily check-in and Your tasks.'
     - img: me-safety.png
       title: Safety, Help and your account
       text: 'The end of Me & Help: Safety, with Raise a concern and Call 000, then Help, My account, Switch club and Sign out.'
@@ -552,7 +552,8 @@ parts:
       Days you didn't choose are rest days and never count against you, and one missed day in any 7 is forgiven. Miss a second within 7 days, or its very next day as well, and the count starts again, keeping your best. Tap the task to change its days, pause it while you're injured or away, or delete it.
     points:
     - Only you see your streaks. Coaches, parents, teammates, the committee and admins can't, for members under 18 too.
-    - No leaderboards, sharing or notifications, and a missed day is never marked in red.
+    - No leaderboards or sharing, and a missed day is never marked in red.
+    - A reminder in the morning, the afternoon or both, only when something is still to do. It says how many are left, never what they are.
     - Pausing holds your streak until you carry on.
     - Up to 20 daily actions. They're kept until you delete them or your account.
     cards:
@@ -565,19 +566,39 @@ parts:
     - img: streak-edit.png
       title: Your streak
       text: The streak now and your best, with Pause for a break.
+  - id: choosing-notifications
+    title: Choosing your notifications
+    summary: A switch for each kind of notification, a time for the daily reminder, and safety ones that always come.
+    who:
+    - Everyone
+    switch: null
+    body: |
+      Notifications, in Me & Help, has a switch for each kind of notification your phone can get: Messages, Chat group posts, Event changes, Check-ins and streaks, Goals and KPIs, Awards and surveys, Selections and session plans, Community hours, Tours, Club jobs and Birthdays. You see only the ones that apply to you and your club, and all are on until you change one. Each saves straight away and stops only the notification: the to-do or message is still in the app.
+
+      The daily check-in and daily actions come as one reminder, only when something is still to do. Remind me sets it to Morning (7 am), Afternoon (4 pm) or Both, club time. It starts as Morning.
+
+      Safety always comes through, with no switch: concerns, Working With Children Checks, injuries and medical details, wellbeing and training load flags, a parent's consents and copies of what their child is sent, and HQ notification notices.
+    points:
+    - A member under 18 sets their own switches, and their parents set theirs. Neither changes the other's.
+    - The reminder says how many daily actions are left, never what they are.
+    - If the phone itself blocks the app's notifications, nothing can come, and the screen says so with a button to the phone's settings.
+    cards:
+    - img: notifications.png
+      title: Notifications
+      text: A switch for each kind, with the time of the daily reminder under Check-ins and streaks.
   - id: todo-notifications
     title: To-do notifications
     summary: A notification on your phone when something new lands on your to-do list.
     who:
     - Everyone
     switch: null
-    body: 'On an installed app, your phone gets a notification when something new appears on your to-do list, such as a clearance to sign off, a survey to answer, an award vote opening, training to complete or, for athletes, the day''s check-in. Tap it to go straight there. The first time, the phone asks whether the app may send notifications.
+    body: 'On an installed app, your phone gets a notification when something new appears on your to-do list, such as a clearance to sign off, a survey to answer, an award vote opening or training to complete. Tap it to go straight there. The first time, the phone asks whether the app may send notifications.
   
   
-      Nothing is sent between 8 pm and 7 am, club time: anything still waiting arrives at 7 am, several to-dos in one notification. Each to-do is sent once, daily items once a day. Your own personal tasks aren''t sent.
+      Nothing is sent between 8 pm and 7 am, club time: anything still waiting arrives at 7 am, several to-dos in one notification. Each to-do is sent once. The daily check-in comes with the daily reminder. Your own personal tasks aren''t sent.
   
   
-      To stop them, turn off To-do notifications under Your details, in Me & Help. It only changes your own.
+      To stop a kind, turn it off in Notifications, in Me & Help.
   
       '
     points:
@@ -585,10 +606,7 @@ parts:
     - A newly shared session plan sends its own notification and keeps the same quiet hours.
     - When a head coach shares something after a selection round, the athlete and, for an under 18, their verified parents are told only that there's something new in Selections.
     - In more than one club, tapping a notification opens the club it came from.
-    cards:
-    - img: your-details.png
-      title: Your details
-      text: Your preferred name, title and the notification switches.
+    cards: []
   - id: message-notifications
     title: Message and chat group notifications
     summary: A notification on your phone when a message comes to you or someone posts in one of your chat groups, never showing what it says.
@@ -607,7 +625,7 @@ parts:
       A parent or guardian is told about their copy of a message sent to their child, naming the child. The same quiet hours apply as for to-dos: nothing between 8 pm and 7 am club time. A message sent then is in Messages straight away, and its notification arrives at 7 am. Several new messages come as one notification.
   
   
-      In Your details, Messages and Chat group posts turn each kind off on their own, separately from to-dos. Chat group posts shows only while the club uses chat groups.
+      In Notifications, Messages and Chat group posts turn each kind off on their own. A parent''s copies of what their child is sent, and HQ notification notices, still come. Chat group posts shows only while the club uses chat groups.
   
       '
     points:
@@ -620,13 +638,13 @@ parts:
     summary: One notification, 15 minutes after the last change, when upcoming events you see are cancelled, put back on, removed or moved.
     who:
     - Everyone
-    switch: Part of the Calendar. On by default for each member; turn it off in Your details.
+    switch: Part of the Calendar. On by default for each member; turn it off in Notifications, in Me & Help.
     body: |
       On an installed app, your phone gets a notification when an upcoming event you can see on the Calendar is cancelled, put back on, taken off the calendar, or moves to another day, time or place: your squad's and team's events and the calendars kept in the app that you're shown. Tap it to open the event, or the Calendar when several changed.
 
       It waits 15 minutes after the last change, in case more are on the way, then sends one notification for them all, saying how many were cancelled or moved. A run of changes is never held back more than an hour. It names the kind of event and the day and time, never the event's name or note.
 
-      In Your details, Event changes turns these off on their own.
+      In Notifications, Event changes turns these off on their own.
     points:
     - Something cancelled and put straight back on within the 15 minutes sends nothing, nor does a new name or note, a new event, or a change to an event that has started.
     - You aren't told about your own changes. Admins aren't told about every squad's events just because they can see them.
@@ -654,7 +672,7 @@ parts:
     cards:
     - img: your-details.png
       title: Your details
-      text: Set a preferred name and, for committee members and admins, a title. To-do notifications and the club's policies are here too.
+      text: Set a preferred name and, for committee members and admins, a title. The club's policies are here too.
     - img: today-titles.png
       title: Titles on Today
       text: A statistician who is also the Child Safety Officer and WWC Registration Officer, with the Safeguarding panel at the top.
@@ -3825,7 +3843,7 @@ parts:
     - Committee
     - Admins
     switch: Part of Chat groups. Off by default.
-    body: 'When a member blocks someone (see Blocking someone in chat groups), the admins, the Child Safety Officers and the Complaints Managers get a line in the Safeguarding panel on Today, Follow up a block in chat groups, and a phone notification where to-do notifications are on. The notification names nobody.
+    body: 'When a member blocks someone (see Blocking someone in chat groups), the admins, the Child Safety Officers and the Complaints Managers get a line in the Safeguarding panel on Today, Follow up a block in chat groups, and a phone notification that can''t be turned off in the app. The notification names nobody.
   
   
       Concerns > Blocks in chat groups lists them, waiting ones first: who blocked whom, with "(under 18)" beside a child, the day, the group, whether they''ve since unblocked, and the follow-up. Check in with the member who blocked (for a child, with their parent too), then write what you did, if you like, and tap Mark as followed up. The to-do goes for everyone once one of you has followed it up, and who did it and when is kept.

@@ -85,7 +85,10 @@ describe('everything the app had before the redesign is still in it', () => {
     // stays, and the database keeps the old function for an app that hasn't updated.
     // admin_open_selection_round gave way to admin_set_up_selection_round, which opens a round with
     // its dates, selectors and auditor at once (27 December 2026); the database keeps the old one.
-    expect(before.databaseFunctions).toHaveLength(364);
+    // my_push_settings and set_todo_notifications gave way to my_notification_kinds and
+    // set_notification_kind, a switch for each kind (Matt, 2 January 2027); the database keeps
+    // them for an app that hasn't updated.
+    expect(before.databaseFunctions).toHaveLength(362);
     expect(before.tables).toHaveLength(34);
     expect(before.edgeFunctions).toHaveLength(3);
   });

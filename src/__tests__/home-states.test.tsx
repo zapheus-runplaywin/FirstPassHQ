@@ -1019,10 +1019,12 @@ describe('the to-do list', () => {
 // Me, and the links at the foot of the one screen
 
 describe('Me', () => {
-  it('opens Your details, Your tasks and My account', async () => {
+  it('opens Your details, Notifications, Your tasks and My account', async () => {
     await openMe('athlete');
     await fireEvent.press(screen.getByText('Your details'));
     expect(push).toHaveBeenCalledWith('/my-details');
+    await fireEvent.press(screen.getByText('Notifications'));
+    expect(push).toHaveBeenCalledWith('/notifications');
     await fireEvent.press(screen.getByText('Your tasks'));
     expect(push).toHaveBeenCalledWith('/tasks');
     await fireEvent.press(screen.getByText('My account'));

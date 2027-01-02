@@ -73,3 +73,41 @@ describe('push notifications cover every to-do', () => {
     for (const name of Object.keys(NOT_PUSHED_AS_TODOS)) expect(names).toContain(name);
   });
 });
+
+/**
+ * To-dos about safety, which no member can turn off (PUSH-12; Matt, 2 January
+ * 2027: "Everything about safety"). Every other to-do has a kind in
+ * push_todo_kind. A new to-do goes in one or the other.
+ */
+const ALWAYS_SENT = [
+  'chat-blocks', 'check-in-flags', 'child-safety-officer', 'community-opportunity-parent',
+  'complaints-manager', 'concern-clock', 'concerns', 'consent', 'exemptions-ending', 'injury-acknowledge',
+  'injury-logged', 'injury-sign-off', 'injury-update', 'load-flags', 'load-patterns', 'medical',
+  'message-access-decide', 'message-access-late', 'message-access-open', 'minors-without-guardian',
+  'no-date-of-birth', 'notices-to-report', 'turning-18', 'unendorsable-clearances', 'volunteer-declaration',
+  'wellbeing-flags', 'wwc-officer', 'wwcc', 'wwcc-application-declaration', 'wwcc-applications', 'wwcc-renew',
+  'wwcc-send', 'wwcc-send-admin', 'wwcc-send-again', 'wwcc-sent',
+];
+
+describe('each to-do can be turned off or always comes', () => {
+  // The newest version of the function wins.
+  const body = migrations.slice(migrations.lastIndexOf('function public.push_todo_kind(p_todo_key text)'));
+  const withKind = new Set(
+    [...body.slice(0, body.indexOf('$$;')).matchAll(/when '([a-z0-9-]+)' then '/g)].map((m) => m[1]),
+  );
+  /** What the database calls each to-do, from every migration. */
+  const keys = new Set([...migrations.matchAll(/todo_key\s*:=\s*'([a-z0-9-]+)/g)].map((m) => m[1]));
+
+  it('finds them', () => {
+    expect(withKind.size).toBeGreaterThan(30);
+    expect(keys.size).toBeGreaterThan(60);
+  });
+
+  it.each([...keys].sort())('"%s" is one or the other', (key) => {
+    expect([key, withKind.has(key), ALWAYS_SENT.includes(key)]).toEqual([key, !ALWAYS_SENT.includes(key), !withKind.has(key)]);
+  });
+
+  it('nothing is listed that is no longer a to-do', () => {
+    expect([...withKind, ...ALWAYS_SENT].filter((key) => !keys.has(key))).toEqual([]);
+  });
+});

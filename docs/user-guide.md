@@ -150,6 +150,7 @@ What each role can see and do:
 | Suggest an event for a calendar kept in the app (where an admin allows it, for calendars you see) |         |                 |      ✓       |     ✓      |       ✓       |               |         | Answers them  |
 | Turn on, copy, reset or turn off a calendar's phone link |         |                 |              |            |               |               |         |       ✓       |
 | To-do notifications on your phone      |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓       |    ✓    |       ✓       |
+| Choose which notifications you get (never the safety ones) |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓       |    ✓    |       ✓       |
 | Message and chat group notifications on your phone |    ✓    | ✓, and for copies of their child's |      ✓       |     ✓      |       ✓       |       ✓*      |         |       ✓       |
 | My squads and teams                    |    ✓    | If their child is in one |      ✓       |     ✓      |  If in one    |       ✓       | Heading only |   If in one   |
 | Injury status beside an athlete's name in a squad or team |         |                 |  Own groups  | Own groups: Injured or Cleared only |               |  Own groups   |         |               |
@@ -617,7 +618,7 @@ top of Me & Help to go back.
 
 <img src="user-guide/today-athlete.png" width="210" alt="An athlete's Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom">
 <img src="user-guide/team-coach.png" width="210" alt="A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people">
-<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me & Help: Your details, Your picture, Daily check-in and Your tasks">
+<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me & Help: Your details, Notifications, Your picture, Daily check-in and Your tasks">
 
 #### Today
 
@@ -757,9 +758,8 @@ February, your card shows on 1 March in other years. The days are the club's day
 
 **Birthday notification.** On an installed app, your phone also says happy birthday at 9 am on the day. A
 verified parent or guardian's phone says there's a birthday in the family, without the child's name,
-because notifications can show on a locked phone. Nobody else is told. It has no switch of its own, but
-if you've turned off every notification in **Your details** you won't get it. Christmas and New Year send
-no notification.
+because notifications can show on a locked phone. Nobody else is told. To stop it, turn off **Birthdays**
+under [Notifications](#choosing-your-notifications). Christmas and New Year send no notification.
 
 **More than one card?** They sit side by side: the game day card first, then birthdays, then
 Christmas or New Year. Swipe across, or tap a dot under them. They never move on their own. There's
@@ -848,8 +848,9 @@ green tick, or green words such as **Present**, means done or fine. Anything els
 
 Me & Help holds your own things, whatever your role:
 
-- **Your details** (see [Your preferred name](#your-preferred-name))
-  and **Your picture** (see [Your picture](#your-picture)).
+- **Your details** (see [Your preferred name](#your-preferred-name)), **Notifications** (see
+  [Choosing your notifications](#choosing-your-notifications)) and **Your picture** (see [Your
+  picture](#your-picture)).
 - **Your own cards**: **Daily check-in** for athletes, **Surveys** when you have one to answer
   or have answered one, your own **Integrity training**, and **Selection** while your squad or
   team is in a selection round. An athlete's **My attendance**, **Injuries** and **Community
@@ -1194,8 +1195,12 @@ how many of those days you've done it.
 
 Only you can see your daily actions and streaks, under 18s included: not your coaches, parents or
 guardians, teammates, the committee or the club's admins. There are no leaderboards, nothing can be
-shared, a missed day is never marked in red, and the app never sends a notification about one. You
-can have up to 20. They're kept until you delete them or your account.
+shared and a missed day is never marked in red. You can have up to 20. They're kept until you delete
+them or your account.
+
+Your phone can remind you about the ones still to do, in the morning, the afternoon or both (see
+[Check-in and streak reminders](#check-in-and-streak-reminders)). It says only how many are left,
+never their names, and never that you missed a day.
 
 <img src="user-guide/streak-today.png" width="210" alt="Today's to-do list with two daily actions, one with a 6-day streak">
 <img src="user-guide/streak-new.png" width="210" alt="Adding a task that repeats on some days, with Monday, Wednesday and Friday chosen">
@@ -1233,7 +1238,7 @@ Titles come from what admins and coaches set, so there's nothing to fill in.
 
 <img src="user-guide/today-titles.png" width="210" alt="Today for a statistician with Child Safety Officer and WWC Registration Officer under their role, and the Safeguarding panel at the top">
 
-<img src="user-guide/your-details.png" width="210" alt="Your details: the title and the notification switches for to-dos, messages and event changes">
+<img src="user-guide/your-details.png" width="210" alt="Your details for a committee member: the title, and Save">
 <img src="user-guide/your-details-coach.png" width="210" alt="Your details for a coach: the title the app sets from their teams">
 
 ### Your picture
@@ -1253,17 +1258,66 @@ few things). It saves straight away. **Take my picture away** goes back to your 
 
 <img src="user-guide/your-picture.png" width="210" alt="Your picture: the emoji on the list, with the dog chosen and shown large at the top">
 
+### Choosing your notifications
+
+Tap **Notifications** in **Me & Help** to choose what your phone tells you about. Each kind has its
+own switch, all on until you change one, and you see only the ones that apply to you and your club:
+
+| Switch | What it covers |
+| ------ | -------------- |
+| **Messages** | Messages sent to you |
+| **Chat group posts** | Posts in your chat groups |
+| **Event changes** | Events you see that are cancelled, put back on or moved |
+| **Check-ins and streaks** | Your daily check-in and daily actions, when they're still to do |
+| **Goals and KPIs** | Game goals, reflections and KPI reviews |
+| **Awards and surveys** | Votes, nominations and surveys to answer |
+| **Selections and session plans** | Selection dates and feedback, and plans shared with you |
+| **Community hours** | Opportunities, places and hours to sort out |
+| **Tours** | Tour tasks |
+| **Club jobs** | Integrity training, policies and the code of conduct; absences to review for coaches and managers; join requests and record keeping for admins |
+| **Birthdays** | The happy birthday at 9 am |
+
+**Safety always comes through.** These have no switch: concerns, Working With Children Checks,
+injuries and medical details, wellbeing and training load flags, a parent's or guardian's consents,
+their copies of messages and group posts sent to their child, and **HQ notification** notices from
+the club's safeguarding.
+
+- A switch saves straight away. It stops only the notification: the to-do or message is still in
+  the app.
+- Your choices are yours alone. If you're under 18 you set your own, and your parents or guardians
+  set theirs: neither changes the other's.
+- If your phone is blocking notifications from the app, nothing can reach you, the safety ones
+  included. The screen says so, and **Open phone settings** takes you there to allow them.
+- If you'd turned **To-do notifications** off in an older version, every to-do kind starts off and
+  the safety ones now come.
+
+<img src="user-guide/notifications.png" width="210" alt="Notifications: Safety always comes through at the top, then a switch for each kind, with Morning, Afternoon and Both under Check-ins and streaks">
+<img src="user-guide/notifications-more.png" width="210" alt="The rest of Notifications: Goals and KPIs to Birthdays, with two turned off">
+
+### Check-in and streak reminders
+
+Your daily check-in and your [daily actions](#daily-streaks) come as one reminder, only when
+something is still to do. Under **Check-ins and streaks** in **Notifications**, **Remind me** sets
+when: **Morning** (7 am), **Afternoon** (4 pm) or **Both**, club time. It's **Morning** until you
+change it.
+
+- If you've done everything by then, nothing is sent. With **Both**, the afternoon one lists only
+  what's left.
+- It says how many daily actions are left, never what they are, because notifications can show on a
+  locked phone. A rest day or a paused action isn't counted.
+- Turn off **Check-ins and streaks** and there are no reminders.
+
 ### To-do notifications
 
 On an installed app, your phone gets a notification when something new appears on your
 [to-do list](#today), such as a clearance to sign off, a survey to answer, an award vote opening, training
-to complete or, for athletes, the day's check-in. Tap the notification to go straight to it. The
+to complete or an injury to sign off. Tap the notification to go straight to it. The
 first time, your phone asks whether the app may send notifications: tap **Allow**.
 
 - Notifications aren't sent between 8 pm and 7 am, club time. Anything still on your list at 7 am arrives
   then, with several to-dos in one notification.
-- Each to-do is sent once. Daily items, such as the check-in, come once a day while they're
-  still to do; admins' child-safety and records follow-ups come once a month. A new concern or
+- Each to-do is sent once. The daily check-in comes at the time you choose (see [Check-in and streak
+  reminders](#check-in-and-streak-reminders)); admins' child-safety and records follow-ups come once a month. A new concern or
   a newly reported absence sends again even if the earlier one is still on your list.
 - Your own [personal tasks](#your-own-tasks) stay on Today and aren't sent.
 - A session plan shared with you for the first time sends its own notification (see [Session
@@ -1276,10 +1330,8 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   that **There's something new in Selections**, never whose it is or what it says.
 - If you belong to more than one club, tapping a notification opens the club it came from.
 
-To stop them, tap **Your details** in **Me & Help** and turn off **To-do
-notifications**. It saves straight away and only changes your own notifications. If your phone is
-blocking notifications from the app, Your details says so and **Open phone settings** takes you
-there to allow them.
+To stop a kind, turn it off in **Notifications**, in **Me & Help** (see [Choosing your
+notifications](#choosing-your-notifications)).
 
 ### Message and chat group notifications
 
@@ -1306,10 +1358,10 @@ of your groups. Tap it to open the message or the group.
 - If you're under 18, your squad's and team's group posts reach you, and their notifications,
   only once a verified parent or guardian is linked, as in the app.
 
-In **Your details**, **Messages** and **Chat group posts** turn each kind off on their own,
-separately from to-dos. **Chat group posts** shows only while your club uses chat groups. Guests
-and temporary helpers get no messages or chat group posts, so they have only **To-do
-notifications**.
+In [Notifications](#choosing-your-notifications), **Messages** and **Chat group posts** turn each
+kind off on their own. A parent's or guardian's copies of what their child is sent, and **HQ
+notification** notices, still come. **Chat group posts** shows only while your club uses chat groups.
+Guests and temporary helpers get no messages or chat group posts, so they have neither switch.
 
 ### Event change notifications
 
@@ -1335,7 +1387,7 @@ you're shown. Tap it to open the event, or the Calendar when several changed.
 - The same quiet hours apply: nothing between 8 pm and 7 am club time. Changes made then arrive at
   7 am, leaving out any event that has started by then.
 
-In **Your details**, **Event changes** turns these off on their own. It shows while your club uses
+In [Notifications](#choosing-your-notifications), **Event changes** turns these off on their own. It shows while your club uses
 the Calendar.
 
 ### Messages
@@ -2712,7 +2764,8 @@ groups they chose (tap a group to open it), and sometimes their comments and rec
 There's no score or ranking, and nothing any other selector wrote. Parents, replies and the coach
 seeing when it was read work the same way, and the coach can take it back.
 
-The notification follows your **To-do notifications** switch and waits for 7 am if it was shared at
+The notification follows your **Selections and session plans** switch (see [Choosing your
+notifications](#choosing-your-notifications)) and waits for 7 am if it was shared at
 night.
 
 <img src="user-guide/selection-release.png" width="210" alt="Selection for an athlete with Your assessment and New at the top">
@@ -5066,8 +5119,8 @@ role is for adults: an admin can't approve a guest under 18, because guests get 
 protections the app gives children. They are
 never in a squad or team, so **My squads and teams** in **Me & Help** always says "You are
 not in a squad yet." Their to-do list holds only their own tasks, and Your details is a
-preferred name, an optional check and the **To-do notifications** switch (guests get no
-messages, so there's no **Messages** switch). Guests can't be stood down and need no Working With
+preferred name and an optional check. In **Notifications** they have no **Messages** switch, because
+guests get no messages. Guests can't be stood down and need no Working With
 Children Check.
 
 **A guest who is a selector** does need a current check. They can use their own sign-in, or one of the club's
@@ -5286,7 +5339,7 @@ or team, and it goes: tapping it lists the club's physios, opening each at the p
 records are kept forever**, which opens Record keeping so you can switch it on (see [Record
 keeping](#record-keeping)), and **Members have had no team or role for 2 years** when anyone
 has (see [Approving members](#approving-members)). On an installed app, admins also get a push notification for each
-new join request, unless they have turned off [to-do notifications](#to-do-notifications).
+new join request, unless they have turned off **Club jobs** under [Notifications](#choosing-your-notifications).
 
 Because admins can read every child's records, they need a current Working With Children Check,
 or an exemption with a reason that another admin records, like committee members (see
@@ -7985,8 +8038,8 @@ them under **Club > Safety and conduct > Safeguarding > Concern times and escala
 The **Complaints Manager** leads a concern, and the **Child Safety Officer** leads one that may
 involve a child's safety. Only the people in the leading post are chased at first; an admin acting
 in an empty post is chased as that post. Each to-do names the concern by its reference only,
-never what it says or who it's about, and comes as a push to members who allow to-do
-notifications (once for Important, once a day for the others).
+never what it says or who it's about, and comes as a push that can't be
+turned off in the app (once for Important, once a day for the others).
 
 **Escalation.** Once a concern is Urgent (or a new one is late), it goes to the next person in its
 lead post's **escalation chain**, one step at a time, each after its own wait. A chain has up to 4
@@ -8079,7 +8132,7 @@ When the club uses chat groups and a member blocks someone (see [Chat groups](#c
 admins, the Child Safety Officers and the Complaints Managers (and admins [acting in an empty
 post](#acting-in-an-empty-post)) get a line in the Safeguarding panel on Today, **Follow up a block
 in chat groups**, and a phone
-notification where to-do notifications are on. The notification names nobody. Nobody is told about
+notification that can't be turned off in the app. The notification names nobody. Nobody is told about
 a block they're part of, whether they blocked or were blocked.
 
 **Concerns › Blocks in chat groups** lists them, waiting ones first: who blocked whom, with
@@ -8248,7 +8301,7 @@ Pull down to read the club again after doing a step.
 | To-do notifications     | Only you, on the phones you're signed in on. They name the to-do but never injury details or reviewers' notes. Your on/off choice is yours alone. |
 | Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
 | Your own personal tasks | Only you. Not your parents or guardians, coaches, the committee or admins. They can't be shared or sent to anyone. |
-| Your daily actions and streaks | Only you, the same as your own tasks. No leaderboards and no notifications. |
+| Your daily actions and streaks | Only you, the same as your own tasks. No leaderboards. A reminder goes only to your own phone and says how many are left, never what they are. |
 | The user guides         | Anyone: they're on the web, and every person in them is made up. Nobody at the club sees which guide you open, or that you opened one. |
 | Video tutorials         | Anyone with the address: they're on the web beside the guides, and every person in them is made up. In the app, every member sees the videos for their own roles and titles, and admins see them all. Nobody at the club sees which video you watch. |
 | AI connector and its uses | Admins only: whether it's on, who turned it on or off, and every question an admin's or committee member's AI assistant asked, report it read and approval it made. An assistant sees only what its member could, never anything about a member under 18, messages, concerns, injuries or documents. |
@@ -8688,12 +8741,17 @@ to-do list, only on the other admins'.
 - **Your child isn't told they're approved until you're linked.** A child waiting to join gets
   no notifications. Their **You're approved** notification comes only once a verified parent or
   guardian is linked and the app opens up for them (see [Wait for approval](#wait-for-approval)).
-- **You're told when your child gets a message.** Your phone gets a notification for your copy
+- **You're told when your child gets a message, always.** Your phone gets a notification for your copy
   of each message sent to your child, naming your child, as soon as your child's does. Neither
   notification shows what the message says, so nothing private shows on a locked phone (see
   [Message and chat group notifications](#message-and-chat-group-notifications)). Your child gets
-  no notifications from chat groups until a verified parent or guardian is linked, and a block
-  or mute your child makes never stops yours.
+  no notifications from chat groups until a verified parent or guardian is linked, and a block,
+  mute or switch your child changes never stops yours. Turning off your own **Messages** or **Chat
+  group posts** doesn't stop your copies either.
+- **Safety notifications can't be turned off.** Your child's injuries, medical details, wellbeing,
+  concerns and the consents you're asked for always come, to everyone who should act on them. Your
+  child chooses their own other notifications, such as events and birthdays, and you choose yours
+  (see [Choosing your notifications](#choosing-your-notifications)).
 - **The club keeps an eye on training load, calmly.** If the club uses Training load flags, a
   coach gets a prompt to check in when your child's logged training stands out, and you see a card
   once they have, never alarming numbers (see [Your child's training load](#your-childs-training-load)).
@@ -8820,6 +8878,9 @@ to-do list, only on the other admins'.
 - **No notifications at night.** The app doesn't send notifications to your phone between 8 pm
   and 7 am, for your to-dos, a session plan a coach shares late, a message or a group post.
   Anything from the night arrives at 7 am. Notifications never show what a message says.
+- **You choose your own notifications.** In **Notifications** you can turn off any kind but the
+  safety ones, and only for your own phone (see [Choosing your
+  notifications](#choosing-your-notifications)).
 - **Your training sessions stay private.** Only you, your coaches and your parents or guardians
   see them. If the club uses Training load flags and you have a big week, your coach may check in
   with you: it's not a warning, just a chance to talk. There's no leaderboard or team total.
@@ -8840,7 +8901,9 @@ to-do list, only on the other admins'.
 - **Your own tasks are just for you.** Tasks you add to your to-do list are private reminders:
   nobody else can see them, and they can't be shared, liked or sent to anyone. If your club uses
   **Daily streaks**, your streaks are just for you too: no leaderboards, nobody is told when you
-  miss a day, one missed day a week is forgiven, and you can pause whenever you need a rest.
+  miss a day, one missed day a week is forgiven, and you can pause whenever you need a rest. A
+  reminder comes once in the morning unless you choose the afternoon or both, only if something is
+  still to do. It never says you missed a day, and you can turn it off.
 - **Your game stats stay with your coaches and selectors.** After a recorded game only your
   coaches see your own figures, beside your goals, and, during a selection round, the selectors on
   its selectors, who can also see what you did and when in the game. Team mates never see yours, you never see theirs, and nothing ranks

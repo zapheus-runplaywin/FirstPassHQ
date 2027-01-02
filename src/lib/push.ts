@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { router, type Href } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 
 import { Colors } from '@/constants/theme';
@@ -15,9 +15,6 @@ const TODOS_CHANNEL = 'todos';
 const JOIN_REQUESTS_CHANNEL = 'join-requests';
 const MESSAGES_CHANNEL = 'messages';
 const CALENDAR_CHANNEL = 'calendar';
-
-/** The member's three notification switches, as `my_notification_settings` returns them. */
-export type NotificationSettings = { todos: boolean; messages: boolean; chat: boolean };
 
 // Show notifications that arrive while the app is open, too.
 Notifications.setNotificationHandler({
@@ -41,9 +38,9 @@ const handled = new Set<string>();
 /**
  * Registers this phone for notifications while a member is signed in who is
  * approved, or waiting for approval (so they can be told when they're approved,
- * PUSH-9), and hasn't turned every kind off (to-dos, messages, chat group
- * posts, event changes), and opens the right club and screen when one is
- * tapped. Screens open once the app has loaded (`ready`).
+ * PUSH-9), whatever they turned off, because the safety ones always come
+ * (PUSH-12), and opens the right club and screen when one is tapped. Screens
+ * open once the app has loaded (`ready`).
  */
 export function usePushNotifications(ready: boolean) {
   const { session, profile, refresh } = useAuth();
@@ -54,16 +51,7 @@ export function usePushNotifications(ready: boolean) {
 
   useEffect(() => {
     if (!(approved || waiting) || !canGetPush) return;
-    (async () => {
-      const [{ data }, { data: events }] = await Promise.all([
-        supabase.rpc('my_notification_settings').maybeSingle<NotificationSettings>(),
-        supabase.rpc('my_event_notifications'),
-      ]);
-      // An app talking to a database without event notifications yet gets an
-      // error here: count them as on.
-      if (data && !data.todos && !data.messages && !data.chat && events === false) return;
-      await registerForPush(clubCode);
-    })().catch((error) => console.warn('Push registration failed', error));
+    registerForPush(clubCode).catch((error) => console.warn('Push registration failed', error));
   }, [approved, waiting, clubCode]);
 
   // Told they're approved while the app is open on the waiting screen: load
@@ -127,105 +115,89 @@ function notificationHref(data: Record<string, unknown>) {
 /** Whether the phone lets the app show notifications. */
 export type PushPermission = 'granted' | 'denied' | 'undetermined' | 'unavailable';
 
+/** When the check-in and daily actions still to do are sent (PUSH-13). */
+export type DailyReminders = 'morning' | 'afternoon' | 'both';
+
 /**
- * The member's to-do notification switch, saved with their club, and whether
- * the phone allows notifications at all.
+ * The member's notification switches (PUSH-5), one for each kind in
+ * notification-kinds.ts, saved with their club, and whether the phone allows
+ * notifications at all. All on until changed. `choices` is null while loading;
+ * `failed` when they couldn't be read, such as by an app newer than its
+ * club's database.
  */
-export function useTodoNotifications() {
+export function useNotificationChoices() {
   const { club } = useClubChoice();
-  const [on, setOn] = useState<boolean | null>(null);
+  const [choices, setChoices] = useState<Record<string, boolean> | null>(null);
+  const [reminders, setReminders] = useState<DailyReminders>('morning');
+  const savedReminders = useRef<DailyReminders>('morning');
+  const [failed, setFailed] = useState(false);
   const [permission, setPermission] = useState<PushPermission>(
     canGetPush ? 'undetermined' : 'unavailable',
   );
 
-  useEffect(() => {
-    supabase
-      .rpc('my_push_settings')
-      .maybeSingle<{ todos: boolean }>()
-      .then(({ data }) => setOn(data?.todos ?? true));
-    if (canGetPush) {
-      Notifications.getPermissionsAsync().then(({ status }) => setPermission(status));
+  const load = useCallback(async () => {
+    setFailed(false);
+    const { data, error } = await supabase.rpc('my_notification_kinds');
+    if (error || !data) {
+      setFailed(true);
+      return;
+    }
+    const rows = data as { kind: string; is_on: boolean }[];
+    setChoices(Object.fromEntries(rows.map((row) => [row.kind, row.is_on])));
+    const { data: when } = await supabase.rpc('my_daily_reminders');
+    if (when) {
+      savedReminders.current = when as DailyReminders;
+      setReminders(savedReminders.current);
     }
   }, []);
 
-  const save = useCallback(
-    async (next: boolean) => {
-      const { error } = await supabase.rpc('set_todo_notifications', { p_on: next });
-      if (error) throw error;
-      setOn(next);
-      if (next && canGetPush) {
-        setPermission(await registerForPush(club?.code ?? null));
-      }
-    },
-    [club],
-  );
-
-  return { on, permission, save };
-}
-
-/** A message or chat group notification switch. */
-export type MessageNotificationKind = 'messages' | 'chat';
-
-/**
- * The member's message and chat group notification switches, saved with their
- * club. Both are on until changed. Turning one on registers this phone again,
- * in case every kind was off before.
- */
-export function useMessageNotifications() {
-  const { club } = useClubChoice();
-  const [settings, setSettings] = useState<Record<MessageNotificationKind, boolean> | null>(null);
-
   useEffect(() => {
-    supabase
-      .rpc('my_notification_settings')
-      .maybeSingle<NotificationSettings>()
-      .then(({ data }) =>
-        setSettings({ messages: data?.messages ?? true, chat: data?.chat ?? true }),
-      );
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+    if (canGetPush) {
+      Notifications.getPermissionsAsync().then(({ status }) => setPermission(status));
+    }
+  }, [load]);
 
+  // Changes show at once and save one after another, so a switch flipped twice
+  // quickly ends as it was left; a refused change is put back (CLUB-3).
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const save = useCallback(
-    async (kind: MessageNotificationKind, next: boolean) => {
-      const { error } = await supabase.rpc('set_message_notifications', {
-        p_kind: kind,
-        p_on: next,
+    async (kind: string, next: boolean) => {
+      setChoices((current) => ({ ...current, [kind]: next }));
+      const saving = queue.current.then(async () => {
+        const { error } = await supabase.rpc('set_notification_kind', { p_kind: kind, p_on: next });
+        if (error) throw error;
       });
-      if (error) throw error;
-      setSettings((current) => ({ messages: true, chat: true, ...current, [kind]: next }));
-      if (next && canGetPush) await registerForPush(club?.code ?? null);
+      queue.current = saving.catch(() => {});
+      try {
+        await saving;
+      } catch (error) {
+        setChoices((current) => ({ ...current, [kind]: !next }));
+        throw error;
+      }
+      if (next && canGetPush) setPermission(await registerForPush(club?.code ?? null));
     },
     [club],
   );
 
-  return { settings, save };
-}
-
-/**
- * The member's event change notification switch, saved with their club: one
- * notification 15 minutes after an upcoming event they see is cancelled, put
- * back on, removed, or moves. On until changed.
- */
-export function useEventNotifications() {
-  const { club } = useClubChoice();
-  const [on, setOn] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    supabase
-      .rpc('my_event_notifications')
-      .then(({ data }) => setOn(typeof data === 'boolean' ? data : true));
+  const saveReminders = useCallback(async (next: DailyReminders) => {
+    setReminders(next);
+    const saving = queue.current.then(async () => {
+      const { error } = await supabase.rpc('set_daily_reminders', { p_when: next });
+      if (error) throw error;
+      savedReminders.current = next;
+    });
+    queue.current = saving.catch(() => {});
+    try {
+      await saving;
+    } catch (error) {
+      setReminders(savedReminders.current);
+      throw error;
+    }
   }, []);
 
-  const save = useCallback(
-    async (next: boolean) => {
-      const { error } = await supabase.rpc('set_event_notifications', { p_on: next });
-      if (error) throw error;
-      setOn(next);
-      if (next && canGetPush) await registerForPush(club?.code ?? null);
-    },
-    [club],
-  );
-
-  return { on, save };
+  return { choices, reminders, failed, permission, load, save, saveReminders };
 }
 
 /** Opens this app's page in the phone's settings, where notifications are allowed. */
