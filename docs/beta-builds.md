@@ -149,7 +149,8 @@ EAS reads `.easignore` **instead of** `.gitignore`, not as well as it (Expo's
 [.easignore](https://docs.expo.dev/build-reference/easignore/) page, read 18 November 2026). So
 when a line is added to `.gitignore`, add it to `.easignore` too, or a build would upload those
 files. `scripts/test-build-upload.py` checks that on every push, and that nothing a build reads is
-left out.
+left out. It also checks that the Beta build workflow checks out a whole copy of the repository: EAS
+clones that copy before it uploads it, and git can't clone one fetched with a filter.
 
 Leaving these out changes nothing in the app: no build reads a file from `docs/`, `tools/` or the git
 history, and the app's runtime version (its fingerprint) is the same with and without them.

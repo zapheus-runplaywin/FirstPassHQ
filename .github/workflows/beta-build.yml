@@ -63,13 +63,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The whole history, so the build number below matches the build-N tag.
-          # docs/ (~1.5 GB of guides, PDFs and videos) is never uploaded (.easignore).
+          # No filter and no sparse-checkout: EAS clones this copy before it
+          # uploads it, and git can't clone one whose files were left behind
+          # (every build failed on 2 January 2027; scripts/test-build-upload.py).
           fetch-depth: 0
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/docs/
       # Puts "Build N" on the app's opening screen, Find your club, sign-in and
       # home (docs/beta-builds.md, "Which build is this?"). Expo's servers get
       # no git history, so it's worked out here and uploaded with the build.
