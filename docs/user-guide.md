@@ -2518,7 +2518,7 @@ that rehab exercises are set, never what they are or whether you did them. Your 
 The exercises are kept with the injury. The days you ticked off go with the injury's documents, 1
 year after you're cleared unless the club chose another period, once the club removes old records.
 
-<img src="user-guide/rehab-today.png" width="210" alt="Today's rehab exercises: done on 3 of 5 days this week, with each exercise to tick off and yesterday's under them">
+<img src="user-guide/rehab-today.png" width="210" alt="Today's rehab exercises: done on 4 of 7 days this week, with each exercise to tick off and yesterday's under them">
 <img src="user-guide/rehab-plan.png" width="210" alt="The rehab exercises on an injury: done on 7 of 9 days, the review date, and each exercise with its days ticked">
 
 ### Getting cleared to play

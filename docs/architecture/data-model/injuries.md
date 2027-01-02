@@ -4,7 +4,7 @@
 
 An injury from report to clearance, every look at its documents, and an athlete's medical details.
 
-7 tables. The rules for this area are in [injuries-and-medical.md](../../specs/injuries-and-medical.md). [All areas](README.md).
+11 tables. The rules for this area are in [injuries-and-medical.md](../../specs/injuries-and-medical.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
@@ -47,11 +47,35 @@ erDiagram
     uuid updated_by FK
     uuid checked_by FK
   }
+  rehab_exercises {
+    uuid id PK
+    uuid injury_id FK
+    text source FK
+    uuid added_by FK
+  }
+  rehab_gaps {
+    uuid id PK
+    uuid injury_id FK
+  }
+  rehab_plans {
+    uuid injury_id PK, FK
+    text source PK
+    uuid set_by FK
+  }
+  rehab_ticks {
+    uuid exercise_id PK, FK
+    date day PK
+    uuid ticked_by FK
+  }
   injuries ||--o{ clearance_governance_checks : "injury_id"
   injuries ||--o{ injury_document_events : "injury_id"
   injuries ||--o{ injury_log_seen : "injury_id"
   injuries ||--o{ injury_photo_declarations : "injury_id"
   injuries ||--o{ injury_updates : "injury_id"
+  injuries ||--o{ rehab_gaps : "injury_id"
+  injuries ||--o{ rehab_plans : "injury_id"
+  rehab_exercises ||--o{ rehab_ticks : "exercise_id"
+  rehab_plans ||--o{ rehab_exercises : "injury_id, source"
 ```
 
 How to read it: each box is a table, showing only its key and link columns (every column is at the bottom of this page). A solid line is a link the database enforces; a dotted line is an id it keeps without enforcing, so the record outlives what it points at. A box with a name in brackets belongs to another area. Links to a person (`profiles`) are not drawn: they are in the second table below.
@@ -67,6 +91,10 @@ How to read it: each box is a table, showing only its key and link columns (ever
 | `injury_photo_declarations` | What the person adding a photo for a child confirmed it shows. | Functions only |
 | `injury_updates` | The injury's history: the report, physio updates, documents and each sign-off step. | Read rule, and functions |
 | `medical_profiles` | An athlete's emergency contacts, conditions, allergies, medications and action plan, with its yearly check. | Functions only |
+| `rehab_exercises` | One rehab exercise: what it is, its days, and when it was stopped or changed. | Functions only |
+| `rehab_gaps` | Days rehab exercises don't count: while the injury was cleared, or past a review date. | Functions only |
+| `rehab_plans` | The exercises on an injury, one set from the club's physios and one from the family: when each is reviewed. | Functions only |
+| `rehab_ticks` | Each day a rehab exercise was ticked off, and by whom. | Functions only |
 
 "Read rule" means a member's app can read rows straight from the table, limited by the table's row-level security rule, while every change goes through a database function. "Read and write rules" means the app may also change rows straight in the table, limited the same way. "Functions only" means nothing reads or writes it except database functions, which carry the access rules.
 
@@ -83,6 +111,9 @@ Each column here points at a person. When that person's account is deleted, the 
 | `injury_photo_declarations` |  | `declared_by` |  |
 | `injury_updates` |  | `author_id` |  |
 | `medical_profiles` | `athlete_id` | `checked_by`, `updated_by` |  |
+| `rehab_exercises` |  | `added_by` |  |
+| `rehab_plans` |  | `set_by` |  |
+| `rehab_ticks` |  | `ticked_by` |  |
 
 ## Columns
 
@@ -224,5 +255,64 @@ Each column here points at a person. When that person's account is deleted, the 
 | `checked_at` | timestamptz | yes |  |
 | `checked_by` | uuid |  | `profiles` |
 | `checked_by_name` | text |  |  |
+
+</details>
+
+<details><summary><code>rehab_exercises</code>: 14 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `injury_id` | uuid | yes | `rehab_plans` |
+| `source` | text | yes | `rehab_plans` |
+| `name` | text | yes |  |
+| `how` | text |  |  |
+| `days` | int2[] | yes |  |
+| `starts_on` | date | yes |  |
+| `stopped_on` | date |  |  |
+| `stopped_by_name` | text |  |  |
+| `stop_reason` | text |  |  |
+| `replaced` | bool | yes |  |
+| `added_by` | uuid |  | `profiles` |
+| `added_by_name` | text |  |  |
+| `created_at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>rehab_gaps</code>: 5 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | yes |  |
+| `injury_id` | uuid | yes | `injuries` |
+| `source` | text |  |  |
+| `from_on` | date | yes |  |
+| `to_on` | date |  |  |
+
+</details>
+
+<details><summary><code>rehab_plans</code>: 7 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `injury_id` (key) | uuid | yes | `injuries` |
+| `source` (key) | text | yes |  |
+| `review_on` | date | yes |  |
+| `set_by` | uuid |  | `profiles` |
+| `set_by_name` | text |  |  |
+| `created_at` | timestamptz | yes |  |
+| `updated_at` | timestamptz | yes |  |
+
+</details>
+
+<details><summary><code>rehab_ticks</code>: 5 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `exercise_id` (key) | uuid | yes | `rehab_exercises` |
+| `day` (key) | date | yes |  |
+| `ticked_by` | uuid |  | `profiles` |
+| `ticked_by_name` | text |  |  |
+| `ticked_at` | timestamptz | yes |  |
 
 </details>

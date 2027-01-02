@@ -16,6 +16,10 @@ import {
 } from '@/lib/rehab';
 import { buildTodos } from '@/lib/todos';
 
+jest.mock('@/lib/auth', () => ({ useAuth: jest.fn() }));
+jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('@/lib/club', () => ({ useClub: jest.fn(), useFeature: jest.fn() }));
+
 const exercise = (extra: Partial<RehabExercise> = {}): RehabExercise => ({
   id: 'e1', name: 'Calf raises', how: '3 sets of 10', days: [1, 3, 5], starts_on: '2027-01-01',
   stopped_on: null, stopped_by_name: null, stop_reason: null, replaced: false, added_by_name: 'Finley Physio', recent: [], ...extra,

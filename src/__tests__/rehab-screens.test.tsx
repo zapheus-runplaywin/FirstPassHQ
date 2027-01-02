@@ -259,7 +259,7 @@ describe('the daily list', () => {
     expect(screen.getByText('Kai Senior')).toBeTruthy();
     expect(screen.getByText('Done on 5 of 6 days this week')).toBeTruthy();
     expect(screen.getByText('Stop if it hurts more than usual, and tell your physio.')).toBeTruthy();
-    expect(screen.getByText(/^Yesterday, .*3/)).toBeTruthy();
+    expect(screen.getByText('Yesterday')).toBeTruthy();
     expect(screen.getByText('Added by the family, not checked by a club physio')).toBeTruthy();
     expect(screen.queryByText(/streak|miss|calf injury/i)).toBeNull();
   });

@@ -10,7 +10,7 @@ const base = {
   rejection_reason: null, verified_at: null, status: 'approved', extra_roles: [],
 };
 const athlete = { ...base, id: uuid(10), email: 'alex@example.com', full_name: 'Alex Nguyen', role: 'athlete' };
-const physio = { ...base, id: uuid(14), email: 'finley@example.com', full_name: 'Finley Grant', role: 'physio' };
+const physio = { ...base, id: uuid(14), email: 'finley@example.com', full_name: 'Finley Grant', role: 'physio', wwcc_number: 'WWC0014', wwcc_expires_on: '2029-01-01', verified_at: '2026-01-01T00:00:00Z' };
 const me = MODE === 'physio' ? physio : athlete;
 export const user = { id: me.id, email: me.email };
 export const clubProfile = { ...thunderProfile, features: { rehabExercises: true } };
@@ -80,13 +80,13 @@ export function handle({ path, params }) {
 
 export const shots = MODE === 'physio'
   ? [
-      { name: 'rehab-plan', path: `/injuries/rehab?id=${uuid(300)}`, height: 844 },
       {
         name: 'rehab-set', path: `/injuries/rehab-exercise?id=${uuid(300)}`, height: 844,
         fill: { 'For example, Calf raises': 'Calf raises', 'For example, 3 sets of 10, slow': '3 sets of 10, slow' },
         click: ['Some days', 'Mon', 'Wed', 'Fri'],
       },
       { name: 'rehab-injury', path: `/injuries/${uuid(300)}`, height: 844 },
+      { name: 'rehab-plan', path: `/injuries/rehab?id=${uuid(300)}`, height: 844 },
     ]
   : [
       { name: 'rehab-today', path: `/rehab/${athlete.id}`, height: 844 },

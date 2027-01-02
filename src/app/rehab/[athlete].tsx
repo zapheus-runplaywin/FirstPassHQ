@@ -9,7 +9,7 @@ import { Card, ErrorText } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { addDays } from '@/lib/format';
-import { formatDateString, parseDateString, toDateString } from '@/lib/injuries';
+import { parseDateString, toDateString } from '@/lib/injuries';
 import { STOP_LINE, useRehabHome, weekCount, type RehabTick } from '@/lib/rehab';
 
 /** Today's rehab exercises to tick off, for the member or one of their children. */
@@ -81,7 +81,7 @@ export default function RehabTodayScreen() {
       )}
       {person.yesterday.length > 0 ? (
         <>
-          <ThemedText type="section">Yesterday, {formatDateString(yesterday)}</ThemedText>
+          <ThemedText type="section">Yesterday</ThemedText>
           {list('yesterday', yesterday)}
         </>
       ) : null}
