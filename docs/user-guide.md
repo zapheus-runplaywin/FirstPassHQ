@@ -1280,7 +1280,7 @@ own switch, all on until you change one, and you see only the ones that apply to
 | **Birthdays** | The happy birthday at 9 am |
 
 **Safety always comes through.** These have no switch: concerns, Working With Children Checks,
-injuries and medical details, wellbeing and training load flags, a parent's or guardian's consents,
+injuries (the day's rehab exercises too) and medical details, wellbeing and training load flags, a parent's or guardian's consents,
 their copies of messages and group posts sent to their child, and **HQ notification** notices from
 the club's safeguarding.
 
