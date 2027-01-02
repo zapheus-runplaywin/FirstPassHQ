@@ -9483,6 +9483,13 @@ in the game video.
 
 <img src="user-guide/vantage-break.png" width="420" alt="Vantage at the end of the first quarter: next quarter check and the list to check">
 
+**Finish the game.** At full time, once you've been through the audit, tap **Finish game**, then
+**Yes, finish game**. The game then counts in [the season so far](#the-season-so-far) and in the
+club's game figures, such as the ones beside an athlete's game goals, and you can't change it any
+more. Without signal the finish waits on the tablet until it reaches the club, and **Keep
+editing** takes it back until then. The home screen shows **Full time, not finished** beside a game
+that still needs it. Finish game needs a Vantage update that isn't out yet.
+
 **Signal.** Everything is saved on the tablet as it's entered, with or without signal, and sent to
 the club as soon as it can be. The top of the screen says **Synced**, how many events are queued,
 or **Offline**. If another tablet takes the game over, Vantage says so and stops sending.

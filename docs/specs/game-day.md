@@ -11,10 +11,10 @@ These are the cross-product rules for games. The Vantage and Vision specs (`firs
 ## Rules
 
 ### GAME-1 One record of each game, in the club's database
-A game, its events, snapshots and line-up live in the club's HQ project. Vantage creates and records games; Vision, Studio and HQ read them through database functions that apply the rules below, never through tables of their own. Events are numbered in order and read a page at a time. A game function has one signature: a second version with other arguments is refused, because it would get round the checks.
-- Decided: Matt, 15 October 2026 (#120); cross-product review 15 November 2026 (`docs/new-app-conventions.md`)
+A game, its events, snapshots and line-up live in the club's HQ project. Vantage creates and records games; Vision, Studio and HQ read them through database functions that apply the rules below, never through tables of their own. Events are numbered in order and read a page at a time. A game function has one signature: a second version with other arguments is refused, because it would get round the checks. A game is finished when its statistician taps Finish game in Vantage after the post-game audit (Vantage's VAN-8); from then on it takes no more of their events. Vision's season, an athlete's game figures and a selection round's game evidence read finished games only.
+- Decided: Matt, 15 October 2026 (#120); cross-product review 15 November 2026 (`docs/new-app-conventions.md`); the statistician finishes the game, Matt, 2 January 2027
 - Code: `db:create_game`, `db:append_game_events`, `db:save_game_snapshot`, `db:set_game_status`, `db:broadcast_game_event`, `docs/new-app-conventions.md`
-- Tests: `supabase/tests/vision-coach-view.sql::first page: 1000 events in seq order`, `supabase/tests/vision-coach-view.sql::next page carries on after the last seq`, `supabase/tests/game-helper.sql::no overloads of the game functions`, `supabase/tests/game-recording-stand-down.sql::no second append_game_events overload`
+- Tests: `supabase/tests/vision-coach-view.sql::first page: 1000 events in seq order`, `supabase/tests/vision-coach-view.sql::next page carries on after the last seq`, `supabase/tests/game-helper.sql::no overloads of the game functions`, `supabase/tests/game-recording-stand-down.sql::no second append_game_events overload`, `supabase/tests/game-helper.sql::the recorder finishes the game`
 - Guide: [14. Game day: FirstPass Vantage and Vision](../user-guide.md#14-game-day-firstpass-vantage-and-vision)
 - Manual: `game-day`, `game-day-apps`
 

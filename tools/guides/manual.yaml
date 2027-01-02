@@ -2169,7 +2169,10 @@ parts:
       At each break Vantage shows the score and checks the next quarter: which end the team attacks and who takes the centre pass, each with Flip, and the entry mode. To check lists what may need fixing, each with Fix: flags, events with detail to fill in, two turnovers in a row by one team, two centre pass receives in a row, and long gaps.
 
       At full time the list becomes the post-game audit for the whole game, with each item's time from the first clock start so it can be found in the game video.
-    points: []
+
+      After the audit, Finish game tells the club the game is finished. It then counts in Vision's season and the club's game figures, and can't be changed any more. Without signal it waits until the tablet reaches the club. It needs a Vantage update that isn't out yet.
+    points:
+    - The home screen shows Full time, not finished beside a game that still needs finishing.
     cards:
     - img: vantage-break.png
       title: End of a quarter
