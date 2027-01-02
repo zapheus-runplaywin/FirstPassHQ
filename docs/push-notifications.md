@@ -5,8 +5,8 @@ session plan is first shared with them, a message comes to them (or a copy of on
 child), someone posts in one of their chat groups, an upcoming event they see changes, or a head
 coach shares something with them in Selections. They also get one when they're approved, and a happy
 birthday at 9 am while Celebration cards is on. Admins get one for each new join request.
-Members turn to-dos, messages, chat group posts and event changes off separately in
-**Your details**. The rules are in [docs/specs/notifications.md](specs/notifications.md).
+Athletes and anyone with daily actions get one daily reminder, in the morning, the afternoon or both.
+Members turn each kind off in **Me & Help › Notifications**; safety ones always go. The rules are in [docs/specs/notifications.md](specs/notifications.md).
 
 ## How it works
 
@@ -21,12 +21,22 @@ Members turn to-dos, messages, chat group posts and event changes off separately
   `Australia/Perth` by default; `push_quiet_hours` is the one place that works it out). Several
   new to-dos go in one notification.
 - A session plan shared with someone for the first time sends its own notification
-  (`notify_session_plan_shared`), whatever their to-do switch says. It keeps the same quiet hours:
+  (`notify_session_plan_shared`), unless they turned **Selections and session plans** off. It keeps the same quiet hours:
   a plan shared between 8 pm and 7 am is held (`session_plan_notices.push_held`), and a second job
   (`send-held-session-plan-pushes`, every 5 minutes) sends it at 7 am to everyone the plan is
   still shared with, several plans in one notification.
-- Each to-do is sent once (`push_todo_log`). The first time a member's list is checked, or when they
-  turn notifications back on, what's already on it is noted and not sent.
+- Each to-do is sent once (`push_todo_log`). The first time a member's list is checked, what's already
+  on it is noted and not sent. A to-do of a kind they turned off is noted and not sent either, so
+  turning it back on never sends what built up.
+- Kinds (`20270102200000_notification_kinds.sql`): `push_todo_kind(todo_key)` says which switch a to-do
+  belongs to, or null for a safety one, which always goes. A new to-do is always sent until it is listed
+  there; `todo-push-parity.test.ts` fails until someone decides. `push_kind_on(profile, kind)` is the one
+  place that reads a member's choice. The app reads and sets them with `my_notification_kinds()` and
+  `set_notification_kind(kind, on)`. `push_settings.kinds_off` is null until a member uses the new screen;
+  until then their old `todos` switch decides for every to-do kind.
+- The daily check-in and daily actions aren't sent with the to-dos. `send-daily-reminder-pushes` (every 5
+  minutes) runs `send_daily_reminder_pushes`, which sends what is still to do at 7 am, 4 pm or both
+  (`push_settings.daily_reminders`), club time (PUSH-13).
 - `member_todos` mirrors `buildTodos` in `src/lib/todos.ts`. A new or changed to-do needs both, the
   database side in a new migration. `src/lib/__tests__/todo-push-parity.test.ts` fails when a
   to-do key in `buildTodos` has no `todo_key` in any migration.
@@ -39,8 +49,7 @@ Members turn to-dos, messages, chat group posts and event changes off separately
   `is_message_recipient` wouldn't show them (`message_push_allowed` works this out as the member).
   The text names the sender or group and, for a parent's copy, the child; never the message's
   words. Android shows them in a **Messages** channel. Switches: `push_settings.messages` and
-  `push_settings.chat`, read with `my_notification_settings()` and set with
-  `set_message_notifications(kind, on)`.
+  `push_settings.chat`. A parent's copy and an HQ notification go whatever the switches say.
 - Four more `pg_cron` jobs keep the same quiet hours: `send-event-change-pushes` (every minute; an
   event's changes go 15 minutes after the last one, PUSH-8), `send-approval-pushes` (PUSH-9),
   `send-birthday-pushes` (9 am in the club's time zone, PUSH-10) and `send-selection-share-pushes`

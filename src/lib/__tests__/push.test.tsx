@@ -1,9 +1,10 @@
 /**
  * Push notifications (src/lib/push.ts): every approved member's phone, and the
  * phone of someone waiting for approval (so they're told when approved, PUSH-9),
- * registers for notifications with its club, unless they've turned every
- * kind off (to-dos, messages and chat group posts). Tapping one opens its screen, switching club first when it came
- * from another club. The Your details switch saves the choice. Signing out
+ * registers for notifications with its club, whatever they turned off, because
+ * the safety ones always come (PUSH-12). Tapping one opens its screen, switching
+ * club first when it came from another club. Each switch on the Notifications
+ * screen saves its own choice. Signing out
  * removes this phone's token, so it stops getting the club's notifications.
  */
 import { act, renderHook } from '@testing-library/react-native';
@@ -13,10 +14,8 @@ import { Platform } from 'react-native';
 
 import {
   unregisterForPush,
-  useEventNotifications,
-  useMessageNotifications,
+  useNotificationChoices,
   usePushNotifications,
-  useTodoNotifications,
 } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
@@ -51,12 +50,8 @@ const useAuth = jest.requireMock('@/lib/auth').useAuth as jest.Mock;
 const useClubChoice = jest.requireMock('@/lib/club-choice').useClubChoice as jest.Mock;
 const choose = jest.fn();
 
-/** The member's saved switches, as `my_push_settings` and `my_notification_settings` return them. */
-let todosOn: boolean | null = true;
-let messagesOn = true;
-let chatOn = true;
-/** As `my_event_notifications` returns it; undefined for a database without it. */
-let eventsOn: boolean | undefined = true;
+/** The member's saved switches, as `my_notification_kinds` returns them; null for a database without it. */
+let kinds: { kind: string; is_on: boolean }[] | null = null;
 
 /** Lets the registration's awaits finish. */
 async function flush() {
@@ -71,24 +66,15 @@ const response = (data: Record<string, unknown>) => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  todosOn = true;
-  messagesOn = true;
-  chatOn = true;
-  eventsOn = true;
-  rpc.mockImplementation((name: string) => {
-    const result = Promise.resolve(
-      name === 'my_event_notifications'
-        ? eventsOn === undefined
-          ? { data: null, error: new Error('Could not find the function') }
-          : { data: eventsOn, error: null }
-        : { data: null, error: null },
-    );
-    return Object.assign(result, {
-      maybeSingle: async () => ({
-        data: todosOn === null ? null : { todos: todosOn, messages: messagesOn, chat: chatOn },
-        error: null,
-      }),
-    });
+  kinds = [
+    { kind: 'messages', is_on: true },
+    { kind: 'goals', is_on: false },
+  ];
+  rpc.mockImplementation(async (name: string) => {
+    if (name === 'my_notification_kinds') {
+      return kinds ? { data: kinds, error: null } : { data: null, error: new Error('Could not find the function') };
+    }
+    return { data: name === 'my_daily_reminders' ? 'both' : null, error: null };
   });
   device.isDevice = true;
   N.getPermissionsAsync.mockResolvedValue({ status: 'granted' });
@@ -149,41 +135,8 @@ describe('registering', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('a member who turned every kind of notification off doesn’t register', async () => {
-    todosOn = false;
-    messagesOn = false;
-    chatOn = false;
-    eventsOn = false;
-    await renderHook(() => usePushNotifications(true));
-    await flush();
-    expect(rpc).toHaveBeenCalledWith('my_notification_settings');
-    expect(rpc).toHaveBeenCalledWith('my_event_notifications');
-    expect(N.getPermissionsAsync).not.toHaveBeenCalled();
-    expect(rpc).not.toHaveBeenCalledWith('register_push_device', expect.anything());
-  });
-
-  it.each([
-    ['messages only', { todos: false, messages: true, chat: false }],
-    ['chat group posts only', { todos: false, messages: false, chat: true }],
-    ['to-dos only', { todos: true, messages: false, chat: false }],
-  ])('a member with %s on still registers', async (_, on) => {
-    todosOn = on.todos;
-    messagesOn = on.messages;
-    chatOn = on.chat;
-    eventsOn = false;
-    await renderHook(() => usePushNotifications(true));
-    await flush();
-    expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
-  });
-
-  it.each([
-    ['event changes only', true],
-    ['the others off, on a database without event changes yet', undefined],
-  ])('a member with %s still registers', async (_, events) => {
-    todosOn = false;
-    messagesOn = false;
-    chatOn = false;
-    eventsOn = events;
+  it('a member who turned every kind off still registers, for the safety ones', async () => {
+    kinds = [{ kind: 'messages', is_on: false }];
     await renderHook(() => usePushNotifications(true));
     await flush();
     expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
@@ -341,126 +294,77 @@ describe('tapping a notification', () => {
   });
 });
 
-describe('the Your details switch', () => {
-  it('starts with the saved choice, on when nothing is saved', async () => {
-    todosOn = null;
-    const { result } = await renderHook(() => useTodoNotifications());
+describe('the switches on the Notifications screen', () => {
+  async function open() {
+    const { result } = await renderHook(() => useNotificationChoices());
     await act(flush);
-    expect(result.current.on).toBe(true);
+    return result;
+  }
+
+  it('start with the saved choices', async () => {
+    const result = await open();
+    expect(result.current.choices).toEqual({ messages: true, goals: false });
+    expect(result.current.reminders).toBe('both');
     expect(result.current.permission).toBe('granted');
   });
 
-  it('turning it off saves without registering', async () => {
-    const { result } = await renderHook(() => useTodoNotifications());
-    await act(flush);
-    await act(() => result.current.save(false));
-    expect(rpc).toHaveBeenCalledWith('set_todo_notifications', { p_on: false });
-    expect(result.current.on).toBe(false);
-    expect(rpc).not.toHaveBeenCalledWith('register_push_device', expect.anything());
+  it('say so when they didn’t load, and load on another try', async () => {
+    const saved = kinds;
+    kinds = null;
+    const result = await open();
+    expect(result.current.failed).toBe(true);
+    expect(result.current.choices).toBeNull();
+    kinds = saved;
+    await act(() => result.current.load());
+    expect(result.current.failed).toBe(false);
+    expect(result.current.choices).toEqual({ messages: true, goals: false });
   });
 
-  it('turning it on registers this phone again', async () => {
-    todosOn = false;
-    const { result } = await renderHook(() => useTodoNotifications());
-    await act(flush);
-    await act(() => result.current.save(true));
-    expect(rpc).toHaveBeenCalledWith('set_todo_notifications', { p_on: true });
-    expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
-    expect(result.current.on).toBe(true);
-  });
-
-  it('a failed save keeps the switch as it was', async () => {
-    const { result } = await renderHook(() => useTodoNotifications());
-    await act(flush);
-    rpc.mockImplementationOnce(async () => ({ data: null, error: new Error('offline') }));
-    await expect(result.current.save(false)).rejects.toThrow('offline');
-    expect(result.current.on).toBe(true);
-  });
-});
-
-describe('the Messages and Chat group posts switches', () => {
-  it('start with the saved choices, on when nothing is saved', async () => {
-    todosOn = null;
-    const { result } = await renderHook(() => useMessageNotifications());
-    await act(flush);
-    expect(result.current.settings).toEqual({ messages: true, chat: true });
-  });
-
-  it('show what was saved', async () => {
-    chatOn = false;
-    const { result } = await renderHook(() => useMessageNotifications());
-    await act(flush);
-    expect(result.current.settings).toEqual({ messages: true, chat: false });
-  });
-
-  it('turning one off saves that kind only, without registering', async () => {
-    const { result } = await renderHook(() => useMessageNotifications());
-    await act(flush);
-    await act(() => result.current.save('chat', false));
-    expect(rpc).toHaveBeenCalledWith('set_message_notifications', { p_kind: 'chat', p_on: false });
-    expect(result.current.settings).toEqual({ messages: true, chat: false });
+  it('turning one off saves it alone, without registering', async () => {
+    const result = await open();
+    await act(() => result.current.save('messages', false));
+    expect(rpc).toHaveBeenCalledWith('set_notification_kind', { p_kind: 'messages', p_on: false });
+    expect(result.current.choices).toEqual({ messages: false, goals: false });
     expect(rpc).not.toHaveBeenCalledWith('register_push_device', expect.anything());
   });
 
   it('turning one on registers this phone again', async () => {
-    messagesOn = false;
-    const { result } = await renderHook(() => useMessageNotifications());
-    await act(flush);
-    await act(() => result.current.save('messages', true));
-    expect(rpc).toHaveBeenCalledWith('set_message_notifications', { p_kind: 'messages', p_on: true });
+    const result = await open();
+    await act(() => result.current.save('goals', true));
     expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
-    expect(result.current.settings?.messages).toBe(true);
   });
 
-  it('a failed save keeps the switch as it was', async () => {
-    const { result } = await renderHook(() => useMessageNotifications());
-    await act(flush);
+  it('a failed save puts the switch back', async () => {
+    const result = await open();
     rpc.mockImplementationOnce(async () => ({ data: null, error: new Error('offline') }));
-    await expect(result.current.save('messages', false)).rejects.toThrow('offline');
-    expect(result.current.settings?.messages).toBe(true);
-  });
-});
-
-describe('the Event changes switch', () => {
-  it('is on when nothing is saved, or the club’s database doesn’t have it yet', async () => {
-    eventsOn = undefined;
-    const { result } = await renderHook(() => useEventNotifications());
-    await act(flush);
-    expect(result.current.on).toBe(true);
+    await act(async () => {
+      await expect(result.current.save('messages', false)).rejects.toThrow('offline');
+    });
+    expect(result.current.choices).toEqual({ messages: true, goals: false });
   });
 
-  it('shows what was saved', async () => {
-    eventsOn = false;
-    const { result } = await renderHook(() => useEventNotifications());
-    await act(flush);
-    expect(result.current.on).toBe(false);
+  it('quick changes save one after another, ending as the member left them', async () => {
+    const result = await open();
+    await act(async () => {
+      await Promise.all([result.current.save('messages', false), result.current.save('messages', true)]);
+    });
+    expect(rpc.mock.calls.filter(([name]) => name === 'set_notification_kind').map(([, args]) => args.p_on)).toEqual([
+      false,
+      true,
+    ]);
+    expect(result.current.choices?.messages).toBe(true);
   });
 
-  it('turning it off saves it, without registering', async () => {
-    const { result } = await renderHook(() => useEventNotifications());
-    await act(flush);
-    await act(() => result.current.save(false));
-    expect(rpc).toHaveBeenCalledWith('set_event_notifications', { p_on: false });
-    expect(result.current.on).toBe(false);
-    expect(rpc).not.toHaveBeenCalledWith('register_push_device', expect.anything());
-  });
-
-  it('turning it on registers this phone again', async () => {
-    eventsOn = false;
-    const { result } = await renderHook(() => useEventNotifications());
-    await act(flush);
-    await act(() => result.current.save(true));
-    expect(rpc).toHaveBeenCalledWith('set_event_notifications', { p_on: true });
-    expect(rpc).toHaveBeenCalledWith('register_push_device', expect.objectContaining({ p_club: 'THUNDER' }));
-    expect(result.current.on).toBe(true);
-  });
-
-  it('a failed save keeps the switch as it was', async () => {
-    const { result } = await renderHook(() => useEventNotifications());
-    await act(flush);
+  it('saves when to be reminded, and puts it back when that fails', async () => {
+    const result = await open();
+    await act(() => result.current.saveReminders('afternoon'));
+    expect(rpc).toHaveBeenCalledWith('set_daily_reminders', { p_when: 'afternoon' });
+    expect(result.current.reminders).toBe('afternoon');
     rpc.mockImplementationOnce(async () => ({ data: null, error: new Error('offline') }));
-    await expect(result.current.save(false)).rejects.toThrow('offline');
-    expect(result.current.on).toBe(true);
+    await act(async () => {
+      await expect(result.current.saveReminders('morning')).rejects.toThrow('offline');
+    });
+    expect(result.current.reminders).toBe('afternoon');
   });
 });
 

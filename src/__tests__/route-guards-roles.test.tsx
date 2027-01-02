@@ -518,6 +518,7 @@ const EVERYONE_SIGNED_IN = [
   "tasks/[id]",
   "tasks/daily/[id]",
   "my-details",
+  "notifications",
   "my-account",
   // Every member; a member under 18 sees only a note until an admin turns on
   // emoji pictures for them (UI-13).
