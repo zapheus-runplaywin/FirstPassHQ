@@ -3864,7 +3864,8 @@ follow it live in FirstPass Vision. Managers can too. On your phone, open
 **https://firstpass-vision.expo.app** in the browser; there's nothing to install.
 
 1. Type the club code, the same one you use for HQ.
-2. Tap **Sign in with Google** and choose the Google account you use for HQ.
+2. Sign in the way you do in HQ: tap **Sign in with Google**, or **Sign in with Apple** if your club
+   has it turned on for browsers.
 3. Tap a game in the list to follow it. The list shows the last three days, and **Earlier games**
    brings older ones.
 
@@ -9437,8 +9438,9 @@ its tablets by invitation; it isn't in the public app stores yet.
 <img src="user-guide/vantage-home.png" width="420" alt="Vantage's home screen: the club code, New game, the Stream Deck and keyboard switches, and the venue link">
 
 1. **Choose the club and sign in.** On the home screen, type the club's code (the same one as HQ),
-   tap **Find your club**, then sign in the way you do in HQ: **Sign in with Google**, or on an
-   iPad or a Mac **Sign in with Apple**. Vantage
+   tap **Find your club**, then sign in the way you do in HQ: **Sign in with Google**, or
+   **Sign in with Apple** on an iPad or a Mac (and on an Android tablet, once the club is set up
+   for it). Vantage
    checks with the club that you're a statistician or an admin. Without the role, or without
    signing in, you can still record, but the game stays on the tablet and nobody else sees it.
 2. **Set up the game.** Tap **New game**. Pick the team you're recording for; Vantage then offers
@@ -9571,12 +9573,13 @@ Vision opens in the browser on your phone, at **https://firstpass-vision.expo.ap
 nothing to install.
 
 1. Type the club code, the same one you use for HQ.
-2. Tap **Sign in with Google** and choose the Google account you use for HQ. In a browser Vision
-   signs in with Google only, so a member who joined HQ with Apple can't use it there yet.
+2. Sign in the way you do in HQ: tap **Sign in with Google**, or **Sign in with Apple**, which opens
+   Apple's own page. Apple shows in a browser only once your club is set up for it; until then a
+   member who joined HQ with Apple can't use Vision there.
 3. Tap a game in the list. The list shows the last three days; **Earlier games** at the foot
    brings older ones, twenty at a time, each with its date.
 
-<img src="user-guide/vision-sign-in.png" width="210" alt="Vision's sign-in: the club, Sign in with Google and a reminder not to use a shared phone"> <img src="user-guide/vision-games.png" width="210" alt="Vision's games list: a live game and two finished ones"> <img src="user-guide/vision-earlier-games.png" width="210" alt="Vision's games list after Earlier games: older games with their dates">
+<img src="user-guide/vision-sign-in.png" width="210" alt="Vision's sign-in: the club, Sign in with Apple or Google and a reminder not to use a shared phone"> <img src="user-guide/vision-games.png" width="210" alt="Vision's games list: a live game and two finished ones"> <img src="user-guide/vision-earlier-games.png" width="210" alt="Vision's games list after Earlier games: older games with their dates">
 
 Use your own phone or computer, not a shared one: you stay signed in in that browser until you tap
 **Sign out**, and signing out of Vision doesn't sign you out of HQ.
@@ -9718,8 +9721,9 @@ decided on its own; until then the club keeps doing it the way it does now.
 - **Overnight events**: events can't be marked as overnight, so the app doesn't warn that a parent
   volunteer's exemption doesn't cover a camp or tour. Admins check this themselves (see [Volunteer
   exemptions](#volunteer-exemptions)).
-- **Sign in with Apple on Android or the web**: Apple is offered on iPhone and iPad only (see
-  [Signing in](#signing-in)).
+- **Sign in with Apple to HQ on Android or the web**: HQ offers Apple on iPhone and iPad only (see
+  [Signing in](#signing-in)). FirstPass Vantage and Vision can offer it there (see [Following a game
+  in Vision](#following-a-game-in-vision)).
 - **A sign-in for athletes under 13**: nobody under 13 signs in this year (see [Nobody under 13
   signs in](#nobody-under-13-signs-in)). A parent can ask the club to add a younger child with no
   sign-in of their own (see [A child who won't use the app](#a-child-who-wont-use-the-app)).

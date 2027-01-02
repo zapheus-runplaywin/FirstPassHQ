@@ -2125,7 +2125,7 @@ parts:
     - Admins
     switch: null
     body: |
-      Vantage runs on a tablet in landscape: an Android tablet or an iPad, installed on the club's tablets by invitation. On the home screen, type the club's code, tap Find your club and Sign in with Google with your HQ account, or on an iPad or a Mac Sign in with Apple. Vantage checks with the club that you're a statistician or an admin; without that, a game can still be recorded but stays on the tablet.
+      Vantage runs on a tablet in landscape: an Android tablet or an iPad, installed on the club's tablets by invitation. On the home screen, type the club's code, tap Find your club and sign in the way you do in HQ: Sign in with Google, or Sign in with Apple on an iPad or a Mac (and on an Android tablet, once the club is set up for it). Vantage checks with the club that you're a statistician or an admin; without that, a game can still be recorded but stays on the tablet.
 
       Tap New game and pick the team. Vantage offers the team's coming PlayHQ games, fills in the opposition, and puts the team's athletes into the starting seven and the bench. Set the quarter length, which end you attack first as you see the court, who takes the first centre pass and the entry mode: Core, or Full Net Points, which adds Feed, Touch and Penalty.
     points:
@@ -2259,7 +2259,7 @@ parts:
     - Managers
     switch: null
     body: |
-      Open https://firstpass-vision.expo.app on your phone, type the club code, tap Sign in with Google with your HQ account, and tap a game. The list shows the last three days, and Earlier games brings older ones. Coaches and managers open their games with a tap; no code is needed.
+      Open https://firstpass-vision.expo.app on your phone, type the club code, sign in the way you do in HQ (with Google, or with Apple once your club is set up for it in a browser), and tap a game. The list shows the last three days, and Earlier games brings older ones. Coaches and managers open their games with a tap; no code is needed.
 
       Use your own phone, not a shared one: you stay signed in in that browser until you tap Sign out, and signing out of Vision doesn't sign you out of HQ.
     points:
@@ -2267,7 +2267,7 @@ parts:
     cards:
     - img: vision-sign-in.png
       title: Signing in
-      text: The same club code and Google account as HQ.
+      text: The same club code and the same Google or Apple account as HQ.
     - img: vision-games.png
       title: Games
       text: A live game and two finished ones, newest first.
