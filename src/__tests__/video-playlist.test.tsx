@@ -132,6 +132,7 @@ const ALL_ON = {
   integrity: true,
   // The newer features (Matt, 11 December 2026).
   dailyStreaks: true,
+  rehabExercises: true,
   gameDayCard: true,
   fitnessTests: true,
   communityHours: true,

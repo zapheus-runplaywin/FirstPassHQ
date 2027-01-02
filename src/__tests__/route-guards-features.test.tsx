@@ -65,7 +65,16 @@ const FEATURE_ROUTES: FeatureCase[] = [
   },
   {
     feature: 'injuries',
-    routes: ['injuries/index', 'injuries/new', 'injuries/[id]', 'injuries/document', 'admin/injuries'],
+    routes: [
+      'injuries/index',
+      'injuries/new',
+      'injuries/[id]',
+      'injuries/document',
+      'injuries/rehab',
+      'injuries/rehab-exercise',
+      'rehab/[athlete]',
+      'admin/injuries',
+    ],
   },
   {
     feature: 'attendance',
@@ -187,6 +196,12 @@ const FEATURE_ROUTES: FeatureCase[] = [
       'concerns/blocks',
       'admin/chat-groups/edit',
     ],
+  },
+  {
+    // Part of Injuries, its own row above.
+    feature: 'rehabExercises',
+    offByDefault: true,
+    routes: ['injuries/rehab', 'injuries/rehab-exercise', 'rehab/[athlete]'],
   },
   { feature: 'dailyStreaks', offByDefault: true, routes: ['tasks/daily/[id]'] },
   {

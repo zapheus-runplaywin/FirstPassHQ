@@ -402,7 +402,8 @@ export type InjuryUpdateKind =
   | 'sent_back'
   | 'cleared'
   | 'physio_acknowledged'
-  | 'physio_seen';
+  | 'physio_seen'
+  | 'rehab_set';
 
 /** An injury the member can see, from `visible_injuries`. */
 export type Injury = {

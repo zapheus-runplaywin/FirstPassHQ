@@ -375,6 +375,9 @@ take-attendance-notes	attendance	MODE=coach	2b-register-notes	524	1300
 take-attendance-own-line	attendance	MODE=admin	10-admin-own-line	0	1400
 task-edit	personal-tasks	MODE=edit	task-edit	0	1300
 task-new	personal-tasks	MODE=new	task-new	0	1000
+rehab-today	rehab	MODE=athlete	rehab-today	0	1400
+rehab-plan	rehab	MODE=physio	rehab-plan	0	1400
+rehab-set	rehab	MODE=physio	rehab-set	0	1400
 streak-today	daily-streaks		streak-today	0	1400
 streak-new	daily-streaks		streak-new	0	1400
 streak-edit	daily-streaks		streak-edit	0	1400

@@ -178,6 +178,11 @@ function RootStack() {
             <Stack.Screen name="injuries/index" options={{ title: 'Injuries' }} />
             <Stack.Screen name="injuries/[id]" options={{ title: 'Injury' }} />
             <Stack.Screen name="injuries/document" options={{ title: 'Document' }} />
+            <Stack.Protected redirectTo={HOME} guard={features.rehabExercises}>
+              <Stack.Screen name="injuries/rehab" options={{ title: 'Rehab exercises' }} />
+              <Stack.Screen name="injuries/rehab-exercise" options={{ title: 'Add an exercise' }} />
+              <Stack.Screen name="rehab/[athlete]" options={{ title: 'Rehab exercises' }} />
+            </Stack.Protected>
             <Stack.Protected redirectTo={HOME} guard={can.reportInjury}>
               <Stack.Screen name="injuries/new" options={{ title: 'Report an injury' }} />
             </Stack.Protected>

@@ -373,6 +373,11 @@ update public.injuries set cleared_at = now() - interval '360 days' where body_a
 select public.purge_expired_records() is not null;
 select pg_temp.ok('or within a year of clearing', pg_temp.ticks('Calf')::int > 0, true);
 update public.injuries set cleared_at = now() - interval '370 days' where body_area = 'Calf';
+insert into public.concerns (raised_by, raised_by_name, body, about_member_id, about_member_name)
+values (pg_temp.id('11'), 'Casey Coach', 'Worried about Kai', pg_temp.id('32'), 'Kai Senior');
+select public.purge_expired_records() is not null;
+select pg_temp.ok('a held member''s ticks stay', pg_temp.ticks('Calf')::int > 0, true);
+delete from public.concerns where about_member_id = pg_temp.id('32');
 select pg_temp.ok('the clean-up counts what it removed', (public.purge_expired_records() ->> 'rehab_ticks')::int > 0, true);
 select pg_temp.eq('a year after clearing, the ticks go', pg_temp.ticks('Calf'), '0');
 select pg_temp.ok('the exercises stay', exists (select 1 from public.rehab_exercises where injury_id = pg_temp.i('Calf')), true);

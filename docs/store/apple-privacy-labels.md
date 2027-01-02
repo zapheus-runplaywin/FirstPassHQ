@@ -18,7 +18,7 @@ Tick these, and nothing else:
 | Contact Info | **Name** | 1, 2 | The member's name and preferred name |
 | Contact Info | **Email Address** | 1, 4 | Sign-in email (or Apple's private relay address) and PlayHQ email |
 | Contact Info | **Phone Number** | 8 | Emergency contacts' phone numbers on a medical profile |
-| Health & Fitness | **Health** | 7, 8, 9 | Injury records and documents, medical and emergency details, wellbeing check-ins |
+| Health & Fitness | **Health** | 7, 8, 9, 37 | Injury records and documents, rehab exercises, medical and emergency details, wellbeing check-ins |
 | Health & Fitness | **Fitness** | 10, 29 | Training sessions and load, fitness and strength test results |
 | User Content | **Emails or Text Messages** | 12 | Messages, chat group posts, answers to questions on messages |
 | User Content | **Photos or Videos** | 7, 15, 16, 28 | Photos of injury letters, session plans and certificates, and photos in chat groups where a club allows them. No video. Location and other EXIF data are taken off photos on the phone first |

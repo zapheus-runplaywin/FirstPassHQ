@@ -92,6 +92,7 @@ beforeEach(() => {
     fitnessTests: true,
     clubRecords: true,
     dailyStreaks: true,
+    rehabExercises: true,
     gameDayCard: true,
     celebrations: true,
   });
@@ -339,6 +340,10 @@ const WHO_OPENS: Record<string, PersonaName[]> = {
   "injuries/index": INJURIES,
   "injuries/[id]": INJURIES,
   "injuries/document": INJURIES,
+  // The database says who sees any exercises: never a coach, the committee or an admin.
+  "injuries/rehab": INJURIES,
+  "injuries/rehab-exercise": INJURIES,
+  "rehab/[athlete]": INJURIES,
   "injuries/new": FAMILY_OF_ATHLETES,
   "injuries/log": INJURY_LOGGERS,
 

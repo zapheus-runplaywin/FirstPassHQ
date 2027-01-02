@@ -29,6 +29,7 @@ import type { Features } from '@/lib/club';
 import { useConductTodos } from '@/lib/conduct';
 import { useCanCommentOnTeamGoals, useIsGoalAthlete, useIsGoalCoach } from '@/lib/goals';
 import { useCanSeeInjuries, useOpenInjuries } from '@/lib/injuries';
+import { useRehabHome } from '@/lib/rehab';
 import { useKpiPeople, useKpiReviewTodos, useKpisOn } from '@/lib/kpis';
 import {
   useCanMessageClub,
@@ -108,6 +109,7 @@ function allFeatures(): Features {
     liveStreams: true,
     goals: true,
     dailyStreaks: true,
+    rehabExercises: true,
     gameDayCard: true,
     celebrations: true,
     integrity: true,
@@ -786,6 +788,8 @@ const GATED: [string, () => unknown, Fetch, PersonaName[], PersonaName[]?][] = [
   ['useMyTraining', useMyTraining, { rpc: 'my_training' }, APPROVED],
   ['usePersonalTasks', usePersonalTasks, { from: 'personal_tasks' }, APPROVED],
   ['useDailyActions', useDailyActions, { rpc: 'my_daily_actions' }, APPROVED],
+  // Never a coach, a manager, the committee or an admin: they don't see exercises (INJ-21).
+  ['useRehabHome', useRehabHome, { rpc: 'rehab_home' }, [...PHYSIOS, ...ATHLETES, ...GUARDIANS]],
   ['useSessionPlanSummary', useSessionPlanSummary, { rpc: 'session_plan_summary' }, APPROVED],
   ['useKpiPeople', useKpiPeople, { rpc: 'season_kpi_people' }, APPROVED],
   ['useKpiReviewTodos', useKpiReviewTodos, { rpc: 'kpi_review_todos' }, APPROVED],

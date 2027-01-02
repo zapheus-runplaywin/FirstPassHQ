@@ -17,6 +17,7 @@ import type { CalendarEvent } from '@/lib/calendar';
 import { consentSummary } from '@/lib/home-labels';
 import { formatDateString, injuriesSummary } from '@/lib/injuries';
 import type { MedicalReview } from '@/lib/medical';
+import { weekCount, type RehabPerson } from '@/lib/rehab';
 import { supabase } from '@/lib/supabase';
 import { nextForAthlete, nextLabel } from '@/lib/today';
 import type { Injury } from '@/lib/types';
@@ -95,6 +96,8 @@ export type ChildFacts = {
    * the child's own page; the link shows only for a child listed there.
    */
   communityHours?: CommunityHoursPerson[];
+  /** The exercises running for the parent's children (rehab_home's people), on the child's own page. */
+  rehab?: RehabPerson[];
 };
 
 export type ChildStatusLine = {
@@ -237,6 +240,7 @@ export type ChildLink = {
     | 'goals'
     | 'checkIns'
     | 'injuries'
+    | 'rehab'
     | 'communityHours'
     | 'consent'
     | 'medical'
@@ -253,7 +257,7 @@ export type ChildLink = {
 /**
  * Everything a parent or guardian opens for one child, always in the same
  * order: day to day first (attendance, game goals, check-ins, injuries,
- * community hours), then what the
+ * rehab exercises, community hours), then what the
  * parent decides and keeps (consent, medical details), then who has been near
  * the child's records. A feature the club has switched off is left out, and
  * medical details and record views are for verified parents, as before.
@@ -278,6 +282,7 @@ export function childLinks(
   const review = facts.medicalReviews.find((r) => r.athlete_id === id);
   const current = facts.injuries.filter((i) => i.athlete_id === id);
   const hours = facts.communityHours?.find((p) => p.profile_id === id && p.relation === 'guardian');
+  const rehab = facts.rehab?.find((p) => p.athlete_id === id);
   const links: (ChildLink | false)[] = [
     features.attendance && {
       key: 'attendance',
@@ -315,6 +320,16 @@ export function childLinks(
       attention: current.length > 0,
       badge: current.filter((i) => i.waiting_for_me).length,
       href: '/injuries',
+    },
+    // Only while a plan is running for them (INJ-20).
+    !!rehab && {
+      key: 'rehab',
+      icon: 'check-circle',
+      title: 'Rehab exercises',
+      detail: weekCount(rehab),
+      attention: false,
+      badge: 0,
+      href: { pathname: '/rehab/[athlete]', params: { athlete: id } },
     },
     // The child's community hours, as an athlete has theirs in Team (Matt, 18
     // December 2026): only for a child the database lists as the parent's.

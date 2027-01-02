@@ -54,6 +54,7 @@ import {
   useOpenInjuries,
 } from '@/lib/injuries';
 import { useCommunityHoursHome } from '@/lib/community-hours';
+import { useRehabHome } from '@/lib/rehab';
 import { usePlayUpsHome } from '@/lib/playing-up';
 import { useToursHome } from '@/lib/tours';
 import { useKpiPeople, useKpiReviewTodos } from '@/lib/kpis';
@@ -190,6 +191,7 @@ function useHomeData() {
   const { loggedInjuries, reloadLoggedInjuries } = useLoggedInjuries();
   const canTakeAttendance = useCanTakeAttendance();
   const canViewAttendance = useCanViewAttendance();
+  const { rehab, reloadRehab } = useRehabHome();
   const { openInjuries, injuriesLoaded, reloadInjuries } = useOpenInjuries();
   const injuriesWaiting = openInjuries.filter((i) => i.waiting_for_me).length;
   const { myCheckIn, reloadMyCheckIn } = useMyCheckIn();
@@ -216,6 +218,7 @@ function useHomeData() {
     userId: session?.user.id,
     injuries: features.injuries ? openInjuries : [],
     loggedInjuries: features.injuries ? loggedInjuries : [],
+    rehab,
     pendingCount,
     needsCheckIn: features.checkIns && myCheckIn === null,
     flaggedAthletes: features.checkIns ? checkInTotals(checkInSummary).flagged : 0,
@@ -300,6 +303,7 @@ function useHomeData() {
       reloadEvents(),
       reloadUnread(),
       reloadInjuries(),
+      reloadRehab(),
       reloadLoggedInjuries(),
       reloadMyCheckIn(),
       reloadCheckInSummary(),

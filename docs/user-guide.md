@@ -176,6 +176,8 @@ What each role can see and do:
 | Log an injury when it happens          |         |                 | Own athletes | Own athletes |             |  Own athletes‡ |         |               |
 | Add physio updates                     |   Own   | Their athlete's |              |            |               |  Own athletes‡ |         |               |
 | See injuries                           |   Own   | Their athlete's | Own athletes |            |     All¶      |  Own athletes‡ |         |      All      |
+| Set rehab exercises on an injury (when turned on) | Add an outside physio's | Add an outside physio's, for their athlete |              |            |               |  Own athletes‡ |         |               |
+| See rehab exercises, and when they were done (when turned on) | Own; tick them off | Their athlete's; tick them off | Only that they're set |  | Only that they're set |  Own athletes‡ |         | Only that they're set |
 | Sign off injury clearances             |         |                 | Endorse, not concussions◊ |            | Accept, send back, look over HQ's¶ |   Clear to play, asked or not‡    |         | Accept, send back, look over HQ's |
 | See who opened injury documents        |   Own   | Their athlete's |              |            |               |               |         |       ✓       |
 | Medical and emergency details          | Own; keep if 18 or over | Keep their athlete's | Own athletes‖ | Own athletes‖ |               | Own athletes‡‖ |         |               |
@@ -664,7 +666,7 @@ the top:
 - **Needs you**: your to-do list, with how many things are on it. These are things you need to
   do, such as your daily check-in, the code of conduct to accept, an
   award vote, integrity training due, goals to set or reflect on for a game, an injury past its
-  expected return date, an injury a coach, manager or physio logged for you or your child, a KPI review to confirm or, for coaches, physios and the committee, an
+  expected return date, an injury a coach, manager or physio logged for you or your child, today's rehab exercises (when your club uses them), a KPI review to confirm or, for coaches, physios and the committee, an
   injury clearance to sign off, and, for coaches and managers, new or changed absences to review.
   Tap an item to go straight to it: a to-do about a member opens that member's page at the job
   (see [Admins](#10-admins)). Each item disappears once it's done. When there's nothing,
@@ -1266,6 +1268,8 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   still to do; admins' child-safety and records follow-ups come once a month. A new concern or
   a newly reported absence sends again even if the earlier one is still on your list.
 - Your own [personal tasks](#your-own-tasks) stay on Today and aren't sent.
+- [Rehab exercises](#rehab-exercises) send one a day, "You have something to tick off today". It never says
+  it's about rehab or an injury.
 - A session plan shared with you for the first time sends its own notification (see [Session
   plans from your coaches](#session-plans-from-your-coaches)). It keeps the same quiet hours: a
   plan shared between 8 pm and 7 am is there to read straight away, and its notification arrives
@@ -2202,7 +2206,9 @@ matter; then the app says it can't be deleted at the moment and asks you to cont
 The club keeps your injury records after you leave, where only the committee and admins can see
 them, for its keep period for injuries (7 years unless the club chose 3, 5 or 10), counted from
 when you leave, and then deletes them. Nothing is deleted while the club has **Remove old records**
-switched off. Clearance documents may go sooner, after the club's keep period for injury documents. It also keeps, under your name, your code of conduct acceptances,
+switched off. Clearance documents may go sooner, after the club's keep period for injury documents. Any
+[rehab exercises](#rehab-exercises) stay with the injury; the days you ticked off are deleted with your account.
+It also keeps, under your name, your code of conduct acceptances,
 any concerns you raised (unless you hid your name) and, if you coach or manage, your season KPIs
 and their reviews. If you're a parent or guardian and the only verified one linked to a child
 under 18, the screen tells you that your child's app locks again until another parent or guardian
@@ -2480,6 +2486,40 @@ While you're injured:
   the date.
 
 <img src="user-guide/injury-athlete.png" width="210" alt="An athlete's injury: Seen a physio names the outside physio and practice, Physio says who confirmed it and when, then Change who they've seen, Getting cleared to play with 1 of 4 done and Your turn on Clearance asked for, and Add physio update">
+
+### Rehab exercises
+
+When an admin has turned on **Rehab exercises** in [Club features](#club-features) (it starts off),
+a physio who looks after you can set exercises on your injury, and you tick them off each day.
+
+- **Do them**: on days you have some, your to-do list says **Do today's rehab exercises**. Tap it,
+  then tap the circle beside each one when it's done. Tap again to take it back. Forgot yesterday? You
+  can still tick that off; older days can't be changed. Your phone is told once that day, with "You have
+  something to tick off today": it never says it's about rehab or an injury.
+- **Stop if it hurts more than usual, and tell your physio.** FirstPass HQ only shows what your
+  physio wrote. It doesn't choose exercises or give medical advice.
+- **See how you're going**: "Done on 5 of 6 days this week". There are no streaks, and a day you
+  didn't do is never marked in red. Tap an exercise, or **See the exercises** on the injury, for the
+  last two weeks of each.
+- **Seeing a physio outside the club?** Open the injury and tap **Add another physio's exercises**.
+  Say what it is, how to do it and the days. They're marked **Added by the family**, not checked by
+  a club physio. Only you and your parents or guardians can change them; a club physio can see them, and can
+  stop one, saying why.
+- **They don't run for ever.** Each set has a review date, 2 weeks ahead to begin with and never more
+  than 6. If nobody keeps them by then, they stop showing. Your physio reviews theirs; your
+  to-do list asks you about the ones you added.
+- **When you're cleared to play they stop.** If the clearance is sent back they start again, and
+  the days between don't count. Doing them, or not, never decides whether you're cleared.
+
+**Who sees them:** you, your parents or guardians if you're under 18, and the physios who look
+after you. Your coaches, the committee and the club's admins see only a line in the injury's history
+that rehab exercises are set, never what they are or whether you did them. Your managers and team mates see nothing.
+
+The exercises are kept with the injury. The days you ticked off go with the injury's documents, 1
+year after you're cleared unless the club chose another period, once the club removes old records.
+
+<img src="user-guide/rehab-today.png" width="210" alt="Today's rehab exercises: done on 3 of 5 days this week, with each exercise to tick off and yesterday's under them">
+<img src="user-guide/rehab-plan.png" width="210" alt="The rehab exercises on an injury: done on 7 of 9 days, the review date, and each exercise with its days ticked">
 
 ### Getting cleared to play
 
@@ -2788,6 +2828,7 @@ every time, so you always know where to look:
 | **Game goals** | Their goals and reflections for each game. |
 | **Check-ins** | Their daily check-ins and notes from the last four weeks. |
 | **Injuries** | Their current injuries, in the injuries list you already use. |
+| **Rehab exercises** | Today's exercises for their injury, to tick off with them, and how many days are done this week. Only while they have some (see [Rehab exercises](#rehab-exercises)). |
 | **Community hours** | Their hours this season against the target, their logs and where you log hours for them (see [Community hours](#community-hours)). The row says where they stand, such as "1.5 of 4 hours", and how many logs were sent back. Only while the club uses community hours. |
 | **Consent** | The consents you've given or still need to give (see [Giving consent](#giving-consent)). |
 | **Medical and emergency** | Emergency contacts, allergies, conditions and medications, once you're verified (see [Your child's medical and emergency details](#your-childs-medical-and-emergency-details)). |
@@ -2833,6 +2874,10 @@ As a guardian you:
   for Jordan** until you open it, and it shows under **What's changed**. You then add the physio's
   updates and ask for clearance as usual (see
   [When a coach, manager or physio logs your injury](#when-a-coach-manager-or-physio-logs-your-injury)).
+- **Help with rehab exercises**, when the club uses them: open them from your child's page to tick
+  them off with your child, or to add the ones a physio outside the club gave them (see [Rehab
+  exercises](#rehab-exercises)). The physio sees when you ticked one for them. If your child has no sign-in of
+  their own, the daily to-do and its notification come to you.
 - **See who opened your athlete's injury documents**: under each document, every view and share,
   by whom and when, and what was confirmed about each photo.
 - **See your athlete's attendance and report absences** (see
@@ -2907,7 +2952,9 @@ off:
 - **Injuries and health information**: their injuries, restrictions, physio updates and documents
   are seen by their coaches, the physios who look after them and the committee members cleared to
   work with children, who sign off
-  clearances. The medical and emergency details you keep for your child are seen by their coaches,
+  clearances. Rehab exercises, when the club uses them, are seen only by the physios who look after
+  them, never their coaches or the committee. Withdraw this consent and the physios lose them at once; you
+  and your child keep the list until its review date. The medical and emergency details you keep for your child are seen by their coaches,
   managers and physios (see [Your child's medical and emergency details](#your-childs-medical-and-emergency-details)).
 - **Stats on live streams**: when the club's games are streamed with FirstPass Studio, your child
   can be named with their own game stats, such as goals, intercepts or Net Points, on screen and by
@@ -5053,7 +5100,17 @@ their own **Today** and the Members list.
   current check on file); otherwise, and always after a concussion, a committee member other than
   you accepts it. For an under 18 it waits, like everything else, for a parent's consent for
   injuries.
+- **Set rehab exercises**, when the club has them on, on an open injury of an athlete you look after (for an
+  under 18, once a parent has given consent for injuries). Tap **Set rehab exercises**, name one,
+  say how to do it, such as "3 sets of 10, slow", and choose its days. Add up to 8. The athlete ticks them
+  off; open **See the exercises** for "Done on 9 of 12 days" and the last two weeks of each.
+  **Change** and **Stop** keep what was already done. You have a to-do from 3 days before the review date to keep them
+  going (up to 6 weeks at a time), change them or end them; if nobody does, they stop showing. Exercises the family added from another
+  physio are marked as theirs: you can stop one, with a reason the family reads, but not
+  change it. The counts stay on the injury while you write a clearance, and never decide it. Coaches, the
+  committee and admins see only that exercises are set (see [Rehab exercises](#rehab-exercises)).
 
+<img src="user-guide/rehab-set.png" width="210" alt="A physio adding a rehab exercise: its name, how to do it, and the days chosen">
 <img src="user-guide/today-physio.png" width="210" alt="A physio's Today with a clearance to review">
 <img src="user-guide/team-physio.png" width="210" alt="A physio's Team tab: Injuries first with one waiting, then Check-ins, then their squad and its people with an injury status beside two names">
 <img src="user-guide/team-roster-physio.png" width="210" alt="A squad's roster with its physio">
@@ -7041,7 +7098,7 @@ does, such as "goals".
 - **Features**: switch off any of Attendance, Awards,
   Calendar, Captains' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams,
   Messages, Session plans and Surveys, or switch on any of Celebration cards, Club records, Community hours, Daily streaks, Game day
-  card, Milestones, Playing up, the policy and conflict registers, Season KPIs, Selections,
+  card, Milestones, Playing up, the policy and conflict registers, Rehab exercises, Season KPIs, Selections,
   Tests and records, Tours, Training load flags and Emoji pictures for under 18s, which start off (see below). Video tutorials have no switch:
   a video about a feature shows only while that feature is on (see [Video
   tutorials](#video-tutorials)). **Chat groups**, and their
@@ -7098,6 +7155,10 @@ does, such as "goals".
   the days they choose and see the streak they build (see [Daily streaks](#daily-streaks)). Nobody
   else sees it, admins included. Switching it off hides daily actions and deletes none; days while
   it's off count as missed.
+- **Rehab exercises**: off unless you turn it on, and only while Injuries is on. Physios set exercises on an injury for
+  the athlete to tick off, and families can add an outside physio's (see [Rehab
+  exercises](#rehab-exercises)). You don't see the exercises or who did them, only that they're set.
+  Turning it off hides them and deletes none.
 - **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to the Club, Team and Family tabs of the
   committee, coaches, managers, athletes and parents, **Season KPI reviews** to the admin's Season area and
   the **Season KPIs** report (see [Season KPIs](#season-kpis)).
@@ -7649,7 +7710,8 @@ period. A row whose period isn't the recommended one says so under its name, suc
 - **Injury documents**: the letters, reports and photos of a cleared injury go 90 days, 1 year
   (recommended) or 3 years after it was cleared. The injury, its sign-offs, each document's name,
   who added it and who viewed or shared it stay. Documents of injuries that aren't cleared yet
-  stay.
+  stay. The days an athlete ticked off their [rehab exercises](#rehab-exercises) go at the same time; the
+  exercises stay with the injury.
 - **Medical and emergency details**: an athlete's emergency contacts, allergies, conditions,
   medications and action plan go when nobody has done their yearly check for 2 (recommended), 3, 5
   or 7 years. Once the check is due, the athlete (or their parents, for an under 18) see the day
@@ -8288,6 +8350,7 @@ Pull down to read the club again after doing a step.
 | Training load flags (when turned on) | The athlete (their own flags, gently worded) and their coaches, who also see the numbers and each other's notes. For an athlete under 18, coaches only once a parent or guardian consents to check-ins. Parents and guardians see only that a coach talked with their child, when and what about, never the flags, numbers or note. The Child Safety Officer (or admins acting in the post) sees patterns for under 18s, not numbers or notes. The committee, managers, physios and admins see none. |
 | Wellbeing flags | Under 18s' always go to the Child Safety Officer (or, while nobody named can act, admins [acting in the post](#acting-in-an-empty-post)), and to their physios too if the club turns on **Under 18s: also include physios** (never any other role). Adults' go to the roles the club picks: their physios (the starting choice), the Child Safety Officer, the team head coach, the team manager, the Complaints Manager, a named committee member or admins; to the Child Safety Officer when nobody picked can act. Never to the athlete's own parents or guardians: when every Child Safety Officer is the athlete's parent, the Complaints Manager, then admins with a check, get them instead. Every athlete, selected or not: the day and lowest score of each check-in scoring 2 or less in the last 14 days, never the answers or notes. Under 18s only once a parent or guardian consents to check-ins. |
 | Injuries and documents | Includes a physio's confirmation, assessment and prognosis, and whether the athlete has seen a physio (with the name and practice of anyone outside the club). For an athlete under 18 whose parents haven't given consent for injuries: only the athlete, their guardians and admins. Otherwise the athlete, their guardians, their coaches, the physios who look after them (the Head Physio and physios in their squad or team), the committee (or only the committee members the club chose under **Injuries are seen by**) and admins. For an athlete under 18, only committee members with a current Working With Children Check or a parent volunteer exemption, and admins unless their own check has been missing or expired for over 30 days. Managers don't see injuries, including ones they log; in the **Team** tab they see only **Injured** or **Cleared** beside a name. A coach, manager or physio who logs an injury sees it only as their role already allows. Whoever takes attendance (coaches, managers, the committee and admins) sees only that an athlete is **Injured** and their expected return date, whatever the consent. In the **Team** tab, a squad or team's coaches and physios see **Injured** or a clearance status beside the names of athletes whose injuries they can already see, and its managers only **Injured** or **Cleared** (for 14 days after clearing); the same marker shows to whoever chooses who is in a team. For an under 18 it waits for a parent's consent for injuries, except for admins. Athletes and parents never see a status beside a name. While a clearance waits for the committee, any committee member or admin who could accept it can share its documents, as can those who can look over HQ's automatic acceptance of it until one has; everyone else views them in the app. HQ's governance checks on a physio's clearance are seen only by the committee members and admins who see that athlete's injuries; everyone else sees only that it was accepted automatically. |
+| Rehab exercises, and when they were done | The athlete, an under 18's verified parents and guardians, and the physios who look after the athlete (for an under 18, only once a parent has given consent for injuries). Coaches, the committee and admins see only a line in the injury's history that they're set. Managers and team mates see nothing. Each time a physio opens an under 18's, it's recorded for their parents. Once an athlete has left, the committee members and admins who can open the injury see the exercises, never which days were done. |
 | Medical and emergency details | The athlete; an under 18's verified parents and guardians, who keep them (an athlete 18 or over keeps their own); and the coaches, managers and physios of the athlete's current squads and teams (the Head Physio for every athlete), for an under 18 only once a parent or guardian has given consent for injuries and health information. Not admins or the committee. Each view by a coach, manager or physio is recorded, and the athlete 18 or over, or an under 18's parents and guardians, see who and when. Checked once a year by whoever keeps them; admins see who has checked and when, but not the details. Removed when nobody has checked them for the club's chosen time (Record keeping), and deleted with the athlete's account. |
 | Who opened injury documents | The athlete, their guardians and admins: every view and share, by whom, their role and when, and each photo consent. |
 | Who has viewed a child's records | For an athlete under 18: their verified parents or guardians (until the athlete turns 18) and admins. Lists every time someone other than the athlete or their guardians opened the athlete's injuries, injury documents, check-ins, game goals, season KPIs, test results, named survey answers, selection assessment (and a selector's summary of them) or member record, and every time an admin built a selection audit report, or opened the list of signed summaries, for a round they are in. Opening a child's records is recorded whoever you are; nobody can switch it off or delete entries by hand, and old entries are removed only under the club's Record keeping settings. |
@@ -8627,6 +8690,13 @@ to-do list, only on the other admins'.
 - **Physio-only clearances, if the club wants.** An admin can turn on **Only physios endorse
   clearances**, so no coach signs off a return to play. A clearance that nobody can endorse shows
   on every admin's to-do list.
+- **Rehab exercises stay between a child, their parents and their physios.** When a club turns on
+  **Rehab exercises** (off to start), only a physio who looks after the child, with a parent's
+  consent for injuries, can set them, and parents see everything set and ticked. Coaches, the committee and admins see only that exercises are
+  set. Nobody can write to the child through them: no comments, replies, photos or sharing. A notification never
+  says it's about rehab or an injury. There are no streaks, scores or warnings for a day not
+  done, every screen says to stop if it hurts more than usual, and they stop by themselves at the review date or when
+  the child is cleared. Exercises from a physio outside the club are marked as added by the family, not checked.
 - **Only screened committee members handle children's injuries.** A committee member sees an under
   18's injuries, and accepts or sends back their clearances, only with a current Working With
   Children Check or a parent volunteer exemption. A committee member exempted for another reason,

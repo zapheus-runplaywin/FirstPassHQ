@@ -17,10 +17,10 @@ Nothing is sent between 8 pm and 7 am in the club's time zone (CLUB-6). To-dos s
 - Manual: `todo-notifications`
 
 ### PUSH-2 A notification never carries private words
-Notifications never include a message's words, injury details, check-in notes or reviewers' notes, or an event's name or note: only who a message is from, the group, and for a parent the child it was sent to; for an event, its kind, squad, team or calendar, and day and time. A tapped notification opens the right thing in the right club (every push carries the club's code).
-- Decided: Matt, 12 November 2026 (#84); messages 30 November 2026 (#342); events 4 December 2026
+Notifications never include a message's words, injury details, check-in notes or reviewers' notes, or an event's name or note: only who a message is from, the group, and for a parent the child it was sent to; for an event, its kind, squad, team or calendar, and day and time. A rehab to-do for the athlete or their family never says it's about rehab or an injury (INJ-21). A tapped notification opens the right thing in the right club (every push carries the club's code).
+- Decided: Matt, 12 November 2026 (#84); messages 30 November 2026 (#342); events 4 December 2026; rehab, Matt, 2 January 2027 ("Yes, worded neutrally")
 - Code: `db:send_message_pushes`, `db:member_todos`, `db:send_event_change_pushes`, `src/lib/push.ts`
-- Tests: `supabase/tests/event-change-pushes.sql::no notification has an event''s name or note`, `supabase/tests/event-change-pushes.sql::it opens in the club it came from, on the calendar channel`, `supabase/tests/message-push-notifications.sql::no notification has the message`, `supabase/tests/message-push-notifications.sql::it opens the message, in the club it came from`, `supabase/tests/todo-push-notifications.sql::the check-in note never goes in a notification`, `supabase/tests/todo-push-notifications.sql::the token carries the club`
+- Tests: `supabase/tests/event-change-pushes.sql::no notification has an event''s name or note`, `supabase/tests/event-change-pushes.sql::it opens in the club it came from, on the calendar channel`, `supabase/tests/message-push-notifications.sql::no notification has the message`, `supabase/tests/message-push-notifications.sql::it opens the message, in the club it came from`, `supabase/tests/todo-push-notifications.sql::the check-in note never goes in a notification`, `supabase/tests/rehab-exercises.sql::no notification says rehab, injury, exercise or where it hurts`, `supabase/tests/todo-push-notifications.sql::the token carries the club`
 - Guide: [Message and chat group notifications](../user-guide.md#message-and-chat-group-notifications)
 - Manual: `message-notifications`
 

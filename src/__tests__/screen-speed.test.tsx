@@ -177,12 +177,14 @@ afterEach(() => {
  *
  * One more question for everyone since 2 January 2027: the member's own daily
  * actions, asked beside the rest and only while Daily streaks is on (TODO-8).
+ * And one more for athletes, parents and physios: their rehab exercises, the
+ * same way, only while Rehab exercises is on (INJ-21).
  */
 const OPEN_APP: Record<PersonaName, { trips: number; asks: number }> = {
-  athlete: { trips: 2, asks: 49 },
-  minorAthlete: { trips: 2, asks: 49 },
+  athlete: { trips: 2, asks: 50 },
+  minorAthlete: { trips: 2, asks: 50 },
   // One of them since 23 December 2026: whether it's a child's birthday, asked beside the rest (UI-21).
-  guardian: { trips: 2, asks: 49 },
+  guardian: { trips: 2, asks: 50 },
   coach: { trips: 2, asks: 51 },
   manager: { trips: 2, asks: 43 },
   committee: { trips: 2, asks: 48 },

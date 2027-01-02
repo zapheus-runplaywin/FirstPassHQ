@@ -4,6 +4,9 @@ import { ThemedText } from '@/components/themed-text';
 import { ChipGroup } from '@/components/ui';
 import { EVERY_DAY, WEEK } from '@/lib/daily-actions';
 
+const STREAK_HINT =
+  'Tick it off on its days to build a streak. Other days are rest days and never break it, and one missed day a week is forgiven.';
+
 type Choice = 'once' | 'every' | 'some';
 
 /**
@@ -14,11 +17,14 @@ export function RepeatField({
   days,
   onChange,
   once = false,
+  hint = STREAK_HINT,
 }: {
   days: number[] | null;
   onChange: (days: number[] | null) => void;
   /** Offers Once as well, for a new task. */
   once?: boolean;
+  /** What picking the days does, under them. */
+  hint?: string;
 }) {
   // Picking all seven one by one shouldn't close the days under their finger.
   const [picking, setPicking] = useState(days !== null && days.length < EVERY_DAY.length);
@@ -59,8 +65,7 @@ export function RepeatField({
       ) : null}
       {choice === 'once' ? null : (
         <ThemedText type="small" themeColor="textSecondary">
-          Tick it off on its days to build a streak. Other days are rest days and never break it, and
-          one missed day a week is forgiven.
+          {hint}
         </ThemedText>
       )}
     </>
