@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: purge-expired-injuries
+  group: ${{ (github.event_name == 'schedule' || inputs.action == 'purge only') && 'purge-expired-injuries-run' || 'deploy-purge-expired-injuries' }}
   cancel-in-progress: false
 
 jobs:

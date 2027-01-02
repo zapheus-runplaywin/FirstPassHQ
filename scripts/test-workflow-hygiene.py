@@ -60,7 +60,7 @@ def workflow_problems(name: str, text: str) -> list[str]:
         if not isinstance(job, dict):
             continue
         runner = job.get('runs-on')
-        if runner == 'ubuntu-latest' or not runner:
+        if not runner or str(runner).endswith('-latest'):
             found.append(f'{name} ({job_name}): runs-on must be pinned (got {runner!r})')
         timeout = job.get('timeout-minutes')
         if not isinstance(timeout, int) or timeout <= 0:
@@ -86,6 +86,9 @@ def workflow_problems(name: str, text: str) -> list[str]:
             found.append(f'purge-expired-injuries.yml: action options must be deploy and purge / deploy only / purge only (got {opts})')
         if action.get('default') != 'deploy and purge':
             found.append('purge-expired-injuries.yml: action default must stay "deploy and purge"')
+        group = str((data.get('concurrency') or {}).get('group', ''))
+        if 'schedule' not in group or 'purge only' not in group:
+            found.append('purge-expired-injuries.yml: scheduled and purge-only runs must use a separate concurrency group from deploys')
 
     return found
 
@@ -131,6 +134,8 @@ def main() -> int:
           bool(workflow_problems('tag-build.yml', sample.replace('@3d3c42e5aac5ba805825da76410c181273ba90b1', '@v7'))))
     check('floating ubuntu-latest is caught',
           bool(workflow_problems('tag-build.yml', sample.replace('ubuntu-24.04', 'ubuntu-latest'))))
+    check('floating macos-latest is caught',
+          bool(workflow_problems('tag-build.yml', sample.replace('ubuntu-24.04', 'macos-latest'))))
     check('a missing timeout-minutes is caught',
           bool(workflow_problems('tag-build.yml', sample.replace('    timeout-minutes: 10\n', ''))))
     check('a missing concurrency group is caught',
