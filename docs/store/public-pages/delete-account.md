@@ -19,7 +19,7 @@ Your profile, your squad and team places, your guardian links, your personal tas
 
 ## What the club keeps
 
-- **Your injury records,** where only the committee and admins can see them, for the club's keep period for injuries (7 years unless the club chose 3, 5 or 10), counted from when you leave, and then they are deleted. Clearance documents may go sooner, after the club's keep period for injury documents. Nothing is deleted while the club has removing old records switched off.
+- **Your injury records,** where only the committee and admins can see them, for the club's keep period for injuries (7 years unless the club chose 3, 5 or 10), counted from when you leave, and then they are deleted. Clearance documents may go sooner, after the club's keep period for injury documents. Any rehab exercises stay with the injury; the days you ticked them off are deleted with your account. Nothing is deleted while the club has removing old records switched off.
 - **Under your name:** your code of conduct acceptances, any concerns you raised (unless you hid your name) and, if you coach or manage, your season KPIs and their reviews.
 - **A club record you hold,** if your club keeps club records: your initial and surname, the result and the day stay on it until someone beats it.
 - **Messages you sent to a group,** and your posts in chat groups, stay with the people who received them.

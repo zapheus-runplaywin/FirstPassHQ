@@ -68,6 +68,12 @@ const FEATURE_ROUTES: FeatureCase[] = [
     routes: ['injuries/index', 'injuries/new', 'injuries/[id]', 'injuries/document', 'admin/injuries'],
   },
   {
+    // The rehab screens go with Injuries, and need Rehab exercises too, which starts off: its own row below.
+    feature: 'injuries',
+    needs: { rehabExercises: true },
+    routes: ['injuries/rehab', 'injuries/rehab-exercise', 'rehab/[athlete]'],
+  },
+  {
     feature: 'attendance',
     routes: [
       'attendance/index',
@@ -187,6 +193,12 @@ const FEATURE_ROUTES: FeatureCase[] = [
       'concerns/blocks',
       'admin/chat-groups/edit',
     ],
+  },
+  {
+    // Also needs Injuries, its rows above.
+    feature: 'rehabExercises',
+    offByDefault: true,
+    routes: ['injuries/rehab', 'injuries/rehab-exercise', 'rehab/[athlete]'],
   },
   { feature: 'dailyStreaks', offByDefault: true, routes: ['tasks/daily/[id]'] },
   {

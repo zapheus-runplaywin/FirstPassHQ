@@ -50,6 +50,13 @@ export const FEATURES = [
     offByDefault: true,
   },
   { key: 'injuries', label: 'Injuries', detail: 'Injury reports, medical documents and clearances' },
+  {
+    key: 'rehabExercises',
+    label: 'Rehab exercises',
+    detail:
+      'Physios set exercises on an injury for the athlete to tick off each day, and families can add an outside physio’s. Only the athlete, a child’s parents and their physios see them (needs Injuries)',
+    offByDefault: true,
+  },
   { key: 'attendance', label: 'Attendance', detail: 'Coaches take attendance at sessions' },
   {
     key: 'sessionPlans',

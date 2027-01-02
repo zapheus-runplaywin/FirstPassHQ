@@ -18,7 +18,7 @@ Only what the club needs to run. Depending on your role, that is:
 - **Your date of birth,** to know whether the club's rules for children apply and, if your club uses celebration cards, to wish you a happy birthday. Only you see that card or get the birthday notification, and a child's verified parents or guardians. If the club corrects a date of birth to show that someone is under 18, or under 13, when they had said otherwise, it keeps the date given before.
 - **Parent and guardian links** between children under 18 and their parents or guardians.
 - **Working With Children Check details** for adults who work with children: card number, name on the card, expiry, application receipts and exemptions.
-- **Health information:** injuries, physio updates, clearance letters and reports; medical and emergency details (emergency contacts and their phone numbers, conditions, allergies, medications, action plans); and daily wellbeing check-ins (sleep, soreness, stress, mood and a note).
+- **Health information:** injuries, physio updates, clearance letters and reports; rehab exercises on an injury and the days they were done, if your club uses them; medical and emergency details (emergency contacts and their phone numbers, conditions, allergies, medications, action plans); and daily wellbeing check-ins (sleep, soreness, stress, mood and a note).
 - **Training and attendance:** training sessions athletes log (minutes and effort), attendance at sessions and games, and absences with their reasons.
 - **What members write in the app:** group messages, the answers members pick to a message's question, and who read them; posts in chat groups, if your club uses them, with the reaction a member picks from a set list and, where the club allows them, the photos and files members send (a photo's location is removed on your phone before it is sent); survey answers, game goals and reflections, session plans and their photos, award votes and nominations (with a short reason, from adults only), integrity training certificates, and concerns raised with the club.
 - **Safeguarding records:** concerns, stand-downs, Screening Unit notices, parents' consents, code of conduct acceptances and policy acknowledgements.
@@ -95,7 +95,7 @@ Each club chooses how long it keeps each kind of record, and nothing is removed 
 - photos and files in chat groups: with the post they were sent on;
 - test results and goals: 1 year;
 - blocks in chat groups: until either member's account is deleted;
-- injury letters and reports: 1 year after the injury is cleared;
+- injury letters and reports, and the days rehab exercises were done: 1 year after the injury is cleared;
 - injuries: 7 years after they are cleared, or after the athlete leaves the club;
 - medical and emergency details: 2 years after their last yearly check;
 - the record of who opened a child's records: 7 years;

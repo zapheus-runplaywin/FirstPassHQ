@@ -14,6 +14,7 @@ import { useClub } from '@/lib/club';
 import { useCommunityHoursHome } from '@/lib/community-hours';
 import { useOpenInjuries } from '@/lib/injuries';
 import { useMyMedicalReviews } from '@/lib/medical';
+import { useRehabHome } from '@/lib/rehab';
 import { hasRole } from '@/lib/roles';
 import { useAttendanceCount } from '@/lib/use-attendance-count';
 
@@ -39,6 +40,7 @@ export default function ChildScreen() {
   );
   // Null while the club has Community hours off for the parent.
   const { communityHours, reloadCommunityHours } = useCommunityHoursHome();
+  const { rehab, reloadRehab } = useRehabHome();
   const [refreshing, setRefreshing] = useState(false);
   const wide = useWideLayout(COLUMNS_MIN_WIDTH);
 
@@ -54,6 +56,7 @@ export default function ChildScreen() {
     await Promise.all([
       reloadChildren(),
       reloadInjuries(),
+      reloadRehab(),
       reloadMedicalReviews(),
       reloadAttendance(),
       reloadCommunityHours(),
@@ -75,6 +78,7 @@ export default function ChildScreen() {
         medicalReviews,
         attendance,
         communityHours: communityHours?.people ?? [],
+        rehab: rehab.people,
       }}
     />
   ) : null;

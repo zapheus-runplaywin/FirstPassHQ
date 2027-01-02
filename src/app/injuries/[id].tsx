@@ -9,6 +9,7 @@ import { useListChanged, useScreenParams } from '@/components/list-detail';
 import { DateField } from '@/components/date-field';
 import { PhysioSeenFields } from '@/components/injury-fields';
 import { StatusPill } from '@/components/injury-card';
+import { RehabCard } from '@/components/rehab-card';
 import { RaiseConcernLink } from '@/components/safeguarding';
 import { Screen } from '@/components/screen';
 import { StatusLine } from '@/components/status-line';
@@ -37,6 +38,7 @@ import {
   shareInjuryDocument,
   uploadInjuryDocument,
 } from '@/lib/injuries';
+import { loadInjuryRehab, useRehabOn, type InjuryRehab } from '@/lib/rehab';
 import { logRecordView } from '@/lib/record-access';
 import { hasRole } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
@@ -66,10 +68,12 @@ export default function InjuryScreen() {
   const [action, setAction] = useState<Action | null>(null);
   const [canShare, setCanShare] = useState(false);
   const [log, setLog] = useState<InjuryDocumentEvent[] | null>(null);
+  const rehabOn = useRehabOn();
+  const [rehab, setRehab] = useState<InjuryRehab | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const [injuryResult, updatesResult, shareResult, logResult] = await Promise.all([
+    const [injuryResult, updatesResult, shareResult, logResult, rehabResult] = await Promise.all([
       supabase.rpc('visible_injuries', {
         p_include_cleared: true,
         p_injury_id: id,
@@ -82,6 +86,8 @@ export default function InjuryScreen() {
       supabase.rpc('can_share_injury', { p_injury_id: id }),
       // Only the athlete, their guardians and admins see who opened documents.
       supabase.rpc('injury_document_log', { p_injury_id: id }),
+      // Null for anyone who may not see the exercises, such as a coach.
+      rehabOn ? loadInjuryRehab(id) : null,
     ]);
     const shown = ((injuryResult.data as Injury[] | null) ?? [])[0] ?? null;
     setInjury(shown);
@@ -91,9 +97,10 @@ export default function InjuryScreen() {
       supabase.rpc('mark_logged_injury_seen', { p_injury_id: shown.id });
     }
     setUpdates((updatesResult.data as InjuryUpdate[] | null) ?? []);
+    setRehab(rehabResult?.rehab ?? null);
     setCanShare(shareResult.data === true);
     setLog(logResult.error ? null : ((logResult.data as InjuryDocumentEvent[] | null) ?? []));
-  }, [id]);
+  }, [id, rehabOn]);
 
   useFocusEffect(
     useCallback(() => {
@@ -170,6 +177,8 @@ export default function InjuryScreen() {
           <TextLink title="Change who they’ve seen" onPress={() => setAction('physio_seen')} />
         ) : null}
       </Card>
+
+      {rehab ? <RehabCard rehab={rehab} /> : null}
 
       {action ? (
         <ActionForm

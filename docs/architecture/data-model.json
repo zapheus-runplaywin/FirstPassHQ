@@ -242,6 +242,10 @@
         "injury_updates": "The injury's history: the report, physio updates, documents and each sign-off step.",
         "injury_document_events": "Every time someone opened or removed an injury document.",
         "injury_photo_declarations": "What the person adding a photo for a child confirmed it shows.",
+        "rehab_plans": "The exercises on an injury, one set from the club's physios and one from the family: when each is reviewed.",
+        "rehab_exercises": "One rehab exercise: what it is, its days, and when it was stopped or changed.",
+        "rehab_ticks": "Each day a rehab exercise was ticked off, and by whom.",
+        "rehab_gaps": "Days rehab exercises don't count: while the injury was cleared, or past a review date.",
         "injury_log_seen": "Who has seen an injury someone else logged for them or their child.",
         "clearance_governance_checks": "Each run of HQ's governance checks on a physio's clearance, what each found, and the committee's look over or send-back.",
         "medical_profiles": "An athlete's emergency contacts, conditions, allergies, medications and action plan, with its yearly check."

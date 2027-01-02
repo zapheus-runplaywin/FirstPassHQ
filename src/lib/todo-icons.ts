@@ -11,6 +11,8 @@ const BY_SCREEN: [prefix: string, icon: IconName][] = [
   ['/check-ins', 'activity'],
   ['/check-in', 'smile'],
   ['/injuries', 'plus-circle'],
+  // Plain on purpose: someone looking over a shoulder learns nothing (INJ-21).
+  ['/rehab', 'check-circle'],
   ['/attendance', 'clipboard'],
   ['/session-plans', 'file-text'],
   ['/concerns', 'shield'],

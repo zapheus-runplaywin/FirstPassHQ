@@ -45,6 +45,7 @@ export const injuryUpdateLabels: Record<InjuryUpdateKind, string> = {
   cleared: 'Cleared to play',
   physio_acknowledged: 'Confirmed the injury',
   physio_seen: 'Changed who they’ve seen',
+  rehab_set: 'Set rehab exercises',
 };
 
 /**

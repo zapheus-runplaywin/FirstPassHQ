@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 171 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 175 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -33,7 +33,7 @@ flowchart TB
   end
   subgraph g4["The athlete"]
     direction TB
-    injuries["Injuries and medical<br/>7 tables"]
+    injuries["Injuries and medical<br/>11 tables"]
     wellbeing["Wellbeing and load<br/>3 tables"]
     goals["Goals, KPIs and game stats<br/>9 tables"]
     community-hours["Community hours<br/>8 tables"]
@@ -55,7 +55,7 @@ flowchart TB
   teams -->|3| tours
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 235 links from 154 of the other 170 tables point at it. `teams` holds every squad and team: 41 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 238 links from 157 of the other 174 tables point at it. `teams` holds every squad and team: 41 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -74,7 +74,7 @@ Two tables hold everything together, and their links are left out of the picture
 | The season | [Calendar](calendar.md) | 5 | 8 | 3 | Calendars and who sees each one. Events live in two tables: squad and team events made by coaches, and club calendar events kept in the app. | [calendar.md](../../specs/calendar.md) |
 | The season | [Tours](tours.md) | 7 | 13 | 4 | Tours an admin sets up for touring teams, and the roster each team's managers run: tasks, and who has each day of them. | [tours.md](../../specs/tours.md) |
 | The season | [To-dos and session plans](todos.md) | 8 | 5 | 1 | Most to-dos are worked out from other tables when asked for, not stored. Personal tasks, daily actions and session plans are stored here. | [to-dos-and-session-plans.md](../../specs/to-dos-and-session-plans.md) |
-| The athlete | [Injuries and medical](injuries.md) | 7 | 11 | 0 | An injury from report to clearance, every look at its documents, and an athlete's medical details. | [injuries-and-medical.md](../../specs/injuries-and-medical.md) |
+| The athlete | [Injuries and medical](injuries.md) | 11 | 14 | 0 | An injury from report to clearance, every look at its documents, and an athlete's medical details. | [injuries-and-medical.md](../../specs/injuries-and-medical.md) |
 | The athlete | [Wellbeing and load](wellbeing.md) | 3 | 4 | 0 | Daily check-ins and training sessions, and the coach's follow-up when they raise a flag. | [wellbeing-and-load.md](../../specs/wellbeing-and-load.md) |
 | The athlete | [Goals, KPIs and game stats](goals.md) | 9 | 11 | 2 | Goals an athlete or a team sets for a game, and KPIs for a season with their review points. | [goals-kpis-stats.md](../../specs/goals-kpis-stats.md) |
 | The athlete | [Community hours](community-hours.md) | 8 | 18 | 0 | Each athlete's community hours for the season: the club's target, extra hours for chosen athletes, and the hours they log for the committee to approve. | [community-hours.md](../../specs/community-hours.md) |
@@ -206,6 +206,10 @@ Two tables hold everything together, and their links are left out of the picture
 | `push_todo_log` | [Notifications](notifications.md) |
 | `push_tokens` | [Notifications](notifications.md) |
 | `record_access_log` | [Records and retention](records.md) |
+| `rehab_exercises` | [Injuries and medical](injuries.md) |
+| `rehab_gaps` | [Injuries and medical](injuries.md) |
+| `rehab_plans` | [Injuries and medical](injuries.md) |
+| `rehab_ticks` | [Injuries and medical](injuries.md) |
 | `safeguarding_post_holders` | [Safeguarding and concerns](safeguarding.md) |
 | `safeguarding_settings` | [Safeguarding and concerns](safeguarding.md) |
 | `screening_notices` | [Screening checks](screening.md) |

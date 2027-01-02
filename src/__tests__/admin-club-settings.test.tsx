@@ -619,6 +619,7 @@ describe('Club features', () => {
       'Milestones',
       'Playing up',
       'Policy and conflict registers',
+      'Rehab exercises',
       'Season KPIs',
       'Selections',
       'Squad and team events',

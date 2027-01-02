@@ -610,6 +610,7 @@ insert into revoked_tables values
   ('load_flag_reviews'), ('medical_profiles'), ('message_access_requests'), ('message_access_views'),
   ('message_sender_archived'), ('milestones'), ('no_app_child_requests'), ('play_up_history'),
   ('daily_action_ticks'), ('daily_actions'), ('play_up_moves'), ('play_ups'), ('purge_runs'), ('push_settings'), ('push_todo_log'),
+  ('rehab_exercises'), ('rehab_gaps'), ('rehab_plans'), ('rehab_ticks'),
   ('safeguarding_post_holders'), ('season_kpi_review_notes'), ('selection_round_deletions'), ('team_kits'),
   ('team_temporary_places'), ('tour_not_touring'), ('tour_elevated'), ('tour_task_days'), ('tour_tasks'), ('tour_teams'),
   ('tours'), ('wwcc_applications'), ('wwcc_submissions');

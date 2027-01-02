@@ -20,7 +20,7 @@ about this policy, or requests to see or correct your information, go to them.
 | Parent and guardian links | Athletes under 18 and their parents or guardians | So parents see what the club holds about their child |
 | Daily check-ins (sleep, soreness, stress, mood, notes) | Athletes | To look after athletes' wellbeing |
 | Training sessions (minutes and effort) | Athletes | To plan training |
-| Injuries, physio updates and medical letters or reports | Athletes | To keep injured athletes safe and clear them to play |
+| Injuries, physio updates, rehab exercises and medical letters or reports | Athletes | To keep injured athletes safe and clear them to play |
 | Medical and emergency details (emergency contacts, conditions, allergies, medications, action plans) | Athletes | For emergencies at training and games |
 | Game goals and reflections | Athletes | Coaching |
 | Selection assessments, if the club uses them in the app: what selectors write about an athlete during a selection round, their signed summaries, and feedback shared with the athlete | Athletes in a selection round | To choose squads and teams fairly, with a record of how |
@@ -93,7 +93,7 @@ These are the periods the app recommends; the club can choose others in the app
 (update this list to match the club's settings).
 
 - Injury records: [7 years] after the injury is cleared, or after the athlete leaves the club.
-- Injury documents (letters, reports and photos): [1 year] after the injury is cleared. The record of each document, who added it and who
+- Injury documents (letters, reports and photos), and the days rehab exercises were done: [1 year] after the injury is cleared. The record of each document, who added it and who
   viewed it stays with the injury.
 - Medical and emergency details: [2 years] after their last yearly check.
 - Daily check-ins and training sessions: [1 year] from the day.

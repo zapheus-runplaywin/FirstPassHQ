@@ -89,7 +89,7 @@ Nobody else can set a title.
 """, "")
 NEEDS_YOU = """such as your daily check-in, the code of conduct to accept, an
   award vote, integrity training due, goals to set or reflect on for a game, an injury past its
-  expected return date, an injury a coach, manager or physio logged for you or your child, a KPI review to confirm or, for coaches, physios and the committee, an
+  expected return date, an injury a coach, manager or physio logged for you or your child, today's rehab exercises (when your club uses them), a KPI review to confirm or, for coaches, physios and the committee, an
   injury clearance to sign off, and, for coaches and managers, new or changed absences to review."""
 DUE_DATES = """covers every to-do with a due date: your own tasks, integrity training, KPI reviews you write, game
   goals (due on game day) and an injury past its expected return date."""
@@ -187,7 +187,8 @@ TRIM = {
   session's page, one for each child (see [A session's page](#a-sessions-page))."""),
         (NEEDS_YOU, """such as consent to give for your child, the code of conduct to accept for them,
   integrity training due for you or your child, an injury past its expected return date, an injury
-  a coach, manager or physio logged for your child, or their medical details to check."""),
+  a coach, manager or physio logged for your child, today's rehab exercises for a child with no
+  account (when your club uses them), or their medical details to check."""),
         MEMBER_TODO,
         (DUE_DATES, """covers every to-do with a due date: your own tasks, integrity training and an injury past its
   expected return date."""),

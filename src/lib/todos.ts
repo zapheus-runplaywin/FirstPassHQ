@@ -12,6 +12,7 @@ import { clearanceLateness, type ConcernTimes, DEFAULT_CONCERN_TIMES } from '@/l
 import { formatShortDay } from '@/lib/format';
 import { gamePhase, gameTitle } from '@/lib/goals';
 import { formatDateString, type LoggedInjury, toDateString } from '@/lib/injuries';
+import { leftToday, type RehabHome } from '@/lib/rehab';
 import type { KpiReviewTodo } from '@/lib/kpis';
 import type { MedicalReview } from '@/lib/medical';
 import { memberTodoHref } from '@/lib/member-todos';
@@ -119,6 +120,7 @@ export function buildTodos({
   userId,
   injuries,
   loggedInjuries = [],
+  rehab = null,
   pendingCount,
   needsCheckIn,
   flaggedAthletes,
@@ -164,6 +166,8 @@ export function buildTodos({
   injuries: Injury[];
   /** Injuries a coach, manager or physio logged for the member or their child, not yet opened. */
   loggedInjuries?: LoggedInjury[];
+  /** Rehab exercises: today's for the member or a child with no sign-in, and plans to review. */
+  rehab?: RehabHome | null;
   pendingCount: number;
   /** An athlete who hasn't done today's check-in. */
   needsCheckIn: boolean;
@@ -464,6 +468,37 @@ export function buildTodos({
       title: `Look at the injury ${logged.logged_by_name ?? 'a club member'} logged for ${whose}`,
       detail: `${logged.body_area} · logged by their ${logged.logged_by_role}. Add the physio’s updates from there.`,
       href: { pathname: '/injuries/[id]', params: { id: logged.injury_id } },
+    });
+  }
+
+  // One a day for all of a person's rehab exercises, never with a warning and
+  // never naming the injury (INJ-21).
+  for (const person of rehab?.people ?? []) {
+    const left = leftToday(person);
+    if (!person.acts || left === 0) continue;
+    const whose =
+      person.athlete_id === userId ? 'today’s' : `${person.athlete_name ?? 'your child'}’s`;
+    todos.push({
+      key: `rehab-${person.athlete_id}`,
+      title: `Do ${whose} rehab exercises`,
+      detail: left === person.today.length ? `${left} to tick off` : `${left} of ${person.today.length} left`,
+      href: { pathname: '/rehab/[athlete]', params: { athlete: person.athlete_id } },
+    });
+  }
+
+  // Nobody keeping a plan by its review date stops it.
+  for (const review of rehab?.reviews ?? []) {
+    const whose =
+      review.athlete_id === userId ? 'your' : `${review.athlete_name ?? 'an athlete'}’s`;
+    todos.push({
+      key: `rehab-review-${review.injury_id}-${review.source}`,
+      title:
+        review.source === 'club'
+          ? `Review ${whose} rehab exercises`
+          : `Check ${whose} rehab exercises are up to date`,
+      detail: `Keep, change or end them. They stop after ${formatDateString(review.review_on)}.`,
+      href: { pathname: '/injuries/rehab', params: { id: review.injury_id } },
+      dueOn: review.review_on,
     });
   }
 

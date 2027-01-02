@@ -33,6 +33,7 @@ describe('todoIcon', () => {
     ['/admin/club/records', 'settings'],
     ['/admin/assessments/round', 'user-check'],
     ['/my-details', 'user'],
+    ['/rehab/kai', 'check-circle'],
     ['/tasks/new', 'check-circle'],
   ] as const)('%s gets %s', (href, icon) => {
     expect(todoIcon(href)).toBe(icon);

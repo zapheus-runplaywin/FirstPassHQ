@@ -1781,6 +1781,33 @@ parts:
     - img: document-photo.png
       title: A photo of a letter
       text: Pinch and drag to read the detail.
+  - id: rehab-exercises
+    title: Rehab exercises
+    summary: A physio sets exercises on an injury, the athlete ticks them off each day, and only the people who need to see them do.
+    who:
+    - Athletes
+    - Guardians
+    - Physios
+    switch: Rehab exercises, part of Injuries. Off by default. Admins turn it on in Club features, for everyone or pilot teams only.
+    body: |
+      A physio opens an injury and taps Set rehab exercises: a name, how to do it, such as "3 sets of 10, slow", and the days. The athlete's to-do list says Do today's rehab exercises, and they tick each one off, today or the day after. The physio sees how many days were done and the last two weeks of each exercise, and can change, add or stop one.
+
+      A family seeing a physio outside the club can add those exercises too. They're marked as added by the family, not checked by a club physio. Every set has a review date, at most 6 weeks away, and stops showing if nobody keeps it. Being cleared to play stops them as well.
+    points:
+    - The athlete, an under 18's parents and the athlete's physios see them. Coaches, the committee and admins see only that exercises are set.
+    - One notification a day, which never mentions rehab or an injury. No streaks, and nothing is marked in red.
+    - Doing them, or not, never decides a clearance.
+    - FirstPass HQ shows what the physio wrote. It doesn't suggest exercises or give medical advice.
+    cards:
+    - img: rehab-today.png
+      title: Today's exercises
+      text: Tap the circle when one is done. Yesterday's can still be ticked.
+    - img: rehab-plan.png
+      title: How it's going
+      text: Days done, the review date, and the last two weeks of each exercise.
+    - img: rehab-set.png
+      title: Setting one
+      text: What it is, how to do it and its days.
   - id: logging-injuries
     title: Logging an injury at training or a game
     summary: Coaches, managers and physios record an injury there and then, and the family hears straight away.

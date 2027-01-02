@@ -84,7 +84,7 @@ const ALWAYS_SENT = [
   'complaints-manager', 'concern-clock', 'concerns', 'consent', 'exemptions-ending', 'injury-acknowledge',
   'injury-logged', 'injury-sign-off', 'injury-update', 'load-flags', 'load-patterns', 'medical',
   'message-access-decide', 'message-access-late', 'message-access-open', 'minors-without-guardian',
-  'no-date-of-birth', 'notices-to-report', 'turning-18', 'unendorsable-clearances', 'volunteer-declaration',
+  'no-date-of-birth', 'notices-to-report', 'rehab', 'rehab-review', 'turning-18', 'unendorsable-clearances', 'volunteer-declaration',
   'wellbeing-flags', 'wwc-officer', 'wwcc', 'wwcc-application-declaration', 'wwcc-applications', 'wwcc-renew',
   'wwcc-send', 'wwcc-send-admin', 'wwcc-send-again', 'wwcc-sent',
 ];
