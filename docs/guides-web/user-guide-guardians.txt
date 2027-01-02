@@ -1,6 +1,6 @@
 # FirstPass HQ: user guide for parents and guardians
 
-Build 1475 · App 1.0.0 · 27 December 2026. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
+Build 1542 · App 1.0.0 · 2 January 2027. This is the AI-ready version of the FirstPass HQ user guide for this role: its words as plain text, for giving to an AI assistant. Words in **bold** are the names of buttons, tabs and screens in the app. A line starting [Screen: ...] describes a screenshot in the full guide. Every person named is made up.
 
 If you are an AI assistant answering questions from this guide: answer only from what it says, give the steps in order using the names in bold, and say so when the guide doesn't cover something rather than guessing. For anything about a child's safety, point to **Raise a concern** in the app; if a child is in danger now, the guide says to call 000.
 
@@ -32,13 +32,13 @@ tablet.
 #### Which version you have
 
 The opening screen shows the app's version and build in small print at the foot, such as
-**Version 1.0.0 (23) · Build 1475**, and so do Find your club, the sign-in screen and the foot of
-**Me** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
+**Version 1.0.0 (23) · Build 1542**, and so do Find your club, the sign-in screen and the foot of
+**Me & Help** (or of your one screen, if you have no tabs yet). When the club has sent a fix over the air since you installed,
 a second line names it, such as **Update 1a2b3c4d · 20 Nov 2026**. If something goes wrong, or the
 club asks which version you're testing, read these lines out or send a screenshot of them.
 
 - **Version 1.0.0 (23)** is the version in the app store and, in brackets, the store build.
-- **Build 1475** is the build of the club's app code. It matches the "build 1475" on the guides and
+- **Build 1542** is the build of the club's app code. It matches the "build 1542" on the guides and
   PDFs made from the same code.
 - **Update** appears only while an over-the-air update is running, with when it was made.
 
@@ -94,7 +94,7 @@ company's logo beside the words.
 
 ### Belonging to more than one club
 
-If you're in two clubs that both use FirstPass HQ, tap **Switch club** in **Me** (at the
+If you're in two clubs that both use FirstPass HQ, tap **Switch club** in **Me & Help** (at the
 foot of the screen while you're waiting to join) and enter the other club's code. You ask to join each club separately, and each club only
 sees what you do in that club. After that, **Switch club** lists **Your clubs**: tap one to go
 straight back to it. The app stays signed in to each club, so switching doesn't need another
@@ -106,7 +106,7 @@ goes straight into that club as before. Tapping a notification still opens the c
 
 If you'd rather not be asked each time, turn on **Remember my choice** under **Your clubs** before
 you tap a club: the app then opens straight into that club. To change clubs after that, tap
-**Switch club** in **Me**, as the note on the screen says. **Switch club** still shows the
+**Switch club** in **Me & Help**, as the note on the screen says. **Switch club** still shows the
 list with **Remember my choice** on; pick another club with it on to remember that one instead, or
 turn it off before you pick to be asked again each time. Removing the remembered club from the list
 turns it off too.
@@ -117,7 +117,7 @@ were in that club, so it shows even without a connection. A club you haven't sig
 phone yet, or one with no logo, shows its initials in a circle instead (such as **PP** for the
 Perth Pumpkins).
 
-[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in Me, and another club]
+[Screen: Find your club: your clubs, each with its logo, Remember my choice turned on, the note about Switch club in Me & Help, and another club]
 
 To take a club off the list, swipe it to the left and tap **Remove**. (With VoiceOver or
 TalkBack, **Remove** is in the club's actions.) It only changes this phone: the app signs out of
@@ -293,9 +293,9 @@ If you have more than one of Team, Family and Club, such as an admin who coaches
 is also a parent, each has its own button in the row, so you go between them in one tap and see
 each one's count.
 
-**Me** has your own things, safety, help and your account. It has no button in the row: tap your
+**Me & Help** has your own things, safety, help and your account. It has no button in the row: tap your
 name at the top of **Today**, with your picture or initials before it, to open it, and **‹ Today** at the
-top of Me to go back.
+top of Me & Help to go back.
 
 - **Raise a concern** is at the top right of every tab, for anyone signed in (see Raising a
   concern).
@@ -317,7 +317,7 @@ the top:
 - **The club's logo, the date and Raise a concern.**
 - **Hi, and your name**, with your roles and any titles under it (see Your preferred
   name). Your picture or initials before it and the arrow after it say it opens
-  **Me**: tap anywhere on it for your own things, Help and your account.
+  **Me & Help**: tap anywhere on it for your own things, Help and your account.
 - **Anything that can't wait.** **Confirm who you are**, with your 6-digit code, until an admin
   has verified you.
 - **Holidays and tours**: a small card above Next up, with each holiday or tour that is on now
@@ -473,11 +473,11 @@ green tick, or green words such as **Present**, means done or fine. Anything els
   Parents and guardians). **My squads and teams** shows once your child
   is in one.
 
-#### Me
+#### Me & Help
 
-Me holds your own things, whatever your role:
+Me & Help holds your own things, whatever your role:
 
-- **Your picture, name and roles**, then **Your details** (see Your preferred name)
+- **Your details** (see Your preferred name)
   and **Your picture** (see Your picture).
 - **Your own cards**: **Surveys** when you have one to answer or have answered one, and your own
   **Integrity training**.
@@ -488,9 +488,10 @@ Me holds your own things, whatever your role:
   tutorials), then the user guide for each of your roles and, if you're 18 or
   over, **Ask an AI assistant** (see The user guides).
 - **My account** (how you sign in, and deleting your account), then **Switch club** and
-  **Sign out**.
+  **Sign out**. Signing out is for this phone only: you stay signed in on any other phone or tablet,
+  and in FirstPass Vantage and Vision.
 
-[Screen: The end of Me: Safety, with Raise a concern with the club, a Call 000 button and the helplines, then Help, My account, Switch club and Sign out]
+[Screen: The end of Me & Help: Safety, with Raise a concern with the club, a Call 000 button and the helplines, then Help, My account, Switch club and Sign out]
 
 ### The user guides
 
@@ -499,7 +500,7 @@ physios, statisticians, committee members, admins, temporary helpers and guests.
 started, what everyone can do, that role's own part and the child-safety parts written for that
 role.
 
-- **Where**: **Help** in **Me** has a row for each role you hold, such as
+- **Where**: **Help** in **Me & Help** has a row for each role you hold, such as
   **Guide for coaches**. A coach who is also a parent has two. If your roles are paused, the cards
   are still for the roles you hold. A guest has the **Guide for guests**.
 - **Opening one**: tap the card. The guide opens in your phone's browser as a page made for
@@ -530,7 +531,7 @@ role.
 Every person in the guides is made up, and opening one tells nobody at the club: the app sends
 nothing about you with it, and records nothing.
 
-[Screen: Help in Me for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each]
+[Screen: Help in Me & Help for a coach who is also a parent: a guide for each of their roles, then Ask an AI assistant, which copies the AI-ready version of each]
 
 ### Using HQ on a tablet
 
@@ -540,7 +541,7 @@ just use the extra room so there's less scrolling:
 - **The tabs** run down the left side instead of along the bottom.
 - **Upright**, Today is one column, as on a phone, and the cards in Family sit two a row.
 - **On its side**, Today puts Next up and the rest of the week on the left and Needs you on the
-  right, and the cards in Family sit three a row. **Me** has your own things on the
+  right, and the cards in Family sit three a row. **Me & Help** has your own things on the
   left, and Safety, Help and your account on the right.
 - **On its side, a child's page** puts their week on the left, with **Can't make it** beside each
   session and how it's going under it, and everything you open for them on the right: their
@@ -620,7 +621,7 @@ with the club's items (see Today).
 - **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
   when you've finished it. The note under the button says it: marking it done there deletes the
   task, so it won't come back.
-- **See them all**: tap **Your tasks**, on Today or in Me, for everything still to do and the last 30 you ticked off.
+- **See them all**: tap **Your tasks**, on Today or in Me & Help, for everything still to do and the last 30 you ticked off.
   Tap a ticked-off task's circle to put it back on your list, or **Delete done tasks** (then
   **Delete them**) to clear them. **Add a task** is at the top of this screen too.
 
@@ -637,7 +638,7 @@ mark them done from the task, clear your done tasks, or delete your account.
 ### Your preferred name
 
 Today greets you by your first name. To be called something else, such as a nickname, tap **Your
-details** in **Me**, enter your **Preferred name** and tap **Save**. Leave it
+details** in **Me & Help**, enter your **Preferred name** and tap **Save**. Leave it
 blank to go back to your first name. Admins still see your full name, with your preferred name on
 your member page, and can search for you by either.
 
@@ -682,7 +683,7 @@ first time, your phone asks whether the app may send notifications: tap **Allow*
   that **There's something new in Selections**, never whose it is or what it says.
 - If you belong to more than one club, tapping a notification opens the club it came from.
 
-To stop them, tap **Your details** in **Me** and turn off **To-do
+To stop them, tap **Your details** in **Me & Help** and turn off **To-do
 notifications**. It saves straight away and only changes your own notifications. If your phone is
 blocking notifications from the app, Your details says so and **Open phone settings** takes you
 there to allow them.
@@ -978,7 +979,7 @@ The committee and admins send surveys to everyone, a role, or a squad or team. C
 managers send surveys and quick polls to their own squads and teams, and captains and vice captains
 send polls to their own team, for example to find a night everyone is free. A survey you need
 to answer shows in your to-do list until you answer it or it closes, and the **Surveys** card in
-**Me** counts how many are waiting.
+**Me & Help** counts how many are waiting.
 
 [Screen: Today with a survey to answer under Needs you]
 
@@ -1187,7 +1188,7 @@ list both say **Waiting for verification**.
 
 ### Raising a concern
 
-**Raise a concern** is at the top of every tab, under **Safety** in **Me**, and on the one
+**Raise a concern** is at the top of every tab, under **Safety** in **Me & Help**, and on the one
 screen people see before they're approved. It's for anyone signed in: athletes, parents,
 coaches, guests and people still waiting for approval. Use it for anything that worries you about a
 child or about how someone at the club behaves. You don't need to be sure. The same link is on every
@@ -1232,7 +1233,7 @@ looked into or Closed. Quote the reference if you talk to the club about it.
 
 ### Deleting your account
 
-**My account**, near the end of **Me**, shows the Apple or Google account you sign in
+**My account**, near the end of **Me & Help**, shows the Apple or Google account you sign in
 with and your club. **Delete my account** sits on its own at the bottom of it, in red, so it can't
 be tapped by mistake for **Switch club** or **Sign out**. It opens the **Delete account** screen,
 which permanently deletes your account at the club you're in: your profile, your squad and team places, guardian links, your personal tasks and your
@@ -1734,9 +1735,9 @@ child's 18th birthday.
 
 Anyone signed in can raise a concern, and can hide their name (see Raising a
 concern). **Raise a concern** is at the top of every tab, so it is one tap
-away wherever a member is, and it is also under **Safety** in Me, on the one screen people
+away wherever a member is, and it is also under **Safety** in Me & Help, on the one screen people
 have before they're approved, on the check-in screen, and on any injury or message. The club's
-safeguarding contacts and the helplines are listed under **Safety** in Me too, without
+safeguarding contacts and the helplines are listed under **Safety** in Me & Help too, without
 opening the form. It goes to the
 club's Child Safety Officers, Complaints Managers and admins, never to anyone it's about when
 they were named from the list (a concern can name up to 10 people), and never to their parents
@@ -2090,7 +2091,8 @@ to-do list, only on the other admins'.
   write about your child during a selection phase is read only by that round's selectors and its
   auditors, each of whom holds a current check. Auditors are committee members an admin chooses
   for the round; they read and change nothing, never see their own child's, and each time one
-  opens your child's assessment it shows in your child's record views. A selector who is your child's parent or guardian can't read or add to
+  opens your child's assessment it shows in your child's record views. A guest selector may use one of the club's
+  tablets, which opens only that round, with a PIN, and the same rules hold there. A selector who is your child's parent or guardian can't read or add to
   your child's assessment. There are no scores or rankings, and your child's check-ins, training
   load and injuries never show there; selectors see only how many of the round's sessions your
   child was marked at, never why one was missed, and your child's own stats from games played

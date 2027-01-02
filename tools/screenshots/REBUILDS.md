@@ -348,3 +348,12 @@ The FirstPass HQ (generic) screens of build 1443 became the guide's own. Only `o
 ## Build 1475 (27 December 2026)
 
 After #523 to #531 (the selections review and its two process guides). Each of those pull requests retook its own pictures, so only `opening`, `sign-in` and `me-safety`, which show the build, were taken again. The three Video tutorials pictures were retaken and compared: nothing in them had changed, because their sample clubs have Selections off. The Selections row of the "Who can see what" table had grown to a full page, so it is now seven short rows with the same facts.
+
+## Build 1542 (2 January 2027)
+
+After #533 to #556 (the selectors' answers and the auditor's comparison, selector mode, Me & Help, the seven new process guides, Finish game, and Sign out for one phone). Most of those pull requests retook their own pictures. To find what they missed, every picture with a script was taken again (`guide-cuts.py`, `guide-tabs.py` and `member-tabs.py`, about 535 in all, 10 minutes) and compared with the guide's, and each one that differed by more than its dates was looked at.
+
+- Retaken for the build number: `opening` (rows 286 to 1686 of firstpass.mjs `intro-thunder-1100`), `sign-in` and `me-safety`.
+- Retaken because the app had moved on: `me-help`, `me-video-tutorials` and `video-tutorials` (more videos), `member-guest-check` (a guest who is a selector needs a check), `team-no-squad` (Not selected this time), `audits-summaries` (the Compare tab), `admin-assessments-follow-up` (the auditor's two answers) and `admin-assessments-audit-selectors` (video as a kind of observation).
+- Fixed on the way: `optional-squads.mjs` answers that no proposed team is waiting (the page came out blank), `guide-tabs.py` opens the coaches' playlist, not everyone's (both have 13 videos now), and the three audit report cuts in `guide-cuts.tsv` start at their new rows.
+- Not from these scripts, so their rows here don't fit: `assessments-propose`, `audits-round`, `audits-sign-off`, `cut-squad` and `name-team-proposed`, which are scaled by hand (README, "Selectors agree and the auditor compares"). `family-guardian` comes from `guide-cuts.py`; the `guide-tabs.py` one has an empty calendar.
