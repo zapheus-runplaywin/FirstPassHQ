@@ -242,7 +242,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await unregisterForPush().catch(() => {});
-    await supabase.auth.signOut();
+    // This device only (SIGN-3): other phones, Vantage and Vision stay signed in.
+    await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
   const waitingForGuardian = linkCode?.waiting ? linkCode : null;

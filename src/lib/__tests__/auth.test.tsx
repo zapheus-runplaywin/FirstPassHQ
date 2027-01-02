@@ -568,6 +568,15 @@ describe('loading the member', () => {
     expect(unregisterForPush).toHaveBeenCalled();
     expect(supabase.auth.signOut).toHaveBeenCalled();
   });
+
+  it('signs out of this device only (Matt, 2 January 2027)', async () => {
+    const { result } = await signIn({ profile: profile('coach') });
+    await act(async () => {
+      await result.current.auth.signOut();
+    });
+    expect(supabase.auth.signOut).toHaveBeenCalledTimes(1);
+    expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
 });
 
 // ---------------------------------------------------------------------------

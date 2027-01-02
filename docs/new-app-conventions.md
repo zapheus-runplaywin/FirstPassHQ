@@ -30,7 +30,7 @@ _Rewritten for design C on 15 November 2026. The rules marked "after the proof" 
 - **Until then, HQ turns on Apple per club,** for iPhones only, natively with no secret key for signing in; the revoke on account deletion uses the team's Sign in with Apple key as a function secret (added 17 November 2026 for Apple's login rule 4.8). This is temporary: the central sign-in takes it over, and Apple's id for a person is the same for every app from one developer team, so it recognises the same people.
 - **A club project accepts tokens only from the central sign-in** (after the proof). Every access rule keeps that check.
 - **Keep tokens encrypted on the device,** as HQ does. Vantage and Vision still keep theirs in ordinary app storage.
-- **Sign out on this device only,** so one product does not sign the person out of another. Vantage and Vision do. HQ's **Sign out** still ends every session the person has in that club, other phones and apps included.
+- **Sign out on this device only,** so one product does not sign the person out of another. HQ, Vantage and Vision do.
 - **Show sign-in errors to the person,** in plain words, as Vantage and Vision do.
 - **The redirect is `<scheme>://auth-callback`,** registered once on the central sign-in. Nobody adds a redirect per club.
 - **Signing in grants nothing.** A person becomes a pending profile in a club only when they ask to join that club, and an admin still approves them.
