@@ -1,11 +1,11 @@
 /**
  * Daily streaks on the screens: on Today, in Your tasks, adding one and its
- * own page (docs/specs/to-dos-and-session-plans.md, TODO-8 to TODO-10). Who
+ * own page (docs/specs/to-dos-and-session-plans.md, TODO-8 to TODO-11). Who
  * may do what, and how a streak is counted, is the database's:
  * supabase/tests/daily-streaks.sql.
  */
 import { router } from 'expo-router';
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import TodayScreen from '@/app/(tabs)/index';
 import DailyActionScreen from '@/app/tasks/daily/[id]';
@@ -46,7 +46,7 @@ const backend = (actions: DailyAction[], change: (name: string) => unknown = () 
   rpcHandlers: {
     my_daily_actions: () => actions,
     ...Object.fromEntries(
-      ['save_daily_action', 'tick_daily_action', 'pause_daily_action', 'delete_daily_action'].map((n) => [n, () => change(n)]),
+      ['save_daily_action', 'tick_daily_action', 'skip_daily_action', 'pause_daily_action', 'delete_daily_action'].map((n) => [n, () => change(n)]),
     ),
   },
 });
@@ -94,6 +94,48 @@ describe('on Today', () => {
     expect(screen.getByText('Personal · 6-day streak')).toBeTruthy();
   });
 
+  it('Won’t do takes it off the list, keeps the streak and offers Undo', async () => {
+    await openToday('minorAthlete', backend([STRETCH]));
+    await fireEvent.press(screen.getByLabelText('Won’t do Stretch today'));
+    await settle();
+    expect(argsOf('skip_daily_action')).toEqual([{ p_id: 'a1', p_skipped: true }]);
+    expect(rpcNames()).not.toContain('tick_daily_action');
+    expect(screen.queryByLabelText('Tick off Stretch')).toBeNull();
+    expect(screen.getByText('Won’t do Stretch')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Undo'));
+    await settle();
+    expect(argsOf('skip_daily_action')[1]).toEqual({ p_id: 'a1', p_skipped: false });
+    expect(screen.getByLabelText('Tick off Stretch')).toBeTruthy();
+    expect(screen.getByText('Personal · 6-day streak')).toBeTruthy();
+  });
+
+  it('puts it back when Won’t do couldn’t be saved', async () => {
+    await openToday('committee', { ...backend([STRETCH]), rpcErrors: { skip_daily_action: 'No connection' } });
+    await fireEvent.press(screen.getByLabelText('Won’t do Stretch today'));
+    await settle();
+    expect(screen.getByLabelText('Tick off Stretch')).toBeTruthy();
+    expect(screen.queryByText('Undo')).toBeNull();
+  });
+
+  it.each(['Tick off Stretch', 'Won’t do Stretch today'])(
+    '%s: Undo goes after 30 seconds, and its space stays',
+    async (label) => {
+      await openToday('committee', backend([STRETCH]));
+      jest.useFakeTimers();
+      try {
+        await fireEvent.press(screen.getByLabelText(label));
+        await fireEvent(screen.getByTestId('undo-bar'), 'layout', { nativeEvent: { layout: { height: 52 } } });
+        await act(async () => jest.advanceTimersByTime(29_000));
+        expect(screen.getByText('Undo')).toBeTruthy();
+        await act(async () => jest.advanceTimersByTime(1_000));
+        expect(screen.queryByText('Undo')).toBeNull();
+        expect(screen.getByTestId('undo-space')).toHaveStyle({ height: 52 });
+      } finally {
+        jest.useRealTimers();
+      }
+    },
+  );
+
   it('opens its own page', async () => {
     await openToday('committee', backend([STRETCH]));
     await fireEvent.press(screen.getByText('Stretch'));
@@ -109,6 +151,16 @@ describe('in Your tasks', () => {
     expect(screen.getByText('Personal · Paused · 4-day streak')).toBeTruthy();
     expect(screen.getByLabelText('Put back Water')).toBeTruthy();
     expect(screen.queryByLabelText(/Shooting|Run/)).toBeNull();
+  });
+
+  it('says which one won’t be done today, with Undo to put it back', async () => {
+    await openTasks('athlete', backend([{ ...STRETCH, due_today: false, skipped_today: true }]));
+    expect(screen.getByText('Personal · Won’t do today · 6-day streak')).toBeTruthy();
+    expect(screen.queryByLabelText('Tick off Stretch')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Put back Stretch'));
+    await settle();
+    expect(argsOf('skip_daily_action')).toEqual([{ p_id: 'a1', p_skipped: false }]);
+    expect(screen.getByLabelText('Tick off Stretch')).toBeTruthy();
   });
 
   it('has no Daily part with none', async () => {

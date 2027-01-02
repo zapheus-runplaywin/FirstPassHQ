@@ -48,6 +48,7 @@ export function OwnRow({
   alert = null,
   hint,
   onToggle,
+  side,
   onOpen,
   divider,
 }: {
@@ -60,6 +61,8 @@ export function OwnRow({
   hint: string;
   /** Left out when there is nothing to tick now; the circle's space stays. */
   onToggle?: () => void;
+  /** A second choice, as words at the end of the row, such as Won't do. */
+  side?: { text: string; label: string; onPress: () => void };
   onOpen: () => void;
   divider: boolean;
 }) {
@@ -119,8 +122,19 @@ export function OwnRow({
           </ThemedText>
         </View>
         <AlertBadge alert={alert} />
-        <Icon name="chevron-right" size={18} color={theme.textSecondary} />
+        {side ? null : <Icon name="chevron-right" size={18} color={theme.textSecondary} />}
       </Pressable>
+      {side ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={side.label}
+          onPress={side.onPress}
+          style={({ pressed }) => [styles.side, pressed && { opacity: 0.6 }]}>
+          <ThemedText type="smallBold" themeColor="textSecondary">
+            {side.text}
+          </ThemedText>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -155,6 +169,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
+  },
+  side: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
   },
   text: {
     flex: 1,

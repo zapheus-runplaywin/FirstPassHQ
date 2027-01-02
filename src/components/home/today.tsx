@@ -6,8 +6,8 @@
  * and stops.
  */
 import { Image, type ImageSource } from 'expo-image';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ConcernLights, concernLightsLabel } from '@/components/concern-lights';
@@ -34,6 +34,9 @@ import type { Todo } from '@/lib/todos';
 
 /** Size of the club logo at the top of Today. */
 export const TODAY_LOGO_SIZE = 40;
+
+/** How long Undo stays on Today; after that it's in Your tasks (Matt, 2 January 2027). */
+export const UNDO_MS = 30_000;
 
 /** The club's logo and today's date, beside Raise a concern in Today's top bar. */
 export function ClubAndDate({
@@ -364,6 +367,7 @@ export function NeedsYou({
   onToggleTask,
   dailyActions = [],
   onToggleAction,
+  onSkipAction,
   onCheckIn,
   otherWork = false,
   now,
@@ -374,6 +378,8 @@ export function NeedsYou({
   /** All the member's daily actions; only those still to do today are listed. */
   dailyActions?: DailyAction[];
   onToggleAction?: (action: DailyAction, done: boolean) => void;
+  /** Takes an action off today's list without doing it, or puts it back. */
+  onSkipAction?: (action: DailyAction, skipped: boolean) => void;
   /** Opens the daily check-in over Today, in place of its own page. */
   onCheckIn?: () => void;
   /** Something else on Today is waiting (the safeguarding panel), so an empty list isn't "set for today". */
@@ -381,24 +387,37 @@ export function NeedsYou({
   now: Date;
 }) {
   const theme = useTheme();
-  // The task just ticked off, so a mistaken tap can be undone.
+  // What was just ticked off or taken off the list, so a mistaken tap can be undone.
   const [ticked, setTicked] = useState<PersonalTask | null>(null);
-  const [tickedActionId, setTickedActionId] = useState<string | null>(null);
+  const [changedActionId, setChangedActionId] = useState<string | null>(null);
   const due = dueActions(dailyActions);
   const count = todos.length + personalTasks.length + due.length;
   const groups = needsYouGroups(todos, personalTasks, now, due);
-  const tickedAction = dailyActions.find((a) => a.id === tickedActionId && a.done_today);
+  const changedAction = dailyActions.find(
+    (a) => a.id === changedActionId && (a.done_today || a.skipped_today),
+  );
 
   function toggle(task: PersonalTask, done: boolean) {
     setTicked(done ? task : null);
-    setTickedActionId(null);
+    setChangedActionId(null);
     onToggleTask?.(task, done);
   }
 
   function toggleAction(action: DailyAction, done: boolean) {
     setTicked(null);
-    setTickedActionId(done ? action.id : null);
+    setChangedActionId(done ? action.id : null);
     onToggleAction?.(action, done);
+  }
+
+  function skipAction(action: DailyAction, skipped: boolean) {
+    setTicked(null);
+    setChangedActionId(skipped ? action.id : null);
+    onSkipAction?.(action, skipped);
+  }
+
+  function clearUndo() {
+    setTicked(null);
+    setChangedActionId(null);
   }
 
   return (
@@ -427,6 +446,7 @@ export function NeedsYou({
                     key={entry.action.id}
                     action={entry.action}
                     onToggle={toggleAction}
+                    onSkip={skipAction}
                     divider={index > 0}
                   />
                 ) : entry.kind === 'task' ? (
@@ -452,13 +472,28 @@ export function NeedsYou({
         ),
       )}
       {ticked && !personalTasks.some((t) => t.id === ticked.id) ? (
-        <UndoBar text={`Ticked off ${ticked.title}`} onUndo={() => toggle(ticked, false)} />
-      ) : null}
-      {tickedAction ? (
         <UndoBar
-          text={`Ticked off ${tickedAction.title}`}
-          note={streakLabel(tickedAction.streak)}
-          onUndo={() => toggleAction(tickedAction, false)}
+          key={ticked.id}
+          text={`Ticked off ${ticked.title}`}
+          onUndo={() => toggle(ticked, false)}
+          onLeft={clearUndo}
+        />
+      ) : null}
+      {changedAction ? (
+        <UndoBar
+          key={changedAction.id}
+          text={
+            changedAction.done_today
+              ? `Ticked off ${changedAction.title}`
+              : `Won’t do ${changedAction.title}`
+          }
+          note={changedAction.done_today ? streakLabel(changedAction.streak) : undefined}
+          onUndo={() =>
+            changedAction.done_today
+              ? toggleAction(changedAction, false)
+              : skipAction(changedAction, false)
+          }
+          onLeft={clearUndo}
         />
       ) : null}
       <View style={styles.taskLinks}>
@@ -482,11 +517,42 @@ export function NeedsYou({
   );
 }
 
-/** What was just ticked off, so a mistaken tap can be undone. */
-function UndoBar({ text, note, onUndo }: { text: string; note?: string; onUndo: () => void }) {
+/**
+ * What was just ticked off or taken off the list, so a mistaken tap can be
+ * undone. It goes after 30 seconds. Its space stays until the member leaves
+ * Today, so nothing under it moves on a timer (UI-12, no snatching).
+ */
+function UndoBar({
+  text,
+  note,
+  onUndo,
+  onLeft,
+}: {
+  text: string;
+  note?: string;
+  onUndo: () => void;
+  /** The member left Today after it had gone, so its space can go too. */
+  onLeft: () => void;
+}) {
   const theme = useTheme();
+  const [height, setHeight] = useState(0);
+  const [gone, setGone] = useState(false);
+  const leave = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    leave.current = gone ? onLeft : null;
+  });
+  useEffect(() => {
+    const timer = setTimeout(() => setGone(true), UNDO_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  useFocusEffect(useCallback(() => () => leave.current?.(), []));
+
+  if (gone) return <View testID="undo-space" style={{ height }} />;
   return (
-    <View style={[styles.undo, { backgroundColor: theme.backgroundElement }]}>
+    <View
+      testID="undo-bar"
+      onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+      style={[styles.undo, { backgroundColor: theme.backgroundElement }]}>
       <ThemedText type="small" themeColor="textSecondary" style={styles.grow} numberOfLines={1}>
         {text}
       </ThemedText>

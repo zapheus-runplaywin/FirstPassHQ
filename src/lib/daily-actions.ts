@@ -1,7 +1,7 @@
 /**
  * Daily actions: a member's own tasks that come back on the days they choose,
  * with the streak they build (docs/specs/to-dos-and-session-plans.md, TODO-8
- * to TODO-10). Only the member sees them. The database works out the streak
+ * to TODO-11). Only the member sees them. The database works out the streak
  * and says what is due; these helpers only word it.
  */
 import { useFocusEffect } from 'expo-router';
@@ -16,9 +16,11 @@ export type DailyAction = {
   title: string;
   /** Days of the week, 1 for Monday to 7 for Sunday, in order. */
   days: number[];
-  /** Today is one of its days and it isn't paused. */
+  /** Today is one of its days, it isn't paused and the member hasn't said they won't do it. */
   due_today: boolean;
   done_today: boolean;
+  /** The member said they won't do it today (TODO-11). Missing until the club's database has it. */
+  skipped_today?: boolean;
   paused: boolean;
   streak: number;
   best: number;
@@ -48,10 +50,10 @@ export function dueActions(actions: DailyAction[]) {
 
 /**
  * Such as "Personal · 6-day streak", "Personal · Rest day · 6-day streak" or
- * "Personal · Paused". Never says anything was missed.
+ * "Personal · Paused" or "Personal · Won't do today". Never says anything was missed.
  */
 export function actionDetail(action: DailyAction) {
-  const state = action.paused ? 'Paused' : action.due_today ? null : 'Rest day';
+  const state = action.paused ? 'Paused' : action.skipped_today ? 'Won’t do today' : action.due_today ? null : 'Rest day';
   const streak = action.streak > 0 ? streakLabel(action.streak) : null;
   return ['Personal', state, streak ?? (state ? null : 'Daily')].filter(Boolean).join(' · ');
 }
@@ -61,6 +63,11 @@ export function withTick(action: DailyAction, done: boolean): DailyAction {
   if (action.done_today === done) return action;
   const streak = Math.max(0, action.streak + (done ? 1 : -1));
   return { ...action, done_today: done, streak, best: Math.max(action.best, streak) };
+}
+
+/** The action as it will be once the member says they won't do it today, or takes that back. */
+export function withSkip(action: DailyAction, skipped: boolean): DailyAction {
+  return { ...action, skipped_today: skipped, due_today: !skipped };
 }
 
 /** The signed-in member's own daily actions; none while the club has them off. */
@@ -92,7 +99,23 @@ export function useDailyActions() {
     [load],
   );
 
-  return { dailyActions: on ? actions : [], reloadDailyActions: load, setActionDone };
+  /** Takes one off today's list without doing it, or puts it back, straight away on screen. */
+  const setActionSkipped = useCallback(
+    async (action: DailyAction, skipped: boolean) => {
+      setActions((all) => all.map((a) => (a.id === action.id ? withSkip(a, skipped) : a)));
+      const { error } = await supabase.rpc('skip_daily_action', { p_id: action.id, p_skipped: skipped });
+      if (error) await load();
+      return error;
+    },
+    [load],
+  );
+
+  return {
+    dailyActions: on ? actions : [],
+    reloadDailyActions: load,
+    setActionDone,
+    setActionSkipped,
+  };
 }
 
 export async function loadDailyAction(id: string) {

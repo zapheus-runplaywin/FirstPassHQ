@@ -547,13 +547,14 @@ parts:
     - Everyone
     switch: Daily streaks. Off by default. Admins turn it on in Club features, for everyone or pilot teams only.
     body: |
-      Tap + Add a task, say what it is, and under Repeat choose Every day or Some days. On its days it's on the to-do list on Today with your streak beside it. Tap the circle and it's done until its next day.
+      Tap + Add a task, say what it is, and under Repeat choose Every day or Some days. On its days it's on the to-do list on Today with your streak beside it. Tap the circle and it's done until its next day. Not doing it today? Tap Won't do and it leaves today's list, counts as a rest day and comes back on its next day.
 
       Days you didn't choose are rest days and never count against you, and one missed day in any 7 is forgiven. Miss a second within 7 days, or its very next day as well, and the count starts again, keeping your best. Tap the task to change its days, pause it while you're injured or away, or delete it.
     points:
     - Only you see your streaks. Coaches, parents, teammates, the committee and admins can't, for members under 18 too.
     - No leaderboards or sharing, and a missed day is never marked in red.
     - A reminder in the morning, the afternoon or both, only when something is still to do. It says how many are left, never what they are.
+    - Won't do asks for no reason and tells nobody. Undo shows on Today for 30 seconds, and after that is in Your tasks.
     - Pausing holds your streak until you carry on.
     - Up to 20 daily actions. They're kept until you delete them or your account.
     cards:
@@ -566,6 +567,9 @@ parts:
     - img: streak-edit.png
       title: Your streak
       text: The streak now and your best, with Pause for a break.
+    - img: streak-tasks.png
+      title: Won't do today
+      text: Your tasks lists them all, with Undo beside one you said you won't do.
   - id: choosing-notifications
     title: Choosing your notifications
     summary: A switch for each kind of notification, a time for the daily reminder, and safety ones that always come.

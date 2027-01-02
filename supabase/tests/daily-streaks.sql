@@ -1,4 +1,4 @@
--- Tests for 20270102100000_daily_streaks.sql: daily actions on a member's own
+-- Tests for 20270102100000_daily_streaks.sql and 20270103100000_daily_action_skips.sql: daily actions on a member's own
 -- to-do list, and the streak they build. Run on a database with the migrations
 -- and seed-members.sql loaded. Prints one line per check.
 --
@@ -9,6 +9,7 @@
 --     coach or their parent;
 --   - rest days never count against a streak and today isn't missed yet;
 --   - one missed day in 7 is forgiven, a second starts again, best is kept;
+--   - a day the member says they won't do it is a rest day, not a miss;
 --   - a pause holds the streak, and new days don't change earlier ones.
 --
 -- Casey (11) coach, Jordan (31, 14 years old), Kai (32, adult athlete),
@@ -32,25 +33,29 @@ $$ update public.club_settings set features = coalesce(features, '{}') || patch 
 create or replace function pg_temp.a(t text) returns uuid language sql security definer as
 $$ select id from public.daily_actions where title = t $$;
 -- What the signed-in member sees of an action: "streak/best", with "due",
--- "done" and "paused" when they are true.
+-- "done", "wont" and "paused" when they are true.
 create or replace function pg_temp.seen(t text) returns text language sql as
 $$ select streak || '/' || best || case when due_today then ' due' else '' end
-     || case when done_today then ' done' else '' end || case when paused then ' paused' else '' end
+     || case when done_today then ' done' else '' end || case when skipped_today then ' wont' else '' end || case when paused then ' paused' else '' end
    from public.my_daily_actions() where title = t $$;
 -- An every-day action for Kai whose history is written out as one letter a
--- day ending yesterday: x ticked, - missed.
+-- day ending yesterday: x ticked, - missed, w won't do.
 create or replace function pg_temp.history(t text, h text) returns void language plpgsql security definer as
 $$ declare v uuid; begin
      insert into public.daily_actions (profile_id, title, days, counted_from)
      values ('00000000-0000-0000-0000-000000000032', t, '{1,2,3,4,5,6,7}', public.club_today() - length(h)) returning id into v;
      insert into public.daily_action_ticks (action_id, day)
      select v, public.club_today() - length(h) + i - 1 from generate_series(1, length(h)) i where substr(h, i, 1) = 'x';
+     insert into public.daily_action_skips (action_id, day)
+     select v, public.club_today() - length(h) + i - 1 from generate_series(1, length(h)) i where substr(h, i, 1) = 'w';
    end $$;
 -- Moves everything about an action back in time, as if days had passed.
 create or replace function pg_temp.days_pass(t text, n integer) returns void language plpgsql security definer as
 $$ begin
      update public.daily_action_ticks set day = day - 1000 - n where action_id = pg_temp.a(t);
      update public.daily_action_ticks set day = day + 1000 where action_id = pg_temp.a(t);
+     update public.daily_action_skips set day = day - 1000 - n where action_id = pg_temp.a(t);
+     update public.daily_action_skips set day = day + 1000 where action_id = pg_temp.a(t);
      update public.daily_actions set counted_from = counted_from - n, carried_miss = carried_miss - n,
        paused_on = paused_on - n where title = t;
    end $$;
@@ -62,11 +67,11 @@ $$ select extract(isodow from public.club_today() + n)::integer $$;
 -- ---------------------------------------------------------------------------
 select pg_temp.ok('anon can call none of it', bool_or(has_function_privilege('anon', f, 'execute')), false)
 from unnest(array['public.my_daily_actions()', 'public.save_daily_action(uuid, text, integer[])',
-  'public.tick_daily_action(uuid, boolean)', 'public.pause_daily_action(uuid, boolean)', 'public.delete_daily_action(uuid)']) f;
+  'public.tick_daily_action(uuid, boolean)', 'public.skip_daily_action(uuid, boolean)', 'public.pause_daily_action(uuid, boolean)', 'public.delete_daily_action(uuid)']) f;
 select pg_temp.ok('the inner functions aren''t for the app to call', bool_or(has_function_privilege('authenticated', f, 'execute')), false)
 from unnest(array['public.daily_action_streak(public.daily_actions, date)', 'public.has_daily_streaks()', 'public.own_daily_action(uuid)']) f;
 select pg_temp.ok('members can''t reach the tables', bool_or(has_table_privilege('authenticated', t, 'select,insert,update,delete')), false)
-from unnest(array['public.daily_actions', 'public.daily_action_ticks']) t;
+from unnest(array['public.daily_actions', 'public.daily_action_ticks', 'public.daily_action_skips']) t;
 
 set role authenticated;
 -- ---------------------------------------------------------------------------
@@ -104,6 +109,7 @@ select pg_temp.as_member(n), pg_temp.fails(who || ' can''t ' || what, q, '%has b
 from (values ('01', 'an admin'), ('11', 'a coach'), ('41', 'Jordan''s parent'), ('32', 'a teammate')) v(n, who),
   (values ('rename it', $$select public.save_daily_action(pg_temp.a('Jordan shoots'), 'Hacked', '{1}')$$),
     ('tick it', $$select public.tick_daily_action(pg_temp.a('Jordan shoots'), true)$$),
+    ('say it won''t be done', $$select public.skip_daily_action(pg_temp.a('Jordan shoots'), true)$$),
     ('pause it', $$select public.pause_daily_action(pg_temp.a('Jordan shoots'), true)$$),
     ('delete it', $$select public.delete_daily_action(pg_temp.a('Jordan shoots'))$$)) w(what, q);
 select pg_temp.as_member('31');
@@ -152,6 +158,34 @@ select pg_temp.eq('once a week: one missed week is forgiven', pg_temp.seen('Week
 select pg_temp.eq('once a week: two missed in a row start again', pg_temp.seen('Weekly two'), '0/1 due');
 select pg_temp.eq('on a rest day it isn''t due', pg_temp.seen('Tomorrow'), '0/0');
 select pg_temp.fails('and can''t be ticked', $$select public.tick_daily_action(pg_temp.a('Tomorrow'), true)$$, '%rest day%');
+
+-- ---------------------------------------------------------------------------
+-- Won't do
+-- ---------------------------------------------------------------------------
+select pg_temp.history('W ' || h, h) from unnest(array['xxx', 'xxxw', 'xxxwwwwwwwwww', 'xx-w-', 'xx-wx', 'x-wwwwwwwx-']) h;
+select pg_temp.eq(label, pg_temp.seen('W ' || h), want) from (values
+  ('a day they said they won''t do isn''t a miss', 'xxxw', '3/3 due'),
+  ('however many there are', 'xxxwwwwwwwwww', '3/3 due'),
+  ('it doesn''t forgive a second miss either side of it', 'xx-w-', '0/2 due'),
+  ('the count carries on after it', 'xx-wx', '3/3 due'),
+  ('and it doesn''t use up the forgiven day', 'x-wwwwwwwx-', '2/2 due')) v(label, h, want);
+select public.skip_daily_action(pg_temp.a('W xxx'), true);
+select public.skip_daily_action(pg_temp.a('W xxx'), true);
+select pg_temp.eq('won''t do takes it off today and keeps the streak', pg_temp.seen('W xxx'), '3/3 wont');
+select public.skip_daily_action(pg_temp.a('W xxx'), false);
+select pg_temp.eq('Undo puts it back', pg_temp.seen('W xxx'), '3/3 due');
+select public.skip_daily_action(pg_temp.a('W xxx'), true);
+select public.tick_daily_action(pg_temp.a('W xxx'), true);
+select pg_temp.eq('ticking it off after all takes its place', pg_temp.seen('W xxx'), '4/4 due done');
+select pg_temp.fails('one already done can''t be marked won''t do', $$select public.skip_daily_action(pg_temp.a('W xxx'), true)$$, '%already ticked%');
+select public.tick_daily_action(pg_temp.a('W xxx'), false);
+select public.skip_daily_action(pg_temp.a('W xxx'), true);
+select pg_temp.days_pass('W xxx', 1);
+select pg_temp.eq('it comes back the next day', pg_temp.seen('W xxx'), '3/3 due');
+select pg_temp.fails('nothing to say on a rest day', $$select public.skip_daily_action(pg_temp.a('Tomorrow'), true)$$, '%rest day%');
+select public.pause_daily_action(pg_temp.a('W xxxw'), true);
+select pg_temp.fails('nor while it''s paused', $$select public.skip_daily_action(pg_temp.a('W xxxw'), true)$$, '%paused%');
+select public.delete_daily_action(pg_temp.a('W ' || h)) from unnest(array['xxx', 'xxxw', 'xxxwwwwwwwwww', 'xx-w-', 'xx-wx', 'x-wwwwwwwx-']) h;
 
 -- ---------------------------------------------------------------------------
 -- Pausing
@@ -203,6 +237,7 @@ end $$;
 select pg_temp.eq('Kai can have 20', (select count(*)::text from public.my_daily_actions()), '20');
 select pg_temp.fails('but not 21', $$select public.save_daily_action(null, 'One too many', '{1}')$$, 'You have 20%');
 reset role;
+select pg_temp.eq('a deleted action''s won''t do days went with it', (select count(*)::text from public.daily_action_skips), '0');
 select pg_temp.eq('a deleted action''s ticks went with it', (select count(*)::text from public.daily_action_ticks t where not exists (select 1 from public.daily_actions a where a.id = t.action_id)), '0');
 delete from auth.users where id = '00000000-0000-0000-0000-000000000032';
 select pg_temp.eq('they go when the member is deleted', (select count(*)::text from public.daily_actions where profile_id = '00000000-0000-0000-0000-000000000032'), '0');

@@ -14,7 +14,7 @@ import { DONE_SHOWN, deleteDoneTasks, usePersonalTasks } from '@/lib/personal-ta
 export default function TasksScreen() {
   const { personalTasks, doneTasks, personalTasksLoaded, reloadPersonalTasks, setTaskDone } =
     usePersonalTasks({ withDone: true });
-  const { dailyActions, setActionDone } = useDailyActions();
+  const { dailyActions, setActionDone, setActionSkipped } = useDailyActions();
   const [clearing, setClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,6 +58,7 @@ export default function TasksScreen() {
                 key={action.id}
                 action={action}
                 onToggle={setActionDone}
+                onSkip={setActionSkipped}
                 divider={index > 0}
               />
             ))}

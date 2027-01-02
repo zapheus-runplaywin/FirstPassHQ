@@ -86,10 +86,18 @@ insert into public.check_ins (athlete_id, day, sleep, soreness, stress, mood) va
 select pg_temp.eq('Kai''s afternoon one leaves out the check-in done since', split_part(pg_temp.at('16:00'), ' | ', 2),
   '32 1 daily action for today. Open Today to tick it off /');
 
--- Nothing is set off there and then.
+-- Won't do: never sent.
 select pg_temp.new_day();
 select pg_temp.as_member('31');
 select public.tick_daily_action((select id from a), false);
+select public.skip_daily_action((select id from a), true);
+select pg_temp.as_member('');
+select pg_temp.eq('one they said they won''t do isn''t sent', (pg_temp.at('07:00') like '%31 %')::text, 'false');
+
+-- Nothing is set off there and then.
+select pg_temp.new_day();
+select pg_temp.as_member('31');
+select public.skip_daily_action((select id from a), false);
 select public.pause_daily_action((select id from a), true);
 select pg_temp.as_member('');
 select pg_temp.eq('a paused action isn''t sent', (pg_temp.at('07:00') like '%31 %')::text, 'false');

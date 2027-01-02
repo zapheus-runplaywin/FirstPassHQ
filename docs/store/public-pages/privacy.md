@@ -31,7 +31,7 @@ Only what the club needs to run. Depending on your role, that is:
 - **Club records,** if your club uses them: the best result in each test, set by adults only, shown with the holder's initial and surname.
 - **Milestones,** if your club uses them: a member's milestones, such as 50 games or 5 years with the club, once an admin approves each one, and a parent's yes or no to their child's milestones being shown.
 - **Tours,** if your club uses them: a touring team's jobs, such as meals, who has each one each day and whether it was done.
-- **Your own tasks,** and your daily streaks if your club uses them: what you wrote, its days and when you ticked it off. Only you can see them in the app.
+- **Your own tasks,** and your daily streaks if your club uses them: what you wrote, its days and when you ticked it off or said you won't do it. Only you can see them in the app.
 - **Your emoji picture,** if you pick one to show in place of your initials.
 - **Playing up,** if your club uses it: which athletes were brought into a higher team for a game, and whether they played.
 - **The game day card,** if your club uses it: a line from the team's coaches, what to wear and the final score.

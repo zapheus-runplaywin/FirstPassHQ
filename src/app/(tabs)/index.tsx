@@ -213,6 +213,7 @@ function Today() {
         onToggleTask={home.setTaskDone}
         dailyActions={home.dailyActions}
         onToggleAction={home.setActionDone}
+        onSkipAction={home.setActionSkipped}
         onCheckIn={openCheckIn}
         now={now}
       />
