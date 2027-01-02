@@ -91,6 +91,7 @@ beforeEach(() => {
     milestones: true,
     fitnessTests: true,
     clubRecords: true,
+    dailyStreaks: true,
     gameDayCard: true,
     celebrations: true,
   });
@@ -515,6 +516,7 @@ const EVERYONE_SIGNED_IN = [
   "tasks/index",
   "tasks/new",
   "tasks/[id]",
+  "tasks/daily/[id]",
   "my-details",
   "my-account",
   // Every member; a member under 18 sees only a note until an admin turns on

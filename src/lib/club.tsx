@@ -34,6 +34,13 @@ export const FEATURES = [
       'Coaches and managers add events for their own squads and teams in the app, beside the calendars admins add (needs Calendar)',
     offByDefault: true,
   },
+  {
+    key: 'dailyStreaks',
+    label: 'Daily streaks',
+    detail:
+      'Members can make one of their own tasks come back on the days they choose, and see the streak they build by ticking it off. Only the member sees it, a child’s included: no leaderboards, sharing or notifications.',
+    offByDefault: true,
+  },
   { key: 'checkIns', label: 'Daily check-ins', detail: 'Athletes’ wellbeing check-ins and trends' },
   {
     key: 'trainingLoad',

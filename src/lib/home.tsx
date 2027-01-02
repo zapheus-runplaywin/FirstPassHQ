@@ -62,6 +62,7 @@ import { useCoachLoadFlagCount, useLoadPatternAlerts } from '@/lib/load-monitori
 import { useMyMedicalReviews } from '@/lib/medical';
 import { useMessageAccessTodo } from '@/lib/message-access';
 import { useGetsMessages, useUnreadCount } from '@/lib/messages';
+import { useDailyActions } from '@/lib/daily-actions';
 import { usePersonalTasks } from '@/lib/personal-tasks';
 import {
   useCanReadRegisters,
@@ -156,6 +157,7 @@ function useHomeData() {
   const { safetyTodos, reloadSafetyTodos } = useSafetyTodos();
   const { conductTodos, reloadConductTodos } = useConductTodos();
   const { personalTasks, reloadPersonalTasks, setTaskDone } = usePersonalTasks();
+  const { dailyActions, reloadDailyActions, setActionDone } = useDailyActions();
   const plans = useSessionPlanSummary();
   const { kpiPeople, reloadKpiPeople } = useKpiPeople();
   const { kpiReviewTodos, reloadKpiReviewTodos } = useKpiReviewTodos();
@@ -276,6 +278,7 @@ function useHomeData() {
       reloadSafetyTodos(),
       reloadConductTodos(),
       reloadPersonalTasks(),
+      reloadDailyActions(),
       plans.reloadSummary(),
       reloadKpiPeople(),
       reloadKpiReviewTodos(),
@@ -456,6 +459,8 @@ function useHomeData() {
     todos,
     personalTasks,
     setTaskDone,
+    dailyActions,
+    setActionDone,
     events,
     unreadCount,
     reloadUnread,

@@ -39,6 +39,7 @@ import {
   useMessageGroups,
   useUnreadCount,
 } from '@/lib/messages';
+import { useDailyActions } from '@/lib/daily-actions';
 import { usePersonalTasks } from '@/lib/personal-tasks';
 import { usePlanGroups, useSessionPlanSummary } from '@/lib/session-plans';
 import { supabase } from '@/lib/supabase';
@@ -106,6 +107,7 @@ function allFeatures(): Features {
     clubRecords: true,
     liveStreams: true,
     goals: true,
+    dailyStreaks: true,
     gameDayCard: true,
     celebrations: true,
     integrity: true,
@@ -783,6 +785,7 @@ const GATED: [string, () => unknown, Fetch, PersonaName[], PersonaName[]?][] = [
   ['useMySurveys', useMySurveys, { rpc: 'my_surveys' }, APPROVED],
   ['useMyTraining', useMyTraining, { rpc: 'my_training' }, APPROVED],
   ['usePersonalTasks', usePersonalTasks, { from: 'personal_tasks' }, APPROVED],
+  ['useDailyActions', useDailyActions, { rpc: 'my_daily_actions' }, APPROVED],
   ['useSessionPlanSummary', useSessionPlanSummary, { rpc: 'session_plan_summary' }, APPROVED],
   ['useKpiPeople', useKpiPeople, { rpc: 'season_kpi_people' }, APPROVED],
   ['useKpiReviewTodos', useKpiReviewTodos, { rpc: 'kpi_review_todos' }, APPROVED],

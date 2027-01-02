@@ -4,7 +4,7 @@
 
 ## Intent
 
-A member's to-do list tells them what needs them, worked out fresh from the club's records each time, so it can't go stale or be forgotten. Each to-do opens exactly where the work is done and says no more than it needs to. Members can add their own tasks, which nobody else ever sees. Coaches keep a plan for each training session and share it with the people who need it.
+A member's to-do list tells them what needs them, worked out fresh from the club's records each time, so it can't go stale or be forgotten. Each to-do opens exactly where the work is done and says no more than it needs to. Members can add their own tasks, which nobody else ever sees, and, where the club turns it on, have one come back on chosen days and count a streak: a private habit, built so that it never pushes anyone to train through an injury or miss a rest day. Coaches keep a plan for each training session and share it with the people who need it.
 
 ## Rules
 
@@ -63,3 +63,28 @@ While Session plans is on, a coach who may work with children writes plans for t
 - Tests: `supabase/tests/session-plans.sql`, `src/__tests__/session-plans-screens.test.tsx::offers a coach only the groups they coach`, `src/__tests__/session-plans-screens.test.tsx::shares it with the group’s athletes and coaches of other groups only when ticked`, `src/__tests__/session-plans-screens.test.tsx::keeps 5 files at most`, `src/__tests__/session-plans-screens.test.tsx::offers nobody Add a session plan while the club has Session plans off`, `src/lib/__tests__/session-plans.test.ts::refuses anything over 10 MB`, `src/__tests__/session-plan-screen.test.tsx`
 - Guide: [Session plans](../user-guide.md#session-plans)
 - Manual: `session-plans`, `reading-session-plans`, `session-plans-admin`
+
+### TODO-8 Daily streaks sit in the to-do list and belong to the member alone
+While Daily streaks is on, a member, a child included, can have one of their own tasks repeat every day or on the days they pick (up to 20). On those days it is on their to-dos after everything else, with its streak, until they tick it off; Undo takes today's tick back, and a past day can't be filled in. Only that member sees or changes it: not admins, parents, coaches or teammates, and an AI assistant can't reach it. Nothing is ranked, shared or sent as a notification, and a daily action is never red or amber. Only the member's own actions build a streak: check-ins, training logs, attendance and goals don't, and nobody sets one for someone else. The tables are reached only through their functions.
+- Decided: Matt, 2 January 2027, thread "Add daily streaks to to-dos" ("Add a feature for streaks (daily actions) which works with the todos"; on grouping other habits with it, "Nah. Leave it as streaks in todo"; a thumbs up on the design's six points)
+- Superseded: streaks were left out of the first release, for overload and pressure on juniors (Matt, 7 October 2026). TODO-9's rest days, forgiven day and pause, and keeping it private, answer those worries
+- Code: `supabase/migrations/20270102100000_daily_streaks.sql`, `db:my_daily_actions`, `db:save_daily_action`, `db:tick_daily_action`, `db:delete_daily_action`, `src/lib/daily-actions.ts`, `src/lib/today.ts::needsYouGroups`, `src/components/daily-action-row.tsx`, `src/components/repeat-field.tsx`, `src/app/tasks/daily/[id].tsx`
+- Tests: `supabase/tests/daily-streaks.sql`, `supabase/tests/daily-streaks.sql::nothing about streaks is ever pushed`, `src/__tests__/daily-streaks-screens.test.tsx::ticks one off on Today, with its new streak and Undo`, `src/__tests__/daily-streaks-screens.test.tsx::works the same for an athlete under 18, and says only they can see it`, `src/lib/__tests__/today.test.ts::puts daily actions last, with no warning`
+- Guide: [Daily streaks](../user-guide.md#daily-streaks)
+- Manual: `daily-streaks`
+
+### TODO-9 A streak forgives, rests and pauses
+A streak counts the days an action was ticked off, by the club's day, worked out from the ticks. Days that aren't the action's are rest days and never count against it, nor does today until it is over. One missed day in any 7 is forgiven; a second within 7 days, or the action's next day missed as well, starts the count at 0 and keeps the best. Pausing holds the streak for as long as the member likes. New days count from the day they're chosen and never change what earlier days were worth. The app never says a day was missed.
+- Decided: Matt, 2 January 2027, thread "Add daily streaks to to-dos" (point 3 of the design); the next day missed as well also starting again is Claude's reading, so that a once-a-week action can't be missed for ever
+- Code: `db:daily_action_streak`, `db:pause_daily_action`, `src/lib/daily-actions.ts::actionDetail`
+- Tests: `supabase/tests/daily-streaks.sql::one missed day is forgiven`, `supabase/tests/daily-streaks.sql::a second miss within 7 days starts again`, `supabase/tests/daily-streaks.sql::rest days never break it`, `supabase/tests/daily-streaks.sql::once a week: two missed in a row start again`, `supabase/tests/daily-streaks.sql::a month later it is still held`, `supabase/tests/daily-streaks.sql::new days don''t turn past rest days into misses`, `src/lib/__tests__/daily-actions.test.ts::never says a day was missed`
+- Guide: [Daily streaks](../user-guide.md#daily-streaks)
+- Manual: `daily-streaks`
+
+### TODO-10 Daily streaks starts off, and its records go with the member
+Daily streaks is a club feature that starts off (CLUB-1). Turning it off hides daily actions and deletes nothing; the days while it is off are counted like any others when it is back. An action's ticks are kept until the member deletes the action or leaves the club, like their personal tasks, and aren't in the club's keep periods (REC-1), since no one at the club can see them.
+- Decided: Matt, 2 January 2027, thread "Add daily streaks to to-dos" (points 5 and 6 of the design)
+- Code: `src/lib/club.tsx::dailyStreaks`, `db:has_daily_streaks`
+- Tests: `supabase/tests/daily-streaks.sql::switch on again: nothing was lost`, `supabase/tests/daily-streaks.sql::they go when the member is deleted`, `src/__tests__/daily-streaks-screens.test.tsx::offers no Repeat and asks for nothing while the club has it off`
+- Guide: [Club features](../user-guide.md#club-features)
+- Manual: `daily-streaks`

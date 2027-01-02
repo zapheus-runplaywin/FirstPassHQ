@@ -48,7 +48,7 @@ personalisation or fraud prevention. "Required" means a member can't use the app
 | Calendar | Calendar events | No | The app reads the club's calendar, not the phone's. Events added in the app are the club's own (row 25) | | |
 | Contacts | Contacts | No | | | |
 | App activity | App interactions | Yes | Required (attendance, read receipts, who opened a child's records) | App functionality, Fraud prevention, security and compliance | 11, 12, 18 |
-| App activity | Other user-generated content | Yes | Optional (game goals, surveys, session plans, concerns, award votes, blocks in chat groups, award nominations, selection assessments, events added to the calendar, community hours and opportunities, milestones, tour tasks, playing up, game day cards, an emoji picture) | App functionality, Fraud prevention, security and compliance (blocks are followed up for safeguarding) | 13, 14, 15, 17, 20, 23, 24, 25, 26, 27, 30, 31, 32, 33, 35 |
+| App activity | Other user-generated content | Yes | Optional (game goals, surveys, session plans, concerns, award votes, blocks in chat groups, award nominations, selection assessments, events added to the calendar, community hours and opportunities, milestones, tour tasks, playing up, game day cards, an emoji picture, a member's own tasks and daily streaks) | App functionality, Fraud prevention, security and compliance (blocks are followed up for safeguarding) | 13, 14, 15, 17, 20, 23, 24, 25, 26, 27, 30, 31, 32, 33, 35 |
 | App activity | In-app search history, Installed apps, Other actions | No | | | |
 | Web browsing | Web browsing history | No | | | |
 | Location | Approximate, Precise | No | | | |

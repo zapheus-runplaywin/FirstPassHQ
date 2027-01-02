@@ -143,6 +143,7 @@ What each role can see and do:
 | -------------------------------------- | :-----: | :-------------: | :----------: | :--------: | :-----------: | :-----------: | :-----: | :-----------: |
 | To-do list and calendar                |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓       |    ✓    |       ✓       |
 | Your own personal tasks                |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓       |    ✓    |       ✓       |
+| Own daily streaks (when turned on)     |    ✓    |        ✓        |      ✓       |     ✓      |       ✓       |       ✓       |    ✓    |       ✓       |
 | See events added for your squads and teams (when switched on) |    ✓    | Their athlete's |      ✓       |     ✓      |  If in one    |       ✓       |         |      All      |
 | Add, change and cancel squad and team events (when switched on) |         |                 |  Own groups  | Own groups |               |               |         |  Any group    |
 | Add events to a calendar kept in the app |         |                 |              |            |               |               |         |       ✓       |
@@ -681,6 +682,8 @@ the top:
   Manager and admins, **Look at N new concerns** has the red circle, a red **Urgent** label and the
   red bar, and always sits at the very top, above anything overdue (see [The concerns
   register](#the-concerns-register)).
+- **Your own daily actions** for today, when the club has **Daily streaks** on, each with its streak
+  (see [Daily streaks](#daily-streaks)).
 - **+ Add a task** and **Your tasks**, under the list (see [Your own tasks](#your-own-tasks)).
 - **Later this week**: up to four more events from the next 7 days. It's called **Later today**
   when they're all on today (the club's day, in its time zone). When the week has nothing
@@ -1169,6 +1172,34 @@ mark them done from the task, clear your done tasks, or delete your account.
 <img src="user-guide/task-new.png" width="210" alt="Adding a personal task with a due date">
 <img src="user-guide/tasks-list.png" width="210" alt="Your tasks: to do and done">
 <img src="user-guide/task-edit.png" width="210" alt="Changing a personal task, with Mark as done and the note that marking it done deletes it">
+
+### Daily streaks
+
+When an admin has turned on **Daily streaks** in [Club features](#club-features) (it starts off), one
+of your own tasks can come back on the days you choose, such as "Stretch for 10 minutes", and count
+how many of those days you've done it.
+
+- **Add one**: tap **+ Add a task**, say what it is and choose **Every day** or **Some days** under
+  **Repeat**. For some days, tap the days. Then tap **Add task**.
+- **Tick it off**: on its days it's on your to-do list on Today, after everything else, with your
+  streak beside it. Tap the circle and it's done until its next day. **Undo** takes it back.
+- **Rest days never count against you.** Nor does today until it's over.
+- **One missed day in any 7 is forgiven.** Miss a second within 7 days, or its very next day as
+  well, and the count starts again at 0. Your best streak is kept. A past day can't be filled in.
+- **Pause it** when you're injured, away or need a break: tap the task, then **Pause**. Your streak
+  is held until you tap **Carry on**.
+- **Change or delete it**: tap the task. New days count from today, and your streak so far is kept.
+  **Delete**, then **Delete it**, removes it with its streak. **Your tasks** lists them all under
+  **Daily**, rest days and paused ones included.
+
+Only you can see your daily actions and streaks, under 18s included: not your coaches, parents or
+guardians, teammates, the committee or the club's admins. There are no leaderboards, nothing can be
+shared, a missed day is never marked in red, and the app never sends a notification about one. You
+can have up to 20. They're kept until you delete them or your account.
+
+<img src="user-guide/streak-today.png" width="210" alt="Today's to-do list with two daily actions, one with a 6-day streak">
+<img src="user-guide/streak-new.png" width="210" alt="Adding a task that repeats on some days, with Monday, Wednesday and Friday chosen">
+<img src="user-guide/streak-edit.png" width="210" alt="A daily action: the streak now and your best, its days, and Save, Pause and Delete">
 
 ### Your preferred name
 
@@ -7009,7 +7040,7 @@ does, such as "goals".
 
 - **Features**: switch off any of Attendance, Awards,
   Calendar, Captains' polls, Daily check-ins, Game goals, Injuries, Integrity training, Live streams,
-  Messages, Session plans and Surveys, or switch on any of Celebration cards, Club records, Community hours, Game day
+  Messages, Session plans and Surveys, or switch on any of Celebration cards, Club records, Community hours, Daily streaks, Game day
   card, Milestones, Playing up, the policy and conflict registers, Season KPIs, Selections,
   Tests and records, Tours, Training load flags and Emoji pictures for under 18s, which start off (see below). Video tutorials have no switch:
   a video about a feature shows only while that feature is on (see [Video
@@ -7063,6 +7094,10 @@ does, such as "goals".
   cards](#celebration-cards) at the top of everyone's Today on Christmas Day and New Year's Day, and on a
   member's own birthday (and their child's, for a verified parent or guardian), and sends the same people a
   happy birthday notification at 9 am. Nobody is told anyone else's birthday, admins included. A member with no date of birth in the app has no birthday card.
+- **Daily streaks**: off unless you turn it on. Members can make one of their own tasks come back on
+  the days they choose and see the streak they build (see [Daily streaks](#daily-streaks)). Nobody
+  else sees it, admins included. Switching it off hides daily actions and deletes none; days while
+  it's off count as missed.
 - **Season KPIs**: off unless you turn it on. It adds **Season KPIs** to the Club, Team and Family tabs of the
   committee, coaches, managers, athletes and parents, **Season KPI reviews** to the admin's Season area and
   the **Season KPIs** report (see [Season KPIs](#season-kpis)).
@@ -8213,6 +8248,7 @@ Pull down to read the club again after doing a step.
 | To-do notifications     | Only you, on the phones you're signed in on. They name the to-do but never injury details or reviewers' notes. Your on/off choice is yours alone. |
 | Message and chat group notifications | Only you, on the phones you're signed in on, and for a child's messages their parents and guardians, about their own copies. They name the sender or the group, never what a message says. Your on/off choices are yours alone. |
 | Your own personal tasks | Only you. Not your parents or guardians, coaches, the committee or admins. They can't be shared or sent to anyone. |
+| Your daily actions and streaks | Only you, the same as your own tasks. No leaderboards and no notifications. |
 | The user guides         | Anyone: they're on the web, and every person in them is made up. Nobody at the club sees which guide you open, or that you opened one. |
 | Video tutorials         | Anyone with the address: they're on the web beside the guides, and every person in them is made up. In the app, every member sees the videos for their own roles and titles, and admins see them all. Nobody at the club sees which video you watch. |
 | AI connector and its uses | Admins only: whether it's on, who turned it on or off, and every question an admin's or committee member's AI assistant asked, report it read and approval it made. An assistant sees only what its member could, never anything about a member under 18, messages, concerns, injuries or documents. |
@@ -8802,7 +8838,9 @@ to-do list, only on the other admins'.
   through them. When a coach or captain shares a poll's results with your team, the team sees only
   the totals, never who picked what.
 - **Your own tasks are just for you.** Tasks you add to your to-do list are private reminders:
-  nobody else can see them, and they can't be shared, liked or sent to anyone.
+  nobody else can see them, and they can't be shared, liked or sent to anyone. If your club uses
+  **Daily streaks**, your streaks are just for you too: no leaderboards, nobody is told when you
+  miss a day, one missed day a week is forgiven, and you can pause whenever you need a rest.
 - **Your game stats stay with your coaches and selectors.** After a recorded game only your
   coaches see your own figures, beside your goals, and, during a selection round, the selectors on
   its selectors, who can also see what you did and when in the game. Team mates never see yours, you never see theirs, and nothing ranks
@@ -9358,7 +9396,9 @@ to-do list, only on the other admins'.
   chosen by an admin from a set list and belong to the group. A member's only picture is an emoji
   from a set list of 104 (no photos, faces or people), shown where their name already shows; members
   under 18 have one only once an admin turns on **Emoji pictures for under 18s** (see [Your
-  picture](#your-picture)). That keeps it
+  picture](#your-picture)). Daily streaks, off unless an admin turns them on, are a member's own
+  count on their own tasks: no one else sees a child's, nothing is ranked, and the app sends no
+  reminders to keep one going. That keeps it
   outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club
   depends on its turnover and whether keeping injury records makes it a health service provider.

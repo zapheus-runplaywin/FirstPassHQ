@@ -137,6 +137,7 @@ const ALL_ON = {
   awards: true,
   integrity: true,
   // The newer features (Matt, 11 December 2026).
+  dailyStreaks: true,
   gameDayCard: true,
   fitnessTests: true,
   communityHours: true,

@@ -540,6 +540,31 @@ parts:
     - img: task-new.png
       title: Adding a task
       text: Say what it is and tap a day for the due date, or leave it with no date.
+  - id: daily-streaks
+    title: Daily streaks
+    summary: A task of your own that comes back on the days you choose, and counts the days you've done it.
+    who:
+    - Everyone
+    switch: Daily streaks. Off by default. Admins turn it on in Club features, for everyone or pilot teams only.
+    body: |
+      Tap + Add a task, say what it is, and under Repeat choose Every day or Some days. On its days it's on the to-do list on Today with your streak beside it. Tap the circle and it's done until its next day.
+
+      Days you didn't choose are rest days and never count against you, and one missed day in any 7 is forgiven. Miss a second within 7 days, or its very next day as well, and the count starts again, keeping your best. Tap the task to change its days, pause it while you're injured or away, or delete it.
+    points:
+    - Only you see your streaks. Coaches, parents, teammates, the committee and admins can't, for members under 18 too.
+    - No leaderboards, sharing or notifications, and a missed day is never marked in red.
+    - Pausing holds your streak until you carry on.
+    - Up to 20 daily actions. They're kept until you delete them or your account.
+    cards:
+    - img: streak-today.png
+      title: On Today
+      text: Daily actions come after everything else, each with its streak.
+    - img: streak-new.png
+      title: Choosing the days
+      text: Every day, or only the days you pick.
+    - img: streak-edit.png
+      title: Your streak
+      text: The streak now and your best, with Pause for a break.
   - id: todo-notifications
     title: To-do notifications
     summary: A notification on your phone when something new lands on your to-do list.

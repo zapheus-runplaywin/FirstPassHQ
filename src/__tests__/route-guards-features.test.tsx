@@ -188,6 +188,7 @@ const FEATURE_ROUTES: FeatureCase[] = [
       'admin/chat-groups/edit',
     ],
   },
+  { feature: 'dailyStreaks', offByDefault: true, routes: ['tasks/daily/[id]'] },
   {
     // The game day card's screen also needs Calendar, its own row above.
     feature: 'gameDayCard',

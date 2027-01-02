@@ -375,6 +375,9 @@ take-attendance-notes	attendance	MODE=coach	2b-register-notes	524	1300
 take-attendance-own-line	attendance	MODE=admin	10-admin-own-line	0	1400
 task-edit	personal-tasks	MODE=edit	task-edit	0	1300
 task-new	personal-tasks	MODE=new	task-new	0	1000
+streak-today	daily-streaks		streak-today	0	1400
+streak-new	daily-streaks		streak-new	0	1400
+streak-edit	daily-streaks		streak-edit	0	1400
 tasks-list	personal-tasks	MODE=list	tasks-list	0	1400
 team-event-add	team-events	MODE=coach	event-add	0	1400
 team-event-athlete	team-events	MODE=athlete	event-athlete	0	1220
