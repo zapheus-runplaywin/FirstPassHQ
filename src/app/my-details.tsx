@@ -1,28 +1,19 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { PolicyLinks } from '@/components/policy-links';
 import { Screen } from '@/components/screen';
+import { SwitchRow } from '@/components/switch-row';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, PressableCard, TextField } from '@/components/ui';
+import { Button, ErrorText, PressableCard, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { isMinor } from '@/lib/age';
 import { useAuth } from '@/lib/auth';
 import { firstName } from '@/lib/home-labels';
 import { canHoldTitle, staffTitle } from '@/lib/labels';
-import { useClub } from '@/lib/club';
-import { useGetsMessages } from '@/lib/messages';
 import { useMyMilestonesOff } from '@/lib/milestones';
 import { useRouteAccess } from '@/lib/route-access';
-import {
-  openNotificationSettings,
-  useEventNotifications,
-  useMessageNotifications,
-  useTodoNotifications,
-  type MessageNotificationKind,
-} from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 import { hasRole, rolesOf } from '@/lib/roles';
 import { wwccStatus } from '@/lib/safety';
@@ -128,97 +119,11 @@ export default function MyDetailsScreen() {
           </ThemedText>
         </PressableCard>
       ) : null}
-      {profile?.status === 'approved' ? <Notifications /> : null}
       {profile?.status === 'approved' && can.milestones && !isMinor(profile.date_of_birth, profile.under_17) ? (
         <MilestonesChoice />
       ) : null}
       <PolicyLinks intro="The club’s policies:" />
     </Screen>
-  );
-}
-
-/**
- * The notification switches: to-dos, messages and, while the club uses them,
- * chat group posts and event changes. Each saves as soon as it's changed. Guests and temporary
- * helpers get no messages or chat group posts, so they see only to-dos (Matt,
- * 1 December 2026).
- */
-function Notifications() {
-  const { on, permission, save } = useTodoNotifications();
-  const messages = useMessageNotifications();
-  const events = useEventNotifications();
-  const club = useClub();
-  const getsMessages = useGetsMessages();
-  const features = {
-    messages: getsMessages && club.features.messages,
-    chatGroups: getsMessages && club.features.chatGroups,
-    calendar: club.features.calendar,
-  };
-  const [error, setError] = useState<string | null>(null);
-
-  async function change(saving: Promise<void>) {
-    setError(null);
-    try {
-      await saving;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Couldn’t save that. Try again.');
-    }
-  }
-  const changeMessages = (kind: MessageNotificationKind) => (next: boolean) =>
-    change(messages.save(kind, next));
-  const anyOn =
-    (on ?? true) ||
-    (features.messages && (messages.settings?.messages ?? true)) ||
-    (features.chatGroups && (messages.settings?.chat ?? true)) ||
-    (features.calendar && (events.on ?? true));
-
-  return (
-    <View style={styles.section}>
-      <ThemedText type="section">Notifications</ThemedText>
-      <NotificationSwitch
-        title="To-do notifications"
-        detail="A notification on your phone when something new is on your to-do list."
-        value={on}
-        onChange={(next) => change(save(next))}
-      />
-      {features.messages ? (
-        <NotificationSwitch
-          title="Messages"
-          detail="When a message comes to you, or a copy of one sent to your child. It says who it’s from, never what it says."
-          value={messages.settings?.messages ?? null}
-          onChange={changeMessages('messages')}
-        />
-      ) : null}
-      {features.chatGroups ? (
-        <NotificationSwitch
-          title="Chat group posts"
-          detail="When someone posts in one of your chat groups. Groups you hide stay quiet."
-          value={messages.settings?.chat ?? null}
-          onChange={changeMessages('chat')}
-        />
-      ) : null}
-      {features.calendar ? (
-        <NotificationSwitch
-          title="Event changes"
-          detail="When an upcoming event you see is cancelled, put back on, removed, or moves to another day, time or place. Several changes come as one, 15 minutes after the last."
-          value={events.on}
-          onChange={(next) => change(events.save(next))}
-        />
-      ) : null}
-      <ThemedText type="small" themeColor="textSecondary">
-        None are sent between 8 pm and 7 am club time; they arrive at 7 am instead.
-      </ThemedText>
-      {anyOn && permission === 'denied' ? (
-        <>
-          <ThemedText type="small" themeColor="textSecondary">
-            Your phone is blocking notifications from this app. Allow them in your phone’s
-            settings.
-          </ThemedText>
-          <Button title="Open phone settings" variant="secondary" onPress={openNotificationSettings} />
-        </>
-      ) : null}
-      <ErrorText>{error}</ErrorText>
-    </View>
   );
 }
 
@@ -232,7 +137,7 @@ function MilestonesChoice() {
   return (
     <View style={styles.section}>
       <ThemedText type="section">Milestones</ThemedText>
-      <NotificationSwitch
+      <SwitchRow
         title="On the milestones wall"
         detail="Your milestones, such as 50 games or 10 years with the club, show on the club’s wall once an admin approves them. Turn this off to leave the wall: nothing of yours is suggested or shown."
         value={off === null ? null : !off}
@@ -246,54 +151,10 @@ function MilestonesChoice() {
   );
 }
 
-/** One notification switch, with what it covers. */
-function NotificationSwitch({
-  title,
-  detail,
-  value,
-  onChange,
-}: {
-  title: string;
-  detail: string;
-  /** Null while loading. */
-  value: boolean | null;
-  onChange: (next: boolean) => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Card style={styles.row}>
-      <View style={styles.rowText}>
-        <ThemedText type="cardTitle">{title}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {detail}
-        </ThemedText>
-      </View>
-      <Switch
-        accessibilityLabel={title}
-        value={value ?? true}
-        disabled={value === null}
-        onValueChange={onChange}
-        trackColor={{ true: theme.accent, false: theme.backgroundSelected }}
-        thumbColor={theme.text}
-        {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAccent } : {})}
-      />
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
   section: {
     gap: Spacing.two,
     marginTop: Spacing.four,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-  },
-  rowText: {
-    flex: 1,
-    gap: Spacing.one,
   },
   groupTitle: {
     gap: Spacing.half,

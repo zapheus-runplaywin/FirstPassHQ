@@ -406,6 +406,7 @@ function RootStack() {
               <Stack.Screen name="tasks/daily/[id]" options={{ title: 'Daily action' }} />
             </Stack.Protected>
             <Stack.Screen name="my-details" options={{ title: 'Your details' }} />
+            <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
             <Stack.Screen name="my-account" options={{ title: 'My account' }} />
             <Stack.Screen name="my-picture" options={{ title: 'Your picture' }} />
             <Stack.Screen name="help" options={{ title: 'Help' }} />

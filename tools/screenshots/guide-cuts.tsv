@@ -283,6 +283,8 @@ no-app-child-account	no-app-child	MODE=account	4-no-app-child-account	0	1400
 no-app-child-home	no-app-child	MODE=home	2-no-app-child-home	1164	1400
 no-app-child-join	join-steps	MODE=noapp	no-app-child-join	0	1400
 not-approved	verification	MODE=rejected	3-not-approved-with-reason	0	1400
+notifications	notifications	MODE=athlete	notifications	130	1322
+notifications-more	notifications	MODE=athlete	notifications	1452	1400
 place-members	seasons		3-place	0	1400
 playhq-check	playhq-check	GUIDE=1 MODE=admin	playhq-check	0	1296
 playhq-lookup	playhq-check	GUIDE=1 MODE=admin	playhq-lookup	0	1296
@@ -448,6 +450,6 @@ wwcc-check-register	wwcc-steps	MODE=check	wwcc-step-3-register	216	1400
 wwcc-check-sent	wwcc-steps	MODE=sent	wwcc-step-1-sent	0	1310
 wwcc-send	wwcc-send	MODE=send	wwcc-send	32	1400
 your-clubs-remove	club-remove		your-clubs-remove	0	1400
-your-details	preferred-name	MODE=committee	your-details	500	1400
-your-details-coach	member-titles	MODE=details	your-details-coach	0	1400
+your-details	preferred-name	MODE=committee	your-details	0	960
+your-details-coach	member-titles	MODE=details	your-details-coach	0	1000
 your-picture	picture-emoji	MODE=member	your-picture	0	1400

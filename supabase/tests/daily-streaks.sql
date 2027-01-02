@@ -206,5 +206,5 @@ reset role;
 select pg_temp.eq('a deleted action''s ticks went with it', (select count(*)::text from public.daily_action_ticks t where not exists (select 1 from public.daily_actions a where a.id = t.action_id)), '0');
 delete from auth.users where id = '00000000-0000-0000-0000-000000000032';
 select pg_temp.eq('they go when the member is deleted', (select count(*)::text from public.daily_actions where profile_id = '00000000-0000-0000-0000-000000000032'), '0');
-select pg_temp.ok('nothing about streaks is ever pushed', bool_or(prosrc ~ 'daily_action'), false)
+select pg_temp.ok('streaks never join the to-do list or its notifications', bool_or(prosrc ~ 'daily_action'), false)
 from pg_proc where proname in ('member_todos', 'admin_safety_todos', 'send_todo_pushes');

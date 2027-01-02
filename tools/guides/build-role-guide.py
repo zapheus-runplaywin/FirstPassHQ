@@ -29,7 +29,7 @@ ROLES = {
                   (SAFE, ["Raising a concern", "Who counts as a child", "Locked until a parent or guardian is linked", "Injuries, concussion and return to play", "For children and young people"])]),
     "guardians": ("Parents and guardians", "Your guide as a parent or guardian", "today-guardian.png",
                   [("2. Getting started", None),
-                   ("3. Things everyone can do", ["", "The tabs", "The user guides", "Using HQ on a tablet", "Choosing a date", "Your own tasks", "Your preferred name", "To-do notifications", "Message and chat group notifications", "Messages",
+                   ("3. Things everyone can do", ["", "The tabs", "The user guides", "Using HQ on a tablet", "Choosing a date", "Your own tasks", "Daily streaks", "Your preferred name", "Choosing your notifications", "Check-in and streak reminders", "To-do notifications", "Message and chat group notifications", "Event change notifications", "Messages",
                                                   "Chat groups", "Surveys", "Calendar", "Integrity training", "The code of conduct",
                                                   "Raising a concern", "Deleting your account"]),
                    ("5. Parents and guardians", None),
@@ -55,7 +55,7 @@ ROLES = {
                  (SAFE, ["Raising a concern", "Who counts as a child", "Locked until a parent or guardian is linked", "Injury documents and photos", "Injuries, concussion and return to play", "For coaches, managers, physios and volunteers"])]),
     "guests": ("Guests", "Your guide as a guest", "today-guest.png",
                [("2. Getting started", None),
-                ("3. Things everyone can do", ["", "The tabs", "The user guides", "Using HQ on a tablet", "Choosing a date", "Your own tasks", "Your preferred name", "Calendar",
+                ("3. Things everyone can do", ["", "The tabs", "The user guides", "Using HQ on a tablet", "Choosing a date", "Your own tasks", "Your preferred name", "Choosing your notifications", "Calendar",
                                                "Raising a concern", "Deleting your account"]),
                 ("9. Physios, statisticians, guests and temporary helpers", ["", "Guests"]),
                 (SAFE, ["Raising a concern"])]),
@@ -102,7 +102,7 @@ NEW_CONCERN = ("""  A new concern is more urgent than anything else:""", """regi
 """, "")
 TAB_PICTURES = """<img src="user-guide/today-athlete.png" width="210" alt="An athlete's Today: the next event, one thing that needs them, and later this week, with the tabs along the bottom">
 <img src="user-guide/team-coach.png" width="210" alt="A coach's Team tab: Check-ins, Attendance and Injuries as tiles that lead with their number, Surveys, then their team and its people">
-<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me & Help: Your details, Your picture, Daily check-in and Your tasks">
+<img src="user-guide/me-athlete.png" width="210" alt="An athlete's Me & Help: Your details, Notifications, Your picture, Daily check-in and Your tasks">
 """
 ROW_MESSAGES = """| **Messages** | Your inbox, what you've sent and your chat groups, with the number of unread messages on the tab | Everyone who gets messages (not guests), when the club uses messages |
 """
