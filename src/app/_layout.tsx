@@ -397,6 +397,9 @@ function RootStack() {
             <Stack.Screen name="tasks/index" options={{ title: 'Your tasks' }} />
             <Stack.Screen name="tasks/new" options={{ title: 'Add a task' }} />
             <Stack.Screen name="tasks/[id]" options={{ title: 'Task' }} />
+            <Stack.Protected redirectTo={HOME} guard={features.dailyStreaks}>
+              <Stack.Screen name="tasks/daily/[id]" options={{ title: 'Daily action' }} />
+            </Stack.Protected>
             <Stack.Screen name="my-details" options={{ title: 'Your details' }} />
             <Stack.Screen name="my-account" options={{ title: 'My account' }} />
             <Stack.Screen name="my-picture" options={{ title: 'Your picture' }} />

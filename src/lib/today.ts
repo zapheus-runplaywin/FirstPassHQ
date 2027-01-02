@@ -4,6 +4,7 @@
  */
 import type { CalendarEvent } from '@/lib/calendar';
 import { clubDay, clubToday } from '@/lib/club-time';
+import type { DailyAction } from '@/lib/daily-actions';
 import type { PersonalTask } from '@/lib/personal-tasks';
 import { dueAlert, sortByAlert, type Todo } from '@/lib/todos';
 
@@ -299,7 +300,8 @@ export function laterLabel(event: CalendarEvent, now: Date) {
 
 export type NeedsYouEntry =
   | { kind: 'todo'; todo: Todo }
-  | { kind: 'task'; task: PersonalTask };
+  | { kind: 'task'; task: PersonalTask }
+  | { kind: 'daily'; action: DailyAction };
 
 /** A list longer than this is split into what's pressing and the rest. */
 export const GROUP_FROM = 6;
@@ -309,22 +311,30 @@ export type NeedsYouGroup = { title: string | null; entries: NeedsYouEntry[] };
 /**
  * The member's jobs and their own tasks in one list: urgent first, then
  * overdue, then due soon, then the rest. A long list is split into "Now"
- * (anything with a warning) and "When you can".
+ * (anything with a warning) and "When you can". Daily actions come last and
+ * never have a warning (TODO-8).
  */
 export function needsYouGroups(
   todos: Todo[],
   personalTasks: PersonalTask[],
   today = new Date(),
+  dailyActions: DailyAction[] = [],
 ): NeedsYouGroup[] {
-  const alertOf = (entry: NeedsYouEntry) =>
-    entry.kind === 'todo' ? entry.todo.alert : dueAlert(entry.task.due_on, today);
+  const alertOf = (entry: NeedsYouEntry) => {
+    if (entry.kind === 'daily') return null;
+    return entry.kind === 'todo' ? entry.todo.alert : dueAlert(entry.task.due_on, today);
+  };
   const entries = sortByAlert<NeedsYouEntry>(
     [
       ...todos.map((todo) => ({ kind: 'todo' as const, todo })),
       ...personalTasks.map((task) => ({ kind: 'task' as const, task })),
+      ...dailyActions.map((action) => ({ kind: 'daily' as const, action })),
     ],
     alertOf,
-    (entry) => (entry.kind === 'todo' ? entry.todo.dueOn : entry.task.due_on),
+    (entry) => {
+      if (entry.kind === 'daily') return null;
+      return entry.kind === 'todo' ? entry.todo.dueOn : entry.task.due_on;
+    },
   );
   const now = entries.filter((entry) => !!alertOf(entry));
   const rest = entries.filter((entry) => !alertOf(entry));

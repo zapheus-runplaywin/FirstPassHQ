@@ -5,15 +5,24 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ErrorText, TextField } from '@/components/ui';
 import { DateField } from '@/components/date-field';
+import { RepeatField } from '@/components/repeat-field';
+import { useFeature } from '@/lib/club';
+import { saveDailyAction } from '@/lib/daily-actions';
 import { deleteTask, loadTask, saveTask } from '@/lib/personal-tasks';
 
 /**
  * Adds one of the member's own tasks, or changes one (`id`) or marks it done.
  * Marking it done here deletes it, and the note under the button says so.
+ * While the club has Daily streaks on, a new task can repeat instead, which
+ * makes it a daily action (TODO-8).
  */
 export function TaskForm({ id = null }: { id?: string | null }) {
   const [title, setTitle] = useState('');
   const [dueOn, setDueOn] = useState<string | null>(null);
+  const canRepeat = useFeature('dailyStreaks') && !id;
+  // The days it repeats on, or null for a task done once.
+  const [days, setDays] = useState<number[] | null>(null);
+  const repeats = canRepeat && days !== null;
   const [loading, setLoading] = useState(!!id);
   const [missing, setMissing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -38,9 +47,15 @@ export function TaskForm({ id = null }: { id?: string | null }) {
       setError('Say what the task is.');
       return;
     }
+    if (repeats && days.length === 0) {
+      setError('Pick at least one day.');
+      return;
+    }
     setSaving(true);
     setError(null);
-    const saveError = await saveTask(id, title, dueOn);
+    const saveError = repeats
+      ? await saveDailyAction(null, title, days)
+      : await saveTask(id, title, dueOn);
     setSaving(false);
     if (saveError) {
       setError(saveError.message);
@@ -83,8 +98,9 @@ export function TaskForm({ id = null }: { id?: string | null }) {
         returnKeyType="done"
         onSubmitEditing={save}
       />
+      {canRepeat ? <RepeatField days={days} onChange={setDays} once /> : null}
       {/* Waits for the task, so the week opens on its due date. */}
-      {loading ? null : (
+      {loading || repeats ? null : (
         <DateField
           label="Due"
           value={dueOn}

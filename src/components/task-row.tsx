@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { taskDetail, type PersonalTask } from '@/lib/personal-tasks';
-import { dueAlert } from '@/lib/todos';
+import { dueAlert, type TodoAlert } from '@/lib/todos';
 
 /**
  * One of the member's own tasks: the circle ticks it off (or puts it back),
@@ -22,10 +22,48 @@ export function TaskRow({
   onToggle: (task: PersonalTask, done: boolean) => void;
   divider: boolean;
 }) {
-  const theme = useTheme();
   const done = !!task.done_at;
-  // Ticked-off tasks aren't late, however long ago they were due.
-  const alert = done ? null : dueAlert(task.due_on);
+  return (
+    <OwnRow
+      title={task.title}
+      detail={taskDetail(task)}
+      done={done}
+      struck={done}
+      // Ticked-off tasks aren't late, however long ago they were due.
+      alert={done ? null : dueAlert(task.due_on)}
+      hint="Opens it so you can change it or mark it done"
+      onToggle={() => onToggle(task, !done)}
+      onOpen={() => router.push({ pathname: '/tasks/[id]', params: { id: task.id } })}
+      divider={divider}
+    />
+  );
+}
+
+/** A row with a circle to tick off, for the member's own tasks and daily actions. */
+export function OwnRow({
+  title,
+  detail,
+  done,
+  struck = false,
+  alert = null,
+  hint,
+  onToggle,
+  onOpen,
+  divider,
+}: {
+  title: string;
+  detail: string;
+  done: boolean;
+  /** Crosses the title out, for something finished with. */
+  struck?: boolean;
+  alert?: TodoAlert | null;
+  hint: string;
+  /** Left out when there is nothing to tick now; the circle's space stays. */
+  onToggle?: () => void;
+  onOpen: () => void;
+  divider: boolean;
+}) {
+  const theme = useTheme();
   return (
     <View
       style={[
@@ -36,42 +74,48 @@ export function TaskRow({
         },
       ]}>
       <AlertEdge alert={alert} />
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
-        accessibilityLabel={done ? `Put back ${task.title}` : `Tick off ${task.title}`}
-        hitSlop={12}
-        onPress={() => onToggle(task, !done)}
-        style={styles.tick}>
-        <View
-          style={[
-            styles.circle,
-            { borderColor: theme.accent },
-            done && { backgroundColor: theme.accent },
-          ]}>
-          {done ? (
-            <ThemedText type="smallBold" style={[styles.check, { color: theme.onAccent }]}>
-              ✓
-            </ThemedText>
-          ) : null}
+      {onToggle ? (
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: done }}
+          accessibilityLabel={done ? `Put back ${title}` : `Tick off ${title}`}
+          hitSlop={12}
+          onPress={onToggle}
+          style={styles.tick}>
+          <View
+            style={[
+              styles.circle,
+              { borderColor: theme.accent },
+              done && { backgroundColor: theme.accent },
+            ]}>
+            {done ? (
+              <ThemedText type="smallBold" style={[styles.check, { color: theme.onAccent }]}>
+                ✓
+              </ThemedText>
+            ) : null}
+          </View>
+        </Pressable>
+      ) : (
+        <View style={styles.tick}>
+          <View style={[styles.circle, styles.none]} />
         </View>
-      </Pressable>
+      )}
       <Pressable
         accessibilityRole="button"
-        accessibilityHint="Opens it so you can change it or mark it done"
-        onPress={() => router.push({ pathname: '/tasks/[id]', params: { id: task.id } })}
+        accessibilityHint={hint}
+        onPress={onOpen}
         style={({ pressed }) => [styles.body, pressed && { opacity: 0.6 }]}>
         <View style={styles.text}>
           <View style={styles.titleRow}>
             <AlertIcon alert={alert} />
             <ThemedText
               type="smallBold"
-              style={[styles.title, done && { textDecorationLine: 'line-through' }]}>
-              {task.title}
+              style={[styles.title, struck && { textDecorationLine: 'line-through' }]}>
+              {title}
             </ThemedText>
           </View>
           <ThemedText type="small" themeColor="textSecondary">
-            {taskDetail(task)}
+            {detail}
           </ThemedText>
         </View>
         <AlertBadge alert={alert} />
@@ -97,6 +141,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  none: {
+    borderColor: 'transparent',
   },
   check: {
     fontSize: 11,

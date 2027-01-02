@@ -30,6 +30,7 @@ const KEYS = Object.keys({
   clubRecords: true,
   liveStreams: true,
   goals: true,
+  dailyStreaks: true,
   gameDayCard: true,
   celebrations: true,
   integrity: true,

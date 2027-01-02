@@ -45,6 +45,7 @@ function features(overrides: Partial<Features> = {}): Features {
     clubRecords: true,
     liveStreams: true,
     goals: true,
+    dailyStreaks: true,
     gameDayCard: true,
     celebrations: true,
     integrity: true,

@@ -211,6 +211,8 @@ function Today() {
         otherWork={safeguarding.length > 0}
         personalTasks={home.personalTasks}
         onToggleTask={home.setTaskDone}
+        dailyActions={home.dailyActions}
+        onToggleAction={home.setActionDone}
         onCheckIn={openCheckIn}
         now={now}
       />

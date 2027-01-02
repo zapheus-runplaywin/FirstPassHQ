@@ -22,7 +22,7 @@ Tick these, and nothing else:
 | Health & Fitness | **Fitness** | 10, 29 | Training sessions and load, fitness and strength test results |
 | User Content | **Emails or Text Messages** | 12 | Messages, chat group posts, answers to questions on messages |
 | User Content | **Photos or Videos** | 7, 15, 16, 28 | Photos of injury letters, session plans and certificates, and photos in chat groups where a club allows them. No video. Location and other EXIF data are taken off photos on the phone first |
-| User Content | **Other User Content** | 13, 14, 15, 17, 20, 24, 25, 26, 27, 31, 33 | Survey answers, game goals and reflections, session plans, concerns, reasons given with an award nomination, selection notes, calendar events, community hours logs, tour tasks, game day card lines |
+| User Content | **Other User Content** | 13, 14, 15, 17, 20, 24, 25, 26, 27, 31, 33, 36 | Survey answers, game goals and reflections, session plans, concerns, reasons given with an award nomination, selection notes, calendar events, community hours logs, tour tasks, game day card lines, a member's own tasks and daily streaks |
 | Identifiers | **User ID** | 1 | The sign-in account's user id |
 | Other Data | **Other Data Types** | 3, 5, 6, 11, 18, 20, 35 | Date of birth, guardian links, Working With Children Check details, attendance and absences, who opened a child's records, award votes and nominations, emoji picture |
 

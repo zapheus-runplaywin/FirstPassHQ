@@ -1,8 +1,9 @@
 /**
  * The pieces of Today (src/app/(tabs)/index.tsx): the next thing on the
  * calendar, what needs the member, the rest of the week, and a clear finish
- * once nothing is left. Nothing here counts streaks or scores; when the list
- * is empty it says so and stops.
+ * once nothing is left. The only count kept is the streak of a member's own
+ * daily action, on its own row (TODO-8); when the list is empty it says so
+ * and stops.
  */
 import { Image, type ImageSource } from 'expo-image';
 import { router } from 'expo-router';
@@ -11,6 +12,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ConcernLights, concernLightsLabel } from '@/components/concern-lights';
 import { CountBadge, IconSquare } from '@/components/home/feature-card';
+import { DailyActionRow } from '@/components/daily-action-row';
 import { Icon } from '@/components/icon';
 import { PictureCircle, useMyPictureEmoji } from '@/components/picture-circle';
 import { TaskRow } from '@/components/task-row';
@@ -22,6 +24,7 @@ import { BrandFonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CalendarEvent } from '@/lib/calendar';
 import type { ConcernCounts } from '@/lib/concerns';
+import { dueActions, streakLabel, type DailyAction } from '@/lib/daily-actions';
 import { formatEventTime, formatShortDay } from '@/lib/format';
 import type { PersonalTask } from '@/lib/personal-tasks';
 import type { SessionAction } from '@/lib/session';
@@ -359,6 +362,8 @@ export function NeedsYou({
   todos,
   personalTasks = [],
   onToggleTask,
+  dailyActions = [],
+  onToggleAction,
   onCheckIn,
   otherWork = false,
   now,
@@ -366,6 +371,9 @@ export function NeedsYou({
   todos: Todo[];
   personalTasks?: PersonalTask[];
   onToggleTask?: (task: PersonalTask, done: boolean) => void;
+  /** All the member's daily actions; only those still to do today are listed. */
+  dailyActions?: DailyAction[];
+  onToggleAction?: (action: DailyAction, done: boolean) => void;
   /** Opens the daily check-in over Today, in place of its own page. */
   onCheckIn?: () => void;
   /** Something else on Today is waiting (the safeguarding panel), so an empty list isn't "set for today". */
@@ -375,12 +383,22 @@ export function NeedsYou({
   const theme = useTheme();
   // The task just ticked off, so a mistaken tap can be undone.
   const [ticked, setTicked] = useState<PersonalTask | null>(null);
-  const count = todos.length + personalTasks.length;
-  const groups = needsYouGroups(todos, personalTasks, now);
+  const [tickedActionId, setTickedActionId] = useState<string | null>(null);
+  const due = dueActions(dailyActions);
+  const count = todos.length + personalTasks.length + due.length;
+  const groups = needsYouGroups(todos, personalTasks, now, due);
+  const tickedAction = dailyActions.find((a) => a.id === tickedActionId && a.done_today);
 
   function toggle(task: PersonalTask, done: boolean) {
     setTicked(done ? task : null);
+    setTickedActionId(null);
     onToggleTask?.(task, done);
+  }
+
+  function toggleAction(action: DailyAction, done: boolean) {
+    setTicked(null);
+    setTickedActionId(done ? action.id : null);
+    onToggleAction?.(action, done);
   }
 
   return (
@@ -404,7 +422,14 @@ export function NeedsYou({
             ) : null}
             <Card style={styles.list}>
               {group.entries.map((entry, index) =>
-                entry.kind === 'task' ? (
+                entry.kind === 'daily' ? (
+                  <DailyActionRow
+                    key={entry.action.id}
+                    action={entry.action}
+                    onToggle={toggleAction}
+                    divider={index > 0}
+                  />
+                ) : entry.kind === 'task' ? (
                   <TaskRow
                     key={entry.task.id}
                     task={entry.task}
@@ -427,16 +452,14 @@ export function NeedsYou({
         ),
       )}
       {ticked && !personalTasks.some((t) => t.id === ticked.id) ? (
-        <View style={[styles.undo, { backgroundColor: theme.backgroundElement }]}>
-          <ThemedText type="small" themeColor="textSecondary" style={styles.grow} numberOfLines={1}>
-            Ticked off {ticked.title}
-          </ThemedText>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => toggle(ticked, false)}>
-            <ThemedText type="smallBold" style={{ color: theme.tint }}>
-              Undo
-            </ThemedText>
-          </Pressable>
-        </View>
+        <UndoBar text={`Ticked off ${ticked.title}`} onUndo={() => toggle(ticked, false)} />
+      ) : null}
+      {tickedAction ? (
+        <UndoBar
+          text={`Ticked off ${tickedAction.title}`}
+          note={streakLabel(tickedAction.streak)}
+          onUndo={() => toggleAction(tickedAction, false)}
+        />
       ) : null}
       <View style={styles.taskLinks}>
         <Pressable
@@ -455,6 +478,24 @@ export function NeedsYou({
           </ThemedText>
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+/** What was just ticked off, so a mistaken tap can be undone. */
+function UndoBar({ text, note, onUndo }: { text: string; note?: string; onUndo: () => void }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.undo, { backgroundColor: theme.backgroundElement }]}>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.grow} numberOfLines={1}>
+        {text}
+      </ThemedText>
+      {note ? <ThemedText type="smallBold">{note}</ThemedText> : null}
+      <Pressable accessibilityRole="button" hitSlop={8} onPress={onUndo}>
+        <ThemedText type="smallBold" style={{ color: theme.tint }}>
+          Undo
+        </ThemedText>
+      </Pressable>
     </View>
   );
 }

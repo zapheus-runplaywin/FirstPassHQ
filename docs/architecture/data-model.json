@@ -219,9 +219,11 @@
       "title": "To-dos and session plans",
       "group": "The season",
       "spec": "to-dos-and-session-plans.md",
-      "about": "Most to-dos are worked out from other tables when asked for, not stored. Personal tasks and session plans are stored here.",
+      "about": "Most to-dos are worked out from other tables when asked for, not stored. Personal tasks, daily actions and session plans are stored here.",
       "tables": {
         "personal_tasks": "A member's own task.",
+        "daily_actions": "A member's own task that comes back on the days they chose, with the streak carried from before its last change.",
+        "daily_action_ticks": "Each day a daily action was ticked off.",
         "session_plans": "A coach's plan for a session, and who it is shared with.",
         "session_plan_files": "Photos and files attached to a plan.",
         "session_plan_shares": "Coaches of other squads and teams a plan is shared with.",

@@ -36,6 +36,7 @@ insert into through_functions values
   ('community_hour_entries'), ('community_hour_extras'), ('community_hour_seasons'), ('community_hour_reminders'), ('community_hour_adjustments'),
   ('community_opportunities'), ('community_opportunity_signups'), ('community_opportunity_looks'),
   ('fitness_tests'), ('fitness_results'), ('fitness_goals'), ('fitness_club_records'),
+  ('daily_actions'), ('daily_action_ticks'),
   ('tours'), ('tour_teams'), ('tour_tasks'), ('tour_task_days'),
   ('team_temporary_places'), ('tour_not_touring'), ('tour_elevated'), ('play_up_moves'), ('play_ups'), ('play_up_history'),
   ('award_nominations'), ('award_nominee_removals'),

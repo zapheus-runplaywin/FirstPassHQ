@@ -2,16 +2,19 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
+import { DailyActionRow } from '@/components/daily-action-row';
 import { Screen } from '@/components/screen';
 import { TaskRow } from '@/components/task-row';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ConfirmDelete, ErrorText } from '@/components/ui';
+import { useDailyActions } from '@/lib/daily-actions';
 import { DONE_SHOWN, deleteDoneTasks, usePersonalTasks } from '@/lib/personal-tasks';
 
 /** All of the member's own tasks: those still to do, and those ticked off lately. */
 export default function TasksScreen() {
   const { personalTasks, doneTasks, personalTasksLoaded, reloadPersonalTasks, setTaskDone } =
     usePersonalTasks({ withDone: true });
+  const { dailyActions, setActionDone } = useDailyActions();
   const [clearing, setClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +48,22 @@ export default function TasksScreen() {
           ))}
         </Card>
       )}
+
+      {dailyActions.length > 0 ? (
+        <>
+          <ThemedText type="section">Daily</ThemedText>
+          <Card style={styles.list}>
+            {dailyActions.map((action, index) => (
+              <DailyActionRow
+                key={action.id}
+                action={action}
+                onToggle={setActionDone}
+                divider={index > 0}
+              />
+            ))}
+          </Card>
+        </>
+      ) : null}
 
       {doneTasks.length > 0 ? (
         <>

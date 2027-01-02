@@ -8,6 +8,7 @@ import * as fc from 'fast-check';
 
 import type { CalendarEvent } from '@/lib/calendar';
 import { setClubTimeZone } from '@/lib/club-time';
+import type { DailyAction } from '@/lib/daily-actions';
 import type { PersonalTask } from '@/lib/personal-tasks';
 import {
   AWAY_AHEAD_DAYS,
@@ -32,6 +33,7 @@ import {
   upcoming,
   UP_NEXT_COUNT,
   whenLabel,
+  type NeedsYouEntry,
 } from '@/lib/today';
 import { buildTodos, URGENT, type Todo } from '@/lib/todos';
 
@@ -536,8 +538,10 @@ const task = (id: string, due_on: string | null): PersonalTask => ({
   created_at: '2026-10-01T00:00:00Z',
 });
 
+const entryKey = (e: NeedsYouEntry) =>
+  e.kind === 'todo' ? e.todo.key : e.kind === 'task' ? e.task.id : e.action.id;
 const names = (groups: ReturnType<typeof needsYouGroups>) =>
-  groups.map((g) => [g.title, g.entries.map((e) => (e.kind === 'todo' ? e.todo.key : e.task.id))]);
+  groups.map((g) => [g.title, g.entries.map((e) => entryKey(e))]);
 
 describe('needsYouGroups', () => {
   const RED = { level: 'red' as const, label: 'Overdue' };
@@ -555,6 +559,17 @@ describe('needsYouGroups', () => {
   it('a task due within three days counts as due soon, one further off does not', () => {
     const groups = needsYouGroups([todo('check-in')], [task('later', '2026-11-30'), task('soon', '2026-10-20')], NOW);
     expect(names(groups)).toEqual([[null, ['soon', 'check-in', 'later']]]);
+  });
+
+  it('puts daily actions last, with no warning', () => {
+    const stretch: DailyAction = {
+      id: 'stretch', title: 'Stretch', days: [1], due_today: true, done_today: false, paused: false, streak: 6, best: 9,
+    };
+    expect(names(needsYouGroups([todo('check-in')], [task('bib', '2026-10-15'), task('kit', null)], NOW, [stretch]))).toEqual([
+      [null, ['bib', 'check-in', 'kit', 'stretch']],
+    ]);
+    const long = [todo('a', { alert: RED }), todo('b'), todo('c'), todo('d'), todo('e')];
+    expect(names(needsYouGroups(long, [], NOW, [stretch]))[1]).toEqual(['When you can', ['b', 'c', 'd', 'e', 'stretch']]);
   });
 
   it('with nothing, gives one empty list', () => {
@@ -601,11 +616,11 @@ describe('needsYouGroups', () => {
           NOW,
         );
         const all = groups.flatMap((g) => g.entries);
-        const keys = all.map((e) => (e.kind === 'todo' ? e.todo.key : e.task.id));
+        const keys = all.map(entryKey);
         expect(keys).toHaveLength(todos.length + due.length);
         expect(new Set(keys).size).toBe(keys.length);
         const pressing = all.map((e) =>
-          e.kind === 'todo' ? !!e.todo.alert : e.task.due_on !== null && e.task.due_on <= '2026-10-21',
+          e.kind === 'todo' ? !!e.todo.alert : e.kind === 'task' && e.task.due_on !== null && e.task.due_on <= '2026-10-21',
         );
         // Once something without a warning appears, nothing with one comes after it.
         expect(pressing.lastIndexOf(true)).toBeLessThan(pressing.includes(false) ? pressing.indexOf(false) : Infinity);

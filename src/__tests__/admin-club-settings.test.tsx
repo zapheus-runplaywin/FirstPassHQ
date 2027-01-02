@@ -613,6 +613,7 @@ describe('Club features', () => {
       'Celebration cards',
       'Club records',
       'Community hours',
+      'Daily streaks',
       'Emoji pictures for under 18s',
       'Game day card',
       'Milestones',
