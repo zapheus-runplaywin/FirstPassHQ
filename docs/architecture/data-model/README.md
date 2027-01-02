@@ -2,7 +2,7 @@
 
 # The data model, by area
 
-Each club has its own database with the same 175 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
+Each club has its own database with the same 176 tables, so no table carries a club id. They are grouped here into 24 areas, one per specification in [docs/specs](../../specs/README.md). Start with the picture below, then open an area.
 
 ```mermaid
 flowchart TB
@@ -29,7 +29,7 @@ flowchart TB
     selections["Selections<br/>26 tables"]
     calendar["Calendar<br/>5 tables"]
     tours["Tours<br/>7 tables"]
-    todos["To-dos and session plans<br/>8 tables"]
+    todos["To-dos and session plans<br/>9 tables"]
   end
   subgraph g4["The athlete"]
     direction TB
@@ -55,7 +55,7 @@ flowchart TB
   teams -->|3| tours
 ```
 
-Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 238 links from 157 of the other 174 tables point at it. `teams` holds every squad and team: 41 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
+Two tables hold everything together, and their links are left out of the picture because they would bury it. `profiles` is the one row each person has: 238 links from 157 of the other 175 tables point at it. `teams` holds every squad and team: 41 links from 15 other areas point at it. The table below counts both for each area. An arrow in the picture is any other link from one area to another.
 
 ## Areas
 
@@ -73,7 +73,7 @@ Two tables hold everything together, and their links are left out of the picture
 | The season | [Selections](selections.md) | 26 | 39 | 4 | A selection round for a squad or team, the people on its panel and auditing it, and each athlete's path from observations to a signed summary to what is released to them. Every step keeps its own history. | [selections.md](../../specs/selections.md) |
 | The season | [Calendar](calendar.md) | 5 | 8 | 3 | Calendars and who sees each one. Events live in two tables: squad and team events made by coaches, and club calendar events kept in the app. | [calendar.md](../../specs/calendar.md) |
 | The season | [Tours](tours.md) | 7 | 13 | 4 | Tours an admin sets up for touring teams, and the roster each team's managers run: tasks, and who has each day of them. | [tours.md](../../specs/tours.md) |
-| The season | [To-dos and session plans](todos.md) | 8 | 5 | 1 | Most to-dos are worked out from other tables when asked for, not stored. Personal tasks, daily actions and session plans are stored here. | [to-dos-and-session-plans.md](../../specs/to-dos-and-session-plans.md) |
+| The season | [To-dos and session plans](todos.md) | 9 | 5 | 1 | Most to-dos are worked out from other tables when asked for, not stored. Personal tasks, daily actions and session plans are stored here. | [to-dos-and-session-plans.md](../../specs/to-dos-and-session-plans.md) |
 | The athlete | [Injuries and medical](injuries.md) | 11 | 14 | 0 | An injury from report to clearance, every look at its documents, and an athlete's medical details. | [injuries-and-medical.md](../../specs/injuries-and-medical.md) |
 | The athlete | [Wellbeing and load](wellbeing.md) | 3 | 4 | 0 | Daily check-ins and training sessions, and the coach's follow-up when they raise a flag. | [wellbeing-and-load.md](../../specs/wellbeing-and-load.md) |
 | The athlete | [Goals, KPIs and game stats](goals.md) | 9 | 11 | 2 | Goals an athlete or a team sets for a game, and KPIs for a season with their review points. | [goals-kpis-stats.md](../../specs/goals-kpis-stats.md) |
@@ -151,6 +151,7 @@ Two tables hold everything together, and their links are left out of the picture
 | `concerns` | [Safeguarding and concerns](safeguarding.md) |
 | `conduct_acceptances` | [Integrity training and registers](registers.md) |
 | `conflict_declarations` | [Integrity training and registers](registers.md) |
+| `daily_action_skips` | [To-dos and session plans](todos.md) |
 | `daily_action_ticks` | [To-dos and session plans](todos.md) |
 | `daily_actions` | [To-dos and session plans](todos.md) |
 | `date_of_birth_corrections` | [Children, parents and consent](family.md) |

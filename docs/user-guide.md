@@ -1158,7 +1158,7 @@ with the club's items (see [Today](#today)).
   date](#choosing-a-date)); leave it for no due date, or open it again and tap **Remove due
   date** to take one off. Then tap **Add task**.
 - **Tick it off**: tap the circle next to it. It leaves your list, and **Undo** puts it back if
-  you tapped by mistake.
+  you tapped by mistake. Undo shows for 30 seconds; after that, use **Your tasks**.
 - **Change it or mark it done**: tap the task, change it and tap **Save**, or tap **Mark as done**
   when you've finished it. The note under the button says it: marking it done there deletes the
   task, so it won't come back.
@@ -1185,7 +1185,12 @@ how many of those days you've done it.
 - **Add one**: tap **+ Add a task**, say what it is and choose **Every day** or **Some days** under
   **Repeat**. For some days, tap the days. Then tap **Add task**.
 - **Tick it off**: on its days it's on your to-do list on Today, after everything else, with your
-  streak beside it. Tap the circle and it's done until its next day. **Undo** takes it back.
+  streak beside it. Tap the circle and it's done until its next day. **Undo** takes it back: it
+  shows for 30 seconds, and after that tap the circle again in **Your tasks**.
+- **Won't do**: not doing it today, or can't? Tap **Won't do** beside it and it leaves today's list.
+  It counts as a rest day, so your streak is held, and it's back on its next day. You aren't asked
+  why and nobody is told. Changed your mind? Tap **Undo**, or later that day tap **Undo** beside it
+  in **Your tasks**.
 - **Rest days never count against you.** Nor does today until it's over.
 - **One missed day in any 7 is forgiven.** Miss a second within 7 days, or its very next day as
   well, and the count starts again at 0. Your best streak is kept. A past day can't be filled in.
@@ -1205,8 +1210,10 @@ Your phone can remind you about the ones still to do, in the morning, the aftern
 never their names, and never that you missed a day.
 
 <img src="user-guide/streak-today.png" width="210" alt="Today's to-do list with two daily actions, one with a 6-day streak">
+<img src="user-guide/streak-wont-do.png" width="210" alt="Today just after tapping Won't do, with Undo under the list">
 <img src="user-guide/streak-new.png" width="210" alt="Adding a task that repeats on some days, with Monday, Wednesday and Friday chosen">
 <img src="user-guide/streak-edit.png" width="210" alt="A daily action: the streak now and your best, its days, and Save, Pause and Delete">
+<img src="user-guide/streak-tasks.png" width="210" alt="Your tasks, with a daily action marked Won't do today and Undo beside it">
 
 ### Your preferred name
 
@@ -1306,7 +1313,8 @@ change it.
 - If you've done everything by then, nothing is sent. With **Both**, the afternoon one lists only
   what's left.
 - It says how many daily actions are left, never what they are, because notifications can show on a
-  locked phone. A rest day or a paused action isn't counted.
+  locked phone. A rest day, a paused action or one you said you
+  won't do today isn't counted.
 - Turn off **Check-ins and streaks** and there are no reminders.
 
 ### To-do notifications
@@ -8971,7 +8979,8 @@ to-do list, only on the other admins'.
 - **Your own tasks are just for you.** Tasks you add to your to-do list are private reminders:
   nobody else can see them, and they can't be shared, liked or sent to anyone. If your club uses
   **Daily streaks**, your streaks are just for you too: no leaderboards, nobody is told when you
-  miss a day, one missed day a week is forgiven, and you can pause whenever you need a rest. A
+  miss a day, one missed day a week is forgiven, you can tap **Won't do** on a day
+  you can't or don't want to, and you can pause whenever you need a rest. A
   reminder comes once in the morning unless you choose the afternoon or both, only if something is
   still to do. It never says you missed a day, and you can turn it off.
 - **Your game stats stay with your coaches and selectors.** After a recorded game only your
@@ -9530,8 +9539,8 @@ to-do list, only on the other admins'.
   from a set list of 104 (no photos, faces or people), shown where their name already shows; members
   under 18 have one only once an admin turns on **Emoji pictures for under 18s** (see [Your
   picture](#your-picture)). Daily streaks, off unless an admin turns them on, are a member's own
-  count on their own tasks: no one else sees a child's, nothing is ranked, and the app sends no
-  reminders to keep one going. That keeps it
+  count on their own tasks: no one else sees a child's, nothing is ranked, a day they say they
+  won't do costs nothing, and the one daily reminder never says a day was missed. That keeps it
   outside the under-16 social
   media ban, and the rule is written into how the app is built. Whether the Privacy Act binds a club
   depends on its turnover and whether keeping injury records makes it a health service provider.

@@ -383,6 +383,8 @@ rehab-set	rehab	MODE=physio	rehab-set	0	1400
 streak-today	daily-streaks		streak-today	0	1400
 streak-new	daily-streaks		streak-new	0	1400
 streak-edit	daily-streaks		streak-edit	0	1400
+streak-wont-do	daily-streaks		streak-wont-do	0	1400
+streak-tasks	daily-streaks		streak-tasks	0	1400
 tasks-list	personal-tasks	MODE=list	tasks-list	0	1400
 team-event-add	team-events	MODE=coach	event-add	0	1400
 team-event-athlete	team-events	MODE=athlete	event-athlete	0	1220

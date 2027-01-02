@@ -64,7 +64,7 @@ From PR #71 the app opens on **Find your club** until a club is picked. `shoot.m
 
 `fixtures/rehab.mjs` (MODE=athlete|physio) shoots rehab exercises: the daily list and Today's to-do as the athlete; the exercises on an injury, setting one, and the injury's page with its card as a physio (crop 0-1400 px).
 
-`fixtures/daily-streaks.mjs` shoots daily streaks: Today with two daily actions, adding one on some days, a daily action's own page, and Your tasks with a rest day, a paused one and one done (crop 0-1400 px).
+`fixtures/daily-streaks.mjs` shoots daily streaks: Today with two daily actions, adding one on some days, a daily action's own page, and Your tasks with one marked Won't do, a rest day, a paused one and one done; and Today just after Won't do (crop 0-1400 px).
 
 `fixtures/todo-alerts.mjs` (MODE=athlete|list) shoots the red and amber to-do warnings: an athlete's home with an overdue task at the top, tasks due within 3 days, then the rest (height 1100, crop 260-1660 px to `todo-personal.png`), and Your tasks. `committee-wwcc.mjs` MODE=todos shows the Working With Children Check warnings (crop 0-1400 px to `admin-safety-todos.png`); `personal-tasks.mjs` MODE=list crops 0-1400 px to `tasks-list.png`. Dates are relative to today.
 

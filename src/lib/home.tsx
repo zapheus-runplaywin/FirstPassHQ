@@ -158,7 +158,7 @@ function useHomeData() {
   const { safetyTodos, reloadSafetyTodos } = useSafetyTodos();
   const { conductTodos, reloadConductTodos } = useConductTodos();
   const { personalTasks, reloadPersonalTasks, setTaskDone } = usePersonalTasks();
-  const { dailyActions, reloadDailyActions, setActionDone } = useDailyActions();
+  const { dailyActions, reloadDailyActions, setActionDone, setActionSkipped } = useDailyActions();
   const plans = useSessionPlanSummary();
   const { kpiPeople, reloadKpiPeople } = useKpiPeople();
   const { kpiReviewTodos, reloadKpiReviewTodos } = useKpiReviewTodos();
@@ -465,6 +465,7 @@ function useHomeData() {
     setTaskDone,
     dailyActions,
     setActionDone,
+    setActionSkipped,
     events,
     unreadCount,
     reloadUnread,

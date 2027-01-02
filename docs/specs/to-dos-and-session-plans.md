@@ -65,7 +65,7 @@ While Session plans is on, a coach who may work with children writes plans for t
 - Manual: `session-plans`, `reading-session-plans`, `session-plans-admin`
 
 ### TODO-8 Daily streaks sit in the to-do list and belong to the member alone
-While Daily streaks is on, a member, a child included, can have one of their own tasks repeat every day or on the days they pick (up to 20). On those days it is on their to-dos after everything else, with its streak, until they tick it off; Undo takes today's tick back, and a past day can't be filled in. Only that member sees or changes it: not admins, parents, coaches or teammates, and an AI assistant can't reach it. Nothing is ranked or shared, and a daily action is never red or amber. The member's own phone can remind them of the ones still to do, by number and never by name, when they choose (PUSH-13). Only the member's own actions build a streak: check-ins, training logs, attendance and goals don't, and nobody sets one for someone else. The tables are reached only through their functions.
+While Daily streaks is on, a member, a child included, can have one of their own tasks repeat every day or on the days they pick (up to 20). On those days it is on their to-dos after everything else, with its streak, until they tick it off or say they won't do it today (TODO-11); Undo takes today's tick back, and a past day can't be filled in. Only that member sees or changes it: not admins, parents, coaches or teammates, and an AI assistant can't reach it. Nothing is ranked or shared, and a daily action is never red or amber. The member's own phone can remind them of the ones still to do, by number and never by name, when they choose (PUSH-13). Only the member's own actions build a streak: check-ins, training logs, attendance and goals don't, and nobody sets one for someone else. The tables are reached only through their functions.
 - Decided: Matt, 2 January 2027, thread "Add daily streaks to to-dos" ("Add a feature for streaks (daily actions) which works with the todos"; on grouping other habits with it, "Nah. Leave it as streaks in todo"; a thumbs up on the design's six points)
 - Decided: Matt, 2 January 2027, reminders ("Have notifications but allow the user to configure if it is sent in the morning or afternoon or both. Don’t send if actioned already of course.")
 - Superseded: nothing about a streak was sent as a notification (2 January 2027, the same day, before the reminder was asked for)
@@ -76,7 +76,7 @@ While Daily streaks is on, a member, a child included, can have one of their own
 - Manual: `daily-streaks`
 
 ### TODO-9 A streak forgives, rests and pauses
-A streak counts the days an action was ticked off, by the club's day, worked out from the ticks. Days that aren't the action's are rest days and never count against it, nor does today until it is over. One missed day in any 7 is forgiven; a second within 7 days, or the action's next day missed as well, starts the count at 0 and keeps the best. Pausing holds the streak for as long as the member likes. New days count from the day they're chosen and never change what earlier days were worth. The app never says a day was missed.
+A streak counts the days an action was ticked off, by the club's day, worked out from the ticks. Days that aren't the action's are rest days and never count against it, nor does a day the member said they won't do it (TODO-11), nor today until it is over. One missed day in any 7 is forgiven; a second within 7 days, or the action's next day missed as well, starts the count at 0 and keeps the best. Pausing holds the streak for as long as the member likes. New days count from the day they're chosen and never change what earlier days were worth. The app never says a day was missed.
 - Decided: Matt, 2 January 2027, thread "Add daily streaks to to-dos" (point 3 of the design); the next day missed as well also starting again is Claude's reading, so that a once-a-week action can't be missed for ever
 - Code: `db:daily_action_streak`, `db:pause_daily_action`, `src/lib/daily-actions.ts::actionDetail`
 - Tests: `supabase/tests/daily-streaks.sql::one missed day is forgiven`, `supabase/tests/daily-streaks.sql::a second miss within 7 days starts again`, `supabase/tests/daily-streaks.sql::rest days never break it`, `supabase/tests/daily-streaks.sql::once a week: two missed in a row start again`, `supabase/tests/daily-streaks.sql::a month later it is still held`, `supabase/tests/daily-streaks.sql::new days don''t turn past rest days into misses`, `src/lib/__tests__/daily-actions.test.ts::never says a day was missed`
@@ -89,4 +89,21 @@ Daily streaks is a club feature that starts off (CLUB-1). Turning it off hides d
 - Code: `src/lib/club.tsx::dailyStreaks`, `db:has_daily_streaks`
 - Tests: `supabase/tests/daily-streaks.sql::switch on again: nothing was lost`, `supabase/tests/daily-streaks.sql::they go when the member is deleted`, `src/__tests__/daily-streaks-screens.test.tsx::offers no Repeat and asks for nothing while the club has it off`
 - Guide: [Club features](../user-guide.md#club-features)
+- Manual: `daily-streaks`
+
+### TODO-11 Won't do takes a daily action off today's list
+Beside each daily action on Today is **Won't do**, for a day the member has no intention of doing it or can't. One tap takes it off today's list and out of the day's reminder (PUSH-13), with no reason asked and nobody told; it is back on its next day. That day counts as a rest day: the streak is held, never added to and never broken, and the forgiven day isn't used up. Undo puts it back, on Today or any time that day under Your tasks, where it reads "Won't do today". A past day can't be changed, and there is no limit, as with Pause. To stop one for good the member pauses or deletes it. An older version of the app shows it as a rest day. Rehab exercises (INJ-20 to INJ-24) have no Won't do: a physio reads what was and wasn't done.
+- Decided: Matt, 2 January 2027, thread "Let members skip a habit as won't do" ("Allow a habit to be marked as won’t do or not completed so it disappears from the todo list if the member has no intention or is unable to complete it."). Counting it as a rest day, for the day only, and leaving rehab out are Claude's choices, put to Matt in the pull request
+- Code: `supabase/migrations/20270103100000_daily_action_skips.sql`, `db:skip_daily_action`, `db:daily_action_streak`, `db:my_daily_actions`, `src/lib/daily-actions.ts::withSkip`, `src/components/daily-action-row.tsx`
+- Tests: `supabase/tests/daily-streaks.sql::a day they said they won''t do isn''t a miss`, `supabase/tests/daily-streaks.sql::it comes back the next day`, `supabase/tests/daily-reminders.sql::one they said they won''t do isn''t sent`, `src/__tests__/daily-streaks-screens.test.tsx::Won’t do takes it off the list, keeps the streak and offers Undo`, `src/__tests__/daily-streaks-screens.test.tsx::says which one won’t be done today, with Undo to put it back`
+- Guide: [Daily streaks](../user-guide.md#daily-streaks)
+- Manual: `daily-streaks`
+
+### TODO-12 Undo on Today goes after 30 seconds
+Ticking off a task or a daily action on Today, or tapping **Won't do**, shows a bar with **Undo** for 30 seconds. After that the member puts it back from Your tasks. The bar's space stays until they leave Today, so nothing moves on a timer (UI-12).
+- Decided: Matt, 2 January 2027, thread "Let members skip a habit as won't do" ("Only show this for 30 seconds then let us disappear as the athlete can access via your tasks and undo if needed.")
+- Superseded: the bar stayed until Today was opened afresh or something else was ticked off
+- Code: `src/components/home/today.tsx::UNDO_MS`
+- Tests: `src/__tests__/daily-streaks-screens.test.tsx::%s: Undo goes after 30 seconds, and its space stays`
+- Guide: [Your own tasks](../user-guide.md#your-own-tasks)
 - Manual: `daily-streaks`

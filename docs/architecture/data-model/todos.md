@@ -4,10 +4,14 @@
 
 Most to-dos are worked out from other tables when asked for, not stored. Personal tasks, daily actions and session plans are stored here.
 
-8 tables. The rules for this area are in [to-dos-and-session-plans.md](../../specs/to-dos-and-session-plans.md). [All areas](README.md).
+9 tables. The rules for this area are in [to-dos-and-session-plans.md](../../specs/to-dos-and-session-plans.md). [All areas](README.md).
 
 ```mermaid
 erDiagram
+  daily_action_skips {
+    uuid action_id PK, FK
+    date day PK
+  }
   daily_action_ticks {
     uuid action_id PK, FK
     date day PK
@@ -44,6 +48,7 @@ erDiagram
     uuid copied_from "id kept, not enforced"
   }
   teams["teams (Squads, teams and seasons)"]
+  daily_actions ||--o{ daily_action_skips : "action_id"
   daily_actions ||--o{ daily_action_ticks : "action_id"
   session_plans |o..o{ session_plans : "copied_from"
   session_plans ||--o{ session_plan_files : "plan_id"
@@ -59,6 +64,7 @@ How to read it: each box is a table, showing only its key and link columns (ever
 
 | Table | What it holds | How the app reaches it |
 | --- | --- | --- |
+| `daily_action_skips` | Each day the member said they won't do a daily action. | Functions only |
 | `daily_action_ticks` | Each day a daily action was ticked off. | Functions only |
 | `daily_actions` | A member's own task that comes back on the days they chose, with the streak carried from before its last change. | Functions only |
 | `personal_tasks` | A member's own task. | Read and write rules, and functions |
@@ -85,6 +91,15 @@ Each column here points at a person. When that person's account is deleted, the 
 | `session_plans` |  |  | `author_id` |
 
 ## Columns
+
+<details><summary><code>daily_action_skips</code>: 2 columns</summary>
+
+| Column | Type | Must be filled | Points at |
+| --- | --- | --- | --- |
+| `action_id` (key) | uuid | yes | `daily_actions` |
+| `day` (key) | date | yes |  |
+
+</details>
 
 <details><summary><code>daily_action_ticks</code>: 2 columns</summary>
 
