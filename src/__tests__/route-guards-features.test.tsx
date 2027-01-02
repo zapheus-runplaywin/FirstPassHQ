@@ -65,16 +65,13 @@ const FEATURE_ROUTES: FeatureCase[] = [
   },
   {
     feature: 'injuries',
-    routes: [
-      'injuries/index',
-      'injuries/new',
-      'injuries/[id]',
-      'injuries/document',
-      'injuries/rehab',
-      'injuries/rehab-exercise',
-      'rehab/[athlete]',
-      'admin/injuries',
-    ],
+    routes: ['injuries/index', 'injuries/new', 'injuries/[id]', 'injuries/document', 'admin/injuries'],
+  },
+  {
+    // The rehab screens go with Injuries, and need Rehab exercises too, which starts off: its own row below.
+    feature: 'injuries',
+    needs: { rehabExercises: true },
+    routes: ['injuries/rehab', 'injuries/rehab-exercise', 'rehab/[athlete]'],
   },
   {
     feature: 'attendance',
@@ -198,7 +195,7 @@ const FEATURE_ROUTES: FeatureCase[] = [
     ],
   },
   {
-    // Part of Injuries, its own row above.
+    // Also needs Injuries, its rows above.
     feature: 'rehabExercises',
     offByDefault: true,
     routes: ['injuries/rehab', 'injuries/rehab-exercise', 'rehab/[athlete]'],
